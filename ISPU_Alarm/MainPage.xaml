@@ -1,52 +1,68 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8"?>
+
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="ISPU_Alarm.MainPage">
-    <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="10">
-            
-            <Label Text="Отчёты" FontSize="18" FontAttributes="Bold"/>
-            <Button Text="1. Занятия преподавателя (DataReader)"  Clicked="OnQ1"/>
-            <Button Text="2. Нагрузка преподавателей (DataReader)" Clicked="OnQ2"/>
-            <Button Text="3. Свободные аудитории (DataAdapter)"    Clicked="OnQ3"/>
-            <Button Text="4. DataSet: два справочника"             Clicked="OnQ4"/>
-            <Button Text="5. Перенести занятие (хранимка)"         Clicked="OnQ5"/>
-            <Label x:Name="Output" FontSize="12"/>
+             x:Class="ISPU_Alarm.MainPage"
+             Title="Расписание">
 
-            <BoxView HeightRequest="2" Color="Gray" Margin="0,15"/>
-            
-            <Label Text="Редактирование таблиц" FontSize="18" FontAttributes="Bold"/>
-            <Label x:Name="ModeLabel" FontSize="12"/>
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="10" RowSpacing="8">
 
-            <Picker x:Name="TablePicker"
-                    Title="Таблица:"
-                    SelectedIndexChanged="OnTableChanged"/>
+        <VerticalStackLayout Grid.Row="0" Spacing="6">
+            <Label Text="Расписание" FontSize="24" FontAttributes="Bold"
+                   HorizontalOptions="Center" />
 
             <HorizontalStackLayout Spacing="10">
-                <Button Text="Обновить" Clicked="OnRefreshTable"/>
-                <Button x:Name="SaveButton" Text="Сохранить" Clicked="OnSaveTable"/>
+                <Label Text="Кто:" VerticalOptions="Center" />
+                <RadioButton x:Name="RbGroup" Content="Группа"
+                             GroupName="Who" CheckedChanged="OnWhoChanged" />
+                <RadioButton x:Name="RbTeacher" Content="Преподаватель"
+                             GroupName="Who" CheckedChanged="OnWhoChanged" />
             </HorizontalStackLayout>
 
-            <CollectionView x:Name="DataView"
-                            HeightRequest="220"
-                            SelectionMode="Single"
-                            SelectionChanged="OnRowSelected">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Label Text="{Binding Display}" Padding="4" FontSize="11"/>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-
-            <Label Text="Редактирование строки:" FontAttributes="Bold"/>
-            <VerticalStackLayout x:Name="EditorPanel" Spacing="4"/>
+            <Picker x:Name="EntityPicker"
+                    Title="Загрузка..."
+                    SelectedIndexChanged="OnEntityChanged" />
 
             <HorizontalStackLayout Spacing="10">
-                <Button Text="Добавить" Clicked="OnInsert"/>
-                <Button Text="Изменить" Clicked="OnUpdate"/>
-                <Button Text="Удалить"  Clicked="OnDelete"/>
+                <Label Text="Неделя:" VerticalOptions="Center" />
+                <RadioButton x:Name="RbWeek1" Content="1"
+                             GroupName="Week" CheckedChanged="OnWeekChanged" IsChecked="True" />
+                <RadioButton x:Name="RbWeek2" Content="2"
+                             GroupName="Week" CheckedChanged="OnWeekChanged" />
             </HorizontalStackLayout>
-
         </VerticalStackLayout>
-    </ScrollView>
+
+        <HorizontalStackLayout Grid.Row="1" Spacing="6" HorizontalOptions="Center">
+            <Label Text="лек." FontSize="11" BackgroundColor="#FFD700" Padding="6,2" TextColor="Black" />
+            <Label Text="сем./пр." FontSize="11" BackgroundColor="#00E5E5" Padding="6,2" TextColor="Black" />
+            <Label Text="лаб." FontSize="11" BackgroundColor="#FF7A6B" Padding="6,2" TextColor="Black" />
+            <Label Text="зач." FontSize="11" BackgroundColor="#4A90E2" Padding="6,2" TextColor="White" />
+            <Label Text="экз." FontSize="11" BackgroundColor="#8A2BE2" Padding="6,2" TextColor="White" />
+            <Label Text="др." FontSize="11" BackgroundColor="#4CD964" Padding="6,2" TextColor="Black" />
+        </HorizontalStackLayout>
+
+        <ScrollView x:Name="ScheduleScroll"
+                    Grid.Row="2"
+                    Orientation="Both"
+                    VerticalOptions="Fill"
+                    HorizontalScrollBarVisibility="Default"
+                    VerticalScrollBarVisibility="Default">
+            <Grid x:Name="ScheduleGrid"
+                  HorizontalOptions="Fill"
+                  VerticalOptions="Start"
+                  RowSpacing="2"
+                  ColumnSpacing="2"
+                  BackgroundColor="#EEEEEE"
+                  Padding="2" />
+        </ScrollView>
+
+        <HorizontalStackLayout Grid.Row="3" Spacing="8" HorizontalOptions="Center">
+            <Button x:Name="BtnAdd" Text="Добавить" Clicked="OnAdd" />
+            <Button x:Name="BtnEdit" Text="Изменить" Clicked="OnEdit" IsEnabled="False" />
+            <Button x:Name="BtnDelete" Text="Удалить" Clicked="OnDelete" IsEnabled="False" />
+            <Button x:Name="BtnRefresh" Text="Обновить" Clicked="OnRefresh" />
+            <Button x:Name="BtnProc" Text="Процедура" Clicked="OnProc" />
+            <Label x:Name="procname"></Label>
+        </HorizontalStackLayout>
+    </Grid>
 </ContentPage>
