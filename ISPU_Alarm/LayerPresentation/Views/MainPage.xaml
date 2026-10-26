@@ -61,8 +61,6 @@
             <Button x:Name="BtnEdit" Text="Изменить" Clicked="OnEdit" IsEnabled="False" />
             <Button x:Name="BtnDelete" Text="Удалить" Clicked="OnDelete" IsEnabled="False" />
             <Button x:Name="BtnRefresh" Text="Обновить" Clicked="OnRefresh" />
-            <Button x:Name="BtnProc" Text="Процедура" Clicked="OnProc" />
-            <Label x:Name="procname"></Label>
         </HorizontalStackLayout>
     </Grid>
 </ContentPage>

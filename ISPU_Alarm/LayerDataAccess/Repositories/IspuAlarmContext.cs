@@ -1,9 +1,9 @@
-﻿using ISPU_Alarm.Models;
+﻿using ISPU_Alarm.LayerBusinessLogic.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using System.Reflection;
 
-namespace ISPU_Alarm.Services;
+namespace ISPU_Alarm.LayerDataAccess.Repositories;
 
 public class IspuAlarmContext : DbContext
 {
