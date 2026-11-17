@@ -1,16 +1,27 @@
-﻿using ISPU_Alarm.LayerBusinessLogic.Interfaces;
-using ISPU_Alarm.LayerBusinessLogic.Services;
-using ISPU_Alarm.LayerDataAccess.Repositories;
+﻿using System.Reflection;
+using ISPU_Alarm.Util;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Ninject;
 
 namespace ISPU_Alarm;
 
 public static class MauiProgram
 {
-    public static IServiceProvider Services { get; private set; } = null!;
-    
+    public static IKernel Kernel { get; private set; } = null!;
+
     public static MauiApp CreateMauiApp()
     {
+        var asm = Assembly.GetExecutingAssembly();
+        using var stream = asm.GetManifestResourceStream("ISPU_Alarm.appsettings.json")
+                           ?? throw new InvalidOperationException("Source ISPU_Alarm.appsettings.json not found");
+
+        var cfg = new ConfigurationBuilder().AddJsonStream(stream).Build();
+        var conn = cfg.GetConnectionString("DefaultConnection")
+                   ?? throw new InvalidOperationException("DefaultConnection string not found");
+
+        Kernel = new StandardKernel(new NinjectRegistrations(), new RepositoryModule(conn));
+
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
@@ -19,26 +30,11 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
             });
-        
-        // регистрация времени жизни
-        // transient - новый экземпляр при каждом запросе
-        builder.Services.AddTransient<ILessonRepository, LessonRepository>();
-        builder.Services.AddTransient<ISubjectRepository, SubjectRepository>();
-        builder.Services.AddTransient<ITeacherRepository, TeacherRepository>();
-        builder.Services.AddTransient<IClassroomRepository, ClassroomRepository>();
-        builder.Services.AddTransient<ILessonTypeRepository, LessonTypeRepository>();
-        builder.Services.AddTransient<IWeekDayRepository, WeekDayRepository>();
-        builder.Services.AddTransient<ITimeslotRepository, TimeslotRepository>();
-        builder.Services.AddTransient<IAcademicUnitRepository, AcademicUnitRepository>();
-        builder.Services.AddTransient<IUserEventRepository, UserEventRepository>();
-        
-        builder.Services.AddTransient<ScheduleService>();
+
 #if DEBUG
         builder.Logging.AddDebug();
 #endif
 
-        var app = builder.Build();
-        Services = app.Services;
-        return app;
+        return builder.Build();
     }
 }
