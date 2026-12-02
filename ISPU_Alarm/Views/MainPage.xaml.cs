@@ -3,8 +3,6 @@ using ApplicationCore.Interfaces.DTO;
 using ApplicationCore.Interfaces.Services;
 using ISPU_Alarm.Helpers;
 using ISPU_Alarm.ViewModels;
-using Microsoft.Maui.Graphics;
-
 using Ninject;
 
 namespace ISPU_Alarm.Views;
@@ -27,11 +25,14 @@ public partial class MainPage : ContentPage
     private double _lastWidth = -1;
     private double _lastHeight = -1;
 
+    private bool _suppressWhoChange;
+
     public MainPage()
     {
         InitializeComponent();
         var service = MauiProgram.Kernel.Get<IScheduleService>();
-        _viewModel = new MainViewModel(service);
+        var questionnaireService = MauiProgram.Kernel.Get<IQuestionnaireService>();
+        _viewModel = new MainViewModel(service, questionnaireService);
         Loaded += async (_, _) => await InitAsync();
     }
 
@@ -40,8 +41,14 @@ public partial class MainPage : ContentPage
         try
         {
             await _viewModel.InitializeAsync();
-            RbGroup.IsChecked = true;
+
+            _suppressWhoChange = true;
+            if (_viewModel.IsGroupSelected) RbGroup.IsChecked = true;
+            else RbTeacher.IsChecked = true;
+            _suppressWhoChange = false;
+
             ReloadEntities();
+            await ReloadScheduleAsync();
         }
         catch (Exception ex)
         {
@@ -63,14 +70,21 @@ public partial class MainPage : ContentPage
         }
 
         int count = EntityPicker.ItemsSource?.Count ?? 0;
-        EntityPicker.SelectedIndex = count > 0 ? 0 : -1;
+        EntityPicker.SelectedIndex = _viewModel.SelectedEntityIndex >= 0
+                                     && _viewModel.SelectedEntityIndex < count
+            ? _viewModel.SelectedEntityIndex
+            : (count > 0 ? 0 : -1);
     }
 
     private void OnWhoChanged(object sender, CheckedChangedEventArgs e)
     {
-        if (!e.Value) return;
+        if (!e.Value || _suppressWhoChange) return;
         if (_viewModel.Units.Count == 0 && _viewModel.Teachers.Count == 0) return;
+
+        _viewModel.IsGroupSelected = RbGroup.IsChecked;
+        _viewModel.SelectedEntityIndex = 0; // пользователь сам переключил — сбрасываем на первый
         ReloadEntities();
+        _ = ReloadScheduleAsync();
     }
 
     private async void OnEntityChanged(object sender, EventArgs e)
@@ -302,7 +316,7 @@ public partial class MainPage : ContentPage
     private async void OnEdit(object sender, EventArgs e)
     {
         if (_viewModel.SelectedLesson is null) return;
-        
+
         var dialogService = MauiProgram.Kernel.Get<IScheduleService>();
 
         var dialog = new LessonEditPage(
@@ -364,5 +378,31 @@ public partial class MainPage : ContentPage
         double gridHeight = scrollHeight - GridPadding - HeaderHeight - _viewModel.Timeslots.Count * Spacing;
         int rows = Math.Max(1, _viewModel.Timeslots.Count);
         _rowHeight = Math.Max(MinRowHeight, gridHeight / rows);
+    }
+
+    private async void OnQuestionnaire(object sender, EventArgs e)
+    {
+        var questionnaireService = MauiProgram.Kernel.Get<IQuestionnaireService>();
+        var scheduleService = MauiProgram.Kernel.Get<IScheduleService>();
+
+        var page = new QuestionnairePage(questionnaireService, scheduleService);
+        page.Disappearing += async (_, _) =>
+        {
+            await _viewModel.InitializeAsync();
+            _suppressWhoChange = true;
+            if (_viewModel.IsGroupSelected) RbGroup.IsChecked = true;
+            else RbTeacher.IsChecked = true;
+            _suppressWhoChange = false;
+            ReloadEntities();
+            await ReloadScheduleAsync();
+        };
+
+        await Navigation.PushModalAsync(page);
+    }
+
+    private async void OnReports(object sender, EventArgs e)
+    {
+        var reportsService = MauiProgram.Kernel.Get<IReportsService>();
+        await Navigation.PushModalAsync(new ReportsPage(reportsService, _viewModel.SelectedWeek));
     }
 }

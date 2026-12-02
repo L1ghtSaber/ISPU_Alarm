@@ -2,8 +2,6 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ISPU_Alarm", "ISPU_Alarm\ISPU_Alarm.csproj", "{C2C98FD0-7E5B-4D94-A4CB-11773381FB91}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DAL", "..\DAL\DAL\DAL.csproj", "{EF44BC81-6F82-4ED7-B2EE-A64154DCEDB7}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BLL", "..\BLL\BLL\BLL.csproj", "{DA9002BB-233E-4ABD-BEBE-ED12C5BA2170}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApplicationCore", "..\ApplicationCore\ApplicationCore\ApplicationCore.csproj", "{FC9C139A-C7D8-461B-BCFF-A3C764E87410}"

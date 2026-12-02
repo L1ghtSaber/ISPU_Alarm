@@ -5,9 +5,14 @@
              x:Class="ISPU_Alarm.Views.MainPage"
              Title="Расписание">
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="10" RowSpacing="8">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Padding="10" RowSpacing="8">
 
-        <VerticalStackLayout Grid.Row="0" Spacing="6">
+        <HorizontalStackLayout Grid.Row="0" Spacing="24" HorizontalOptions="Start">
+            <Button Text="Анкета" Clicked="OnQuestionnaire" />
+            <Button Text="Отчёты" Clicked="OnReports" />
+        </HorizontalStackLayout>
+        
+        <VerticalStackLayout Grid.Row="1" Spacing="6">
             <Label Text="Расписание" FontSize="24" FontAttributes="Bold"
                    HorizontalOptions="Center" />
 
@@ -32,7 +37,7 @@
             </HorizontalStackLayout>
         </VerticalStackLayout>
 
-        <HorizontalStackLayout Grid.Row="1" Spacing="6" HorizontalOptions="Center">
+        <HorizontalStackLayout Grid.Row="2" Spacing="6" HorizontalOptions="Center">
             <Label Text="лек." FontSize="11" BackgroundColor="#FFD700" Padding="6,2" TextColor="Black" />
             <Label Text="сем./пр." FontSize="11" BackgroundColor="#00E5E5" Padding="6,2" TextColor="Black" />
             <Label Text="лаб." FontSize="11" BackgroundColor="#FF7A6B" Padding="6,2" TextColor="Black" />
@@ -42,7 +47,7 @@
         </HorizontalStackLayout>
 
         <ScrollView x:Name="ScheduleScroll"
-                    Grid.Row="2"
+                    Grid.Row="3"
                     Orientation="Both"
                     VerticalOptions="Fill"
                     HorizontalScrollBarVisibility="Default"
@@ -56,7 +61,7 @@
                   Padding="2" />
         </ScrollView>
 
-        <HorizontalStackLayout Grid.Row="3" Spacing="8" HorizontalOptions="Center">
+        <HorizontalStackLayout Grid.Row="4" Spacing="8" HorizontalOptions="Center">
             <Button x:Name="BtnAdd" Text="Добавить" Clicked="OnAdd" />
             <Button x:Name="BtnEdit" Text="Изменить" Clicked="OnEdit" IsEnabled="False" />
             <Button x:Name="BtnDelete" Text="Удалить" Clicked="OnDelete" IsEnabled="False" />

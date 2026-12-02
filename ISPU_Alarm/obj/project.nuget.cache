@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "EUfYjh98r8c=",
+  "dgSpecHash": "UARb+Ze3PmE=",
   "success": true,
   "projectFilePath": "C:\\Users\\Andrey\\RiderProjects\\ISPU_Alarm\\ISPU_Alarm\\ISPU_Alarm.csproj",
   "expectedPackageFiles": [
@@ -139,5 +139,15 @@
     "C:\\Users\\Andrey\\.nuget\\packages\\xamarin.kotlinx.serialization.core.jvm\\1.9.0.1\\xamarin.kotlinx.serialization.core.jvm.1.9.0.1.nupkg.sha512",
     "C:\\Users\\Andrey\\.nuget\\packages\\microsoft.windows.sdk.net.ref\\10.0.19041.57\\microsoft.windows.sdk.net.ref.10.0.19041.57.nupkg.sha512"
   ],
-  "logs": []
+  "logs": [
+    {
+      "code": "NU1900",
+      "level": "Warning",
+      "message": "Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.",
+      "projectPath": "C:\\Users\\Andrey\\RiderProjects\\ISPU_Alarm\\ISPU_Alarm\\ISPU_Alarm.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\Andrey\\RiderProjects\\ISPU_Alarm\\ISPU_Alarm\\ISPU_Alarm.csproj",
+      "targetGraphs": []
+    }
+  ]
 }

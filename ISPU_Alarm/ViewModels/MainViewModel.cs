@@ -6,6 +6,9 @@ namespace ISPU_Alarm.ViewModels;
 public class MainViewModel
 {
     private readonly IScheduleService _service;
+    private readonly IQuestionnaireService _questionnaireService;
+
+    private readonly SemaphoreSlim _dbLock = new(1, 1);
 
     public List<AcademicUnitDto> Units { get; private set; } = new();
     public List<TeacherDto> Teachers { get; private set; } = new();
@@ -18,34 +21,79 @@ public class MainViewModel
     public short SelectedWeek { get; set; } = 1;
     public int SelectedEntityIndex { get; set; } = -1;
 
-    public MainViewModel(IScheduleService service)
+    public MainViewModel(IScheduleService service, IQuestionnaireService questionnaireService)
     {
         _service = service;
+        _questionnaireService = questionnaireService;
     }
 
     public async Task InitializeAsync()
     {
-        Timeslots = await _service.GetTimeslotsAsync();
-        WeekDays = await _service.GetWeekDaysAsync();
-        Units = await _service.GetAcademicUnitsAsync();
-        Teachers = await _service.GetTeachersAsync();
+        await _dbLock.WaitAsync();
+        try
+        {
+            Timeslots = await _service.GetTimeslotsAsync();
+            WeekDays = await _service.GetWeekDaysAsync();
+            Units = await _service.GetAcademicUnitsAsync();
+            Teachers = await _service.GetTeachersAsync();
+
+            var q = await _questionnaireService.GetAsync();
+
+            if (q.IsTeacher)
+            {
+                IsGroupSelected = false;
+                int? id = q.TeacherId ?? q.LastTeacherId;
+                SelectedEntityIndex = id.HasValue
+                    ? Teachers.FindIndex(t => t.Id == id.Value)
+                    : -1;
+
+                if (SelectedEntityIndex < 0 && Teachers.Count > 0)
+                    SelectedEntityIndex = 0;
+            }
+            else
+            {
+                IsGroupSelected = true;
+                int? id = q.AcademicUnitId ?? q.LastAcademicUnitId;
+                SelectedEntityIndex = id.HasValue
+                    ? Units.FindIndex(u => u.Id == id.Value)
+                    : -1;
+
+                if (SelectedEntityIndex < 0 && Units.Count > 0)
+                    SelectedEntityIndex = 0;
+            }
+        }
+        finally
+        {
+            _dbLock.Release();
+        }
     }
 
     public async Task ReloadScheduleAsync()
     {
-        int? unitId = null;
-        int? teacherId = null;
-
-        if (SelectedEntityIndex >= 0)
+        await _dbLock.WaitAsync();
+        try
         {
-            if (IsGroupSelected && SelectedEntityIndex < Units.Count)
-                unitId = Units[SelectedEntityIndex].Id;
-            else if (!IsGroupSelected && SelectedEntityIndex < Teachers.Count)
-                teacherId = Teachers[SelectedEntityIndex].Id;
-        }
+            int? unitId = null;
+            int? teacherId = null;
 
-        Lessons = await _service.GetLessonsAsync(unitId, teacherId, SelectedWeek);
-        SelectedLesson = null;
+            if (SelectedEntityIndex >= 0)
+            {
+                if (IsGroupSelected && SelectedEntityIndex < Units.Count)
+                    unitId = Units[SelectedEntityIndex].Id;
+                else if (!IsGroupSelected && SelectedEntityIndex < Teachers.Count)
+                    teacherId = Teachers[SelectedEntityIndex].Id;
+            }
+
+            Lessons = await _service.GetLessonsAsync(unitId, teacherId, SelectedWeek);
+            SelectedLesson = null;
+
+            if (unitId.HasValue || teacherId.HasValue)
+                await _questionnaireService.UpdateLastScheduleViewAsync(unitId, teacherId);
+        }
+        finally
+        {
+            _dbLock.Release();
+        }
     }
 
     public int? CurrentLockedTeacherId()

@@ -2727,7 +2727,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -5478,7 +5480,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -8229,7 +8233,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -10980,7 +10986,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -13731,7 +13739,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -16482,7 +16492,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -17213,7 +17225,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -17944,7 +17958,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -18675,7 +18691,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -19406,7 +19424,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -20137,7 +20157,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -20868,7 +20890,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -21599,7 +21623,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -22330,7 +22356,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -23061,7 +23089,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -23792,7 +23822,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -24523,7 +24555,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -25254,7 +25288,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -26236,7 +26272,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -27156,7 +27194,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -28076,7 +28116,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -28996,7 +29038,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -29916,7 +29960,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -30846,7 +30892,9 @@
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "compile": {
           "bin/placeholder/BLL.dll": {}
@@ -35651,7 +35699,6 @@
     "net10.0-android36.0": [
       "ApplicationCore >= 1.0.0",
       "BLL >= 1.0.0",
-      "DAL >= 1.0.0",
       "Microsoft.Extensions.Configuration.Json >= 9.0.0",
       "Microsoft.Extensions.Logging.Debug >= 10.0.0",
       "Microsoft.Maui.Controls >= 10.0.20",
@@ -35661,7 +35708,6 @@
     "net10.0-ios26.5": [
       "ApplicationCore >= 1.0.0",
       "BLL >= 1.0.0",
-      "DAL >= 1.0.0",
       "Microsoft.Extensions.Configuration.Json >= 9.0.0",
       "Microsoft.Extensions.Logging.Debug >= 10.0.0",
       "Microsoft.Maui.Controls >= 10.0.20",
@@ -35671,7 +35717,6 @@
     "net10.0-maccatalyst26.5": [
       "ApplicationCore >= 1.0.0",
       "BLL >= 1.0.0",
-      "DAL >= 1.0.0",
       "Microsoft.Extensions.Configuration.Json >= 9.0.0",
       "Microsoft.Extensions.Logging.Debug >= 10.0.0",
       "Microsoft.Maui.Controls >= 10.0.20",
@@ -35681,7 +35726,6 @@
     "net10.0-windows10.0.19041": [
       "ApplicationCore >= 1.0.0",
       "BLL >= 1.0.0",
-      "DAL >= 1.0.0",
       "Microsoft.Extensions.Configuration.Json >= 9.0.0",
       "Microsoft.Extensions.Logging.Debug >= 10.0.0",
       "Microsoft.Maui.Controls >= 10.0.20",
@@ -35730,9 +35774,6 @@
             },
             "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj": {
               "projectPath": "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj"
-            },
-            "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj": {
-              "projectPath": "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj"
             }
           }
         },
@@ -35744,9 +35785,6 @@
             },
             "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj": {
               "projectPath": "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj"
-            },
-            "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj": {
-              "projectPath": "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj"
             }
           }
         },
@@ -35758,9 +35796,6 @@
             },
             "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj": {
               "projectPath": "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj"
-            },
-            "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj": {
-              "projectPath": "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj"
             }
           }
         },
@@ -35772,9 +35807,6 @@
             },
             "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj": {
               "projectPath": "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj"
-            },
-            "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj": {
-              "projectPath": "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj"
             }
           }
         }
@@ -37104,5 +37136,13 @@
         "#import": []
       }
     }
-  }
+  },
+  "logs": [
+    {
+      "code": "NU1900",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json."
+    }
+  ]
 }

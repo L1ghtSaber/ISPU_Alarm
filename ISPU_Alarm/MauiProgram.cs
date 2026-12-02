@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using ISPU_Alarm.Util;
+using BLL.Util;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Ninject;

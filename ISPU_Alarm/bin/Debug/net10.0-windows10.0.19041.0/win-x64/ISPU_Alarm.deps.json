@@ -11,7 +11,6 @@
         "dependencies": {
           "ApplicationCore": "1.0.0",
           "BLL": "1.0.0",
-          "DAL": "1.0.0",
           "Microsoft.Extensions.Configuration.Json": "9.0.0",
           "Microsoft.Extensions.Logging.Debug": "10.0.0",
           "Microsoft.Maui.Controls": "10.0.20",
@@ -667,7 +666,9 @@
       },
       "BLL/1.0.0": {
         "dependencies": {
-          "ApplicationCore": "1.0.0"
+          "ApplicationCore": "1.0.0",
+          "DAL": "1.0.0",
+          "Ninject": "3.3.6"
         },
         "runtime": {
           "BLL.dll": {

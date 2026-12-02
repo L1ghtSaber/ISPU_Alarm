@@ -375,6 +375,9 @@
             "projectReferences": {
               "C:\\Users\\Andrey\\RiderProjects\\ApplicationCore\\ApplicationCore\\ApplicationCore.csproj": {
                 "projectPath": "C:\\Users\\Andrey\\RiderProjects\\ApplicationCore\\ApplicationCore\\ApplicationCore.csproj"
+              },
+              "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj": {
+                "projectPath": "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj"
               }
             }
           }
@@ -394,6 +397,12 @@
       "frameworks": {
         "net10.0": {
           "targetAlias": "net10.0",
+          "dependencies": {
+            "Ninject": {
+              "target": "Package",
+              "version": "[3.3.6, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",
@@ -1080,9 +1089,6 @@
               },
               "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj": {
                 "projectPath": "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj"
-              },
-              "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj": {
-                "projectPath": "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj"
               }
             }
           },
@@ -1094,9 +1100,6 @@
               },
               "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj": {
                 "projectPath": "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj"
-              },
-              "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj": {
-                "projectPath": "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj"
               }
             }
           },
@@ -1108,9 +1111,6 @@
               },
               "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj": {
                 "projectPath": "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj"
-              },
-              "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj": {
-                "projectPath": "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj"
               }
             }
           },
@@ -1122,9 +1122,6 @@
               },
               "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj": {
                 "projectPath": "C:\\Users\\Andrey\\RiderProjects\\BLL\\BLL\\BLL.csproj"
-              },
-              "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj": {
-                "projectPath": "C:\\Users\\Andrey\\RiderProjects\\DAL\\DAL\\DAL.csproj"
               }
             }
           }

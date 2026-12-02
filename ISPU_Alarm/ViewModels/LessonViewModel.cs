@@ -11,6 +11,7 @@ public class LessonEditViewModel
     private readonly int? _lockUnitId;
     private readonly short? _lockWeekNumber;
 
+    private readonly SemaphoreSlim _dbLock = new(1, 1);
     public LessonDto Working { get; private set; } = new();
 
     public List<SubjectDto> Subjects { get; private set; } = new();
@@ -50,63 +51,79 @@ public class LessonEditViewModel
 
     public async Task InitializeAsync()
     {
-        Subjects = await _service.GetSubjectsAsync();
-        Teachers = await _service.GetTeachersAsync();
-        Classrooms = await _service.GetClassroomsAsync();
-        Types = await _service.GetLessonTypesAsync();
-        Days = await _service.GetWeekDaysAsync();
-        Slots = await _service.GetTimeslotsAsync();
-        Units = await _service.GetAcademicUnitsAsync();
+        await _dbLock.WaitAsync();
+        try
+        {
+            Subjects = await _service.GetSubjectsAsync();
+            Teachers = await _service.GetTeachersAsync();
+            Classrooms = await _service.GetClassroomsAsync();
+            Types = await _service.GetLessonTypesAsync();
+            Days = await _service.GetWeekDaysAsync();
+            Slots = await _service.GetTimeslotsAsync();
+            Units = await _service.GetAcademicUnitsAsync();
 
-        if (_original is not null)
-        {
-            Working = _original;
-            SelectedSubjectIndex = Subjects.FindIndex(s => s.Id == _original.SubjectId);
-            SelectedTeacherIndex = Teachers.FindIndex(t => t.Id == _original.TeacherId);
-            SelectedClassroomIndex = Classrooms.FindIndex(c => c.Id == _original.ClassroomId);
-            SelectedLessonTypeIndex = Types.FindIndex(t => t.Id == _original.LessonTypeId);
-            SelectedWeekDayIndex = Days.FindIndex(d => d.Id == _original.WeekDayId);
-            SelectedTimeslotIndex = Slots.FindIndex(s => s.Id == _original.TimeslotId);
-            SelectedWeekNumberIndex = (_original.WeekNumber ?? 1) - 1;
-            SelectedUnitIndex = Units.FindIndex(u => u.Id == _original.AcademicUnitId);
+            if (_original is not null)
+            {
+                Working = _original;
+                SelectedSubjectIndex = Subjects.FindIndex(s => s.Id == _original.SubjectId);
+                SelectedTeacherIndex = Teachers.FindIndex(t => t.Id == _original.TeacherId);
+                SelectedClassroomIndex = Classrooms.FindIndex(c => c.Id == _original.ClassroomId);
+                SelectedLessonTypeIndex = Types.FindIndex(t => t.Id == _original.LessonTypeId);
+                SelectedWeekDayIndex = Days.FindIndex(d => d.Id == _original.WeekDayId);
+                SelectedTimeslotIndex = Slots.FindIndex(s => s.Id == _original.TimeslotId);
+                SelectedWeekNumberIndex = (_original.WeekNumber ?? 1) - 1;
+                SelectedUnitIndex = Units.FindIndex(u => u.Id == _original.AcademicUnitId);
+            }
+            else
+            {
+                Working = new LessonDto();
+                SelectedWeekNumberIndex = (_lockWeekNumber ?? 1) - 1;
+                if (_lockTeacherId.HasValue)
+                    SelectedTeacherIndex = Teachers.FindIndex(t => t.Id == _lockTeacherId.Value);
+                if (_lockUnitId.HasValue)
+                    SelectedUnitIndex = Units.FindIndex(u => u.Id == _lockUnitId.Value);
+            }
         }
-        else
+        finally
         {
-            Working = new LessonDto();
-            SelectedWeekNumberIndex = (_lockWeekNumber ?? 1) - 1;
-            if (_lockTeacherId.HasValue)
-                SelectedTeacherIndex = Teachers.FindIndex(t => t.Id == _lockTeacherId.Value);
-            if (_lockUnitId.HasValue)
-                SelectedUnitIndex = Units.FindIndex(u => u.Id == _lockUnitId.Value);
+            _dbLock.Release();
         }
     }
 
     public async Task SaveAsync()
     {
-        Working.SubjectId = SelectedSubjectIndex >= 0 && SelectedSubjectIndex < Subjects.Count
-            ? Subjects[SelectedSubjectIndex].Id : null;
-        Working.ClassroomId = SelectedClassroomIndex >= 0 && SelectedClassroomIndex < Classrooms.Count
-            ? Classrooms[SelectedClassroomIndex].Id : null;
-        Working.LessonTypeId = SelectedLessonTypeIndex >= 0 && SelectedLessonTypeIndex < Types.Count
-            ? Types[SelectedLessonTypeIndex].Id : null;
-        Working.WeekDayId = SelectedWeekDayIndex >= 0 && SelectedWeekDayIndex < Days.Count
-            ? Days[SelectedWeekDayIndex].Id : null;
-        Working.TimeslotId = SelectedTimeslotIndex >= 0 && SelectedTimeslotIndex < Slots.Count
-            ? Slots[SelectedTimeslotIndex].Id : null;
+        await _dbLock.WaitAsync();
+        try
+        {
+            Working.SubjectId = SelectedSubjectIndex >= 0 && SelectedSubjectIndex < Subjects.Count
+                ? Subjects[SelectedSubjectIndex].Id : null;
+            Working.ClassroomId = SelectedClassroomIndex >= 0 && SelectedClassroomIndex < Classrooms.Count
+                ? Classrooms[SelectedClassroomIndex].Id : null;
+            Working.LessonTypeId = SelectedLessonTypeIndex >= 0 && SelectedLessonTypeIndex < Types.Count
+                ? Types[SelectedLessonTypeIndex].Id : null;
+            Working.WeekDayId = SelectedWeekDayIndex >= 0 && SelectedWeekDayIndex < Days.Count
+                ? Days[SelectedWeekDayIndex].Id : null;
+            Working.TimeslotId = SelectedTimeslotIndex >= 0 && SelectedTimeslotIndex < Slots.Count
+                ? Slots[SelectedTimeslotIndex].Id : null;
 
-        Working.TeacherId = _lockTeacherId ??
-            (SelectedTeacherIndex >= 0 && SelectedTeacherIndex < Teachers.Count
-                ? Teachers[SelectedTeacherIndex].Id : null);
+            Working.TeacherId = _lockTeacherId ??
+                                (SelectedTeacherIndex >= 0 && SelectedTeacherIndex < Teachers.Count
+                                    ? Teachers[SelectedTeacherIndex].Id : null);
 
-        Working.AcademicUnitId = _lockUnitId ??
-            (SelectedUnitIndex >= 0 && SelectedUnitIndex < Units.Count
-                ? Units[SelectedUnitIndex].Id : null);
+            Working.AcademicUnitId = _lockUnitId ??
+                                     (SelectedUnitIndex >= 0 && SelectedUnitIndex < Units.Count
+                                         ? Units[SelectedUnitIndex].Id : null);
 
-        Working.WeekNumber = _lockWeekNumber ?? (short?)(SelectedWeekNumberIndex + 1);
+            Working.WeekNumber = _lockWeekNumber ?? (short?)(SelectedWeekNumberIndex + 1);
 
-        if (_original is null)
-            await _service.AddLessonAsync(Working);
-        else
-            await _service.UpdateLessonAsync(Working);
+            if (_original is null)
+                await _service.AddLessonAsync(Working);
+            else
+                await _service.UpdateLessonAsync(Working);
+        }
+        finally
+        {
+            _dbLock.Release();
+        }
     }
 }
