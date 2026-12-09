@@ -383,8 +383,6 @@ C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\Microsoft.Windows.System.Projection.dll
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\Microsoft.Windows.Widgets.Projection.dll
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\Microsoft.WindowsAppRuntime.Bootstrap.Net.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\Npgsql.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\Npgsql.EntityFrameworkCore.PostgreSQL.dll
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\ar\Microsoft.Maui.Controls.resources.dll
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\ca\Microsoft.Maui.Controls.resources.dll
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\cs\Microsoft.Maui.Controls.resources.dll
@@ -528,10 +526,11 @@ C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.0.19041.0\win-x64\qualifiers.txt
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.0.19041.0\win-x64\qualifiers.txt.intermediate
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.0.19041.0\win-x64\MultipleQualifiersPerDimensionFound.txt
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\Ninject.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\ApplicationCore.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\BLL.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\DAL.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\ApplicationCore.pdb
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\BLL.pdb
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\DAL.pdb
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\Microsoft.Data.Sqlite.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\Microsoft.EntityFrameworkCore.Sqlite.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\Microsoft.Extensions.DependencyModel.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\SQLitePCLRaw.batteries_v2.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\SQLitePCLRaw.core.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\SQLitePCLRaw.provider.e_sqlite3.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\e_sqlite3.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\AngleSharp.dll

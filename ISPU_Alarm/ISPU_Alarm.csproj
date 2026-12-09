@@ -66,13 +66,15 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="AngleSharp" Version="1.11.1" />
         <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)"/>
         <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0"/>
         <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.0" />
 <!--        <PackageReference Include="Npgsql.NetTopologySuite" Version="10.0.3" />-->
 <!--        <PackageReference Include="Npgsql" Version="10.0.3" />-->
 <!--        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />-->
-<!--        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.4" />-->
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.4" />
     </ItemGroup>
 
     <ItemGroup>
@@ -112,35 +114,10 @@
             <SubType>Code</SubType>
         </Compile>
     </ItemGroup>
-
-    <ItemGroup>
-        <AdditionalFiles Include="Views\LessonEditPage.xaml" />
-        <AdditionalFiles Include="Views\MainPage.xaml" />
-        <AdditionalFiles Include="Views\QuestionnairePage.xaml" />
-        <AdditionalFiles Include="Views\ReportsPage.xaml" />
-    </ItemGroup>
-
-<!--    <ItemGroup>-->
-<!--      <AdditionalFiles Include="LayerPresentation\Views\App.xaml" />-->
-<!--      <AdditionalFiles Include="LayerPresentation\Views\AppShell.xaml" />-->
-<!--      <AdditionalFiles Include="LayerPresentation\Views\LessonEditPage.xaml" />-->
-<!--      <AdditionalFiles Include="LayerPresentation\Views\MainPage.xaml" />-->
-<!--    </ItemGroup>-->
     
-<!--    <ItemGroup>-->
-<!--        <ProjectReference Include="..\..\LayerBusinessLogic\LayerBusinessLogic\LayerBusinessLogic.csproj"/>-->
-<!--    </ItemGroup>-->
-<!--    -->
-<!--    <ItemGroup>-->
-<!--        <Content Include="LayerBusinessLogic.csproj" />-->
-<!--    </ItemGroup>-->
+    
     <ItemGroup>
-        <ProjectReference Include="..\..\ApplicationCore\ApplicationCore\ApplicationCore.csproj" />
-        <ProjectReference Include="..\..\BLL\BLL\BLL.csproj" />
+        <EmbeddedResource Include="DAL\SQL\01_create_tables.sql" LogicalName="ISPU_Alarm.DAL.SQL.01_create_tables.sql" />
     </ItemGroup>
-
-    <!--todo [[[[[[[удалить после лабы]]]]]]]-->
-    <ItemGroup>
-        <PackageReference Include="Ninject" Version="3.3.6" />
-    </ItemGroup>
+    
 </Project>

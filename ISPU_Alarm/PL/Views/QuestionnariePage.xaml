@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ISPU_Alarm.PL.Views.QuestionnairePage"
+             Title="Анкета">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+
+            <Label Text="Анкета" FontSize="20" FontAttributes="Bold" HorizontalOptions="Center" />
+
+            <Label Text="Кто я:" />
+            <Picker x:Name="RolePicker" SelectedIndexChanged="OnRoleChanged" />
+
+            <Label x:Name="TargetLabel" Text="Группа:" />
+            <Picker x:Name="TargetPicker" SelectedIndexChanged="OnTargetChanged" />
+            <Label x:Name="TargetHintLabel" FontSize="11" TextColor="Gray" IsVisible="False" />
+
+            <Label Text="Время на дорогу (мин):" />
+            <Entry x:Name="TravelEntry" Keyboard="Numeric" />
+
+            <Label Text="Время на сборы (мин):" />
+            <Entry x:Name="GetReadyEntry" Keyboard="Numeric" />
+
+            <Label Text="Доп. время перед парой (мин):" />
+            <Entry x:Name="ExtraEntry" Keyboard="Numeric" />
+
+            <Label Text="Время на д. з. (мин):" />
+            <Entry x:Name="HomeworkEntry" Keyboard="Numeric" />
+
+            <Label Text="Время на сон (мин):" />
+            <Entry x:Name="SleepEntry" Keyboard="Numeric" />
+
+            <Label Text="Я просыпаюсь в:" />
+            <TimePicker x:Name="WakeUpPicker" Format="HH:mm" />
+
+            <Label Text="Я выхожу из дома в:" />
+            <TimePicker x:Name="LeaveHomePicker" Format="HH:mm"/>
+
+            <Label Text="Я прихожу в вуз в:" />
+            <TimePicker x:Name="ArriveUniPicker" Format="HH:mm"/>
+
+            <Label Text="Я начинаю заниматься д. з. в:" />
+            <TimePicker x:Name="StartHomeworkPicker" Format="HH:mm"/>
+
+            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center" Margin="0,15,0,0">
+                <Button Text="Сохранить" Clicked="OnSave" />
+                <Button Text="Отмена" Clicked="OnCancel" />
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

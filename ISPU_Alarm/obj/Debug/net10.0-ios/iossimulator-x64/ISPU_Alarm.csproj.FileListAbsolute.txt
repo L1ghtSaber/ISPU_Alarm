@@ -27,8 +27,6 @@ C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossim
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\Microsoft.Maui.dll
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\Microsoft.Maui.Essentials.dll
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\Microsoft.Maui.Graphics.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\Npgsql.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\Npgsql.EntityFrameworkCore.PostgreSQL.dll
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\ar\Microsoft.Maui.Controls.resources.dll
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\ca\Microsoft.Maui.Controls.resources.dll
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\cs\Microsoft.Maui.Controls.resources.dll
@@ -328,10 +326,11 @@ C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-ios\iossim
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-ios\iossimulator-x64\ISPU_Alarm.pdb
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-ios\iossimulator-x64\ISPU_Alarm.genruntimeconfig.cache
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-ios\iossimulator-x64\ref\ISPU_Alarm.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\Ninject.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\ApplicationCore.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\BLL.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\DAL.dll
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\ApplicationCore.pdb
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\BLL.pdb
-C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\DAL.pdb
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\Microsoft.Data.Sqlite.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\Microsoft.EntityFrameworkCore.Sqlite.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\Microsoft.Extensions.DependencyModel.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\SQLitePCLRaw.batteries_v2.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\SQLitePCLRaw.core.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\SQLitePCLRaw.lib.e_sqlite3.ios.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\SQLitePCLRaw.provider.internal.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-ios\iossimulator-x64\AngleSharp.dll
