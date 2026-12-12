@@ -1,4 +1,5 @@
 using ISPU_Alarm.AppCore.DomainModel;
+using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Repository;
 using ISPU_Alarm.AppCore.Interfaces.Services;
@@ -8,11 +9,16 @@ namespace ISPU_Alarm.BLL.Services;
 public class ScheduleService : IScheduleService
 {
     private readonly IDbRepositoryFactory _dbFactory;
+    private readonly IScheduleImporter _importer;
 
-    public ScheduleService(IDbRepositoryFactory dbFactory)
+    public ScheduleService(IDbRepositoryFactory dbFactory, IScheduleImporter importer)
     {
         _dbFactory = dbFactory;
+        _importer = importer;
     }
+
+    public Task<string> ImportScheduleAsync(IProgress<string> progress)
+        => _importer.LoadAsync(progress);
 
     public async Task<List<AcademicUnitDto>> GetAcademicUnitsAsync()
     {
@@ -62,7 +68,12 @@ public class ScheduleService : IScheduleService
         await using var db = _dbFactory.Create();
         return (await db.LessonTypes.GetListAsync())
             .OrderBy(l => l.Id)
-            .Select(l => new LessonTypeDto { Id = l.Id, Name = l.Name })
+            .Select(l => new LessonTypeDto
+            {
+                Id = l.Id,
+                Name = l.Name,
+                DisplayName = LessonTypeLocalizer.ToDisplay(LessonTypeNormalizer.Parse(l.Name))
+            })
             .ToList();
     }
 
@@ -97,30 +108,39 @@ public class ScheduleService : IScheduleService
         var academicUnits = (await db.AcademicUnits.GetListAsync()).ToDictionary(a => a.Id);
 
         return lessons
-            .Select(l => new LessonDto
+            .Select(l =>
             {
-                Id = l.Id,
-                TimeslotId = l.TimeslotId,
-                WeekDayId = l.WeekDayId,
-                WeekNumber = l.WeekNumber,
-                LessonTypeId = l.LessonTypeId,
-                ClassroomIds = l.Classrooms.Select(c => c.Id).OrderBy(id => id).ToList(),
-                AcademicUnitId = l.AcademicUnitId,
-                TeacherIds = l.Teachers.Select(t => t.Id).OrderBy(id => id).ToList(),
-                SubjectId = l.SubjectId,
-                Note = l.Note,
-                SubjectName = l.SubjectId.HasValue && subjects.TryGetValue(l.SubjectId.Value, out var s)
-                    ? s.Name
-                    : null,
-                TeacherName = string.Join(", ", l.Teachers.OrderBy(t => t.Name).Select(t => t.Name)
-                    .Where(n => !string.IsNullOrWhiteSpace(n))),
-                ClassroomName = string.Join(", ", l.Classrooms.OrderBy(c => c.Name).Select(c => c.Name)),
-                LessonTypeName = l.LessonTypeId.HasValue && lessonTypes.TryGetValue(l.LessonTypeId.Value, out var lt)
+                var typeName = l.LessonTypeId.HasValue && lessonTypes.TryGetValue(l.LessonTypeId.Value, out var lt)
                     ? lt.Name
-                    : null,
-                AcademicUnitDisplay = l.AcademicUnitId.HasValue && academicUnits.TryGetValue(l.AcademicUnitId.Value, out var au)
-                    ? au.Display
-                    : null
+                    : null;
+                var normalizedType = LessonTypeNormalizer.Parse(typeName);
+
+                return new LessonDto
+                {
+                    Id = l.Id,
+                    TimeslotId = l.TimeslotId,
+                    WeekDayId = l.WeekDayId,
+                    WeekNumber = l.WeekNumber,
+                    LessonTypeId = l.LessonTypeId,
+                    ClassroomIds = l.Classrooms.Select(c => c.Id).OrderBy(id => id).ToList(),
+                    AcademicUnitId = l.AcademicUnitId,
+                    TeacherIds = l.Teachers.Select(t => t.Id).OrderBy(id => id).ToList(),
+                    SubjectId = l.SubjectId,
+                    Note = l.Note,
+                    SubjectName = l.SubjectId.HasValue && subjects.TryGetValue(l.SubjectId.Value, out var s)
+                        ? s.Name
+                        : null,
+                    TeacherName = string.Join(", ", l.Teachers.OrderBy(t => t.Name).Select(t => t.Name)
+                        .Where(n => !string.IsNullOrWhiteSpace(n))),
+                    ClassroomName = string.Join(", ", l.Classrooms.OrderBy(c => c.Name).Select(c => c.Name)),
+                    LessonTypeName = typeName,
+                    NormLessonTypeDto = MapLessonType(normalizedType),
+                    LessonTypeDisplayName = LessonTypeLocalizer.ToDisplay(normalizedType),
+                    AcademicUnitDisplay = l.AcademicUnitId.HasValue &&
+                                          academicUnits.TryGetValue(l.AcademicUnitId.Value, out var au)
+                        ? au.Display
+                        : null
+                };
             })
             .ToList();
     }
@@ -160,7 +180,8 @@ public class ScheduleService : IScheduleService
         if (ue is not null)
         {
             var subject = lesson.SubjectId.HasValue
-                ? await db.Subjects.GetItemAsync(lesson.SubjectId.Value) : null;
+                ? await db.Subjects.GetItemAsync(lesson.SubjectId.Value)
+                : null;
             ue.Title = subject?.Name ?? "Занятие";
             ue.UpdatedAt = DateTime.UtcNow;
         }
@@ -183,17 +204,27 @@ public class ScheduleService : IScheduleService
         await db.SaveAsync();
     }
 
+    private static NormLessonTypeDto MapLessonType(NormLessonType type) => type switch
+    {
+        NormLessonType.LECTURE => NormLessonTypeDto.LECTURE,
+        NormLessonType.SEMINAR => NormLessonTypeDto.SEMINAR,
+        NormLessonType.LAB => NormLessonTypeDto.LAB,
+        NormLessonType.CREDIT => NormLessonTypeDto.CREDIT,
+        NormLessonType.EXAM => NormLessonTypeDto.EXAM,
+        _ => NormLessonTypeDto.OTHER
+    };
+
     private async Task ApplyAsync(IDbRepository db, LessonDto dto, Lesson entity)
     {
         var teachers = new List<Teacher>();
         foreach (var id in dto.TeacherIds.Distinct())
             teachers.Add(await db.Teachers.GetItemAsync(id)
-                ?? throw new InvalidOperationException($"Teacher with id={id} not found"));
+                         ?? throw new InvalidOperationException($"Teacher with id={id} not found"));
 
         var classrooms = new List<Classroom>();
         foreach (var id in dto.ClassroomIds.Distinct())
             classrooms.Add(await db.Classrooms.GetItemAsync(id)
-                ?? throw new InvalidOperationException($"Classroom with id={id} not found"));
+                           ?? throw new InvalidOperationException($"Classroom with id={id} not found"));
 
         entity.TimeslotId = dto.TimeslotId;
         entity.WeekDayId = dto.WeekDayId;
@@ -203,7 +234,6 @@ public class ScheduleService : IScheduleService
         entity.SubjectId = dto.SubjectId;
         entity.Note = string.IsNullOrWhiteSpace(dto.Note) ? null : dto.Note.Trim();
 
-        // Удаляем только связи, которых больше нет, а не преподавателей или аудитории.
         foreach (var teacher in entity.Teachers.Where(t => !dto.TeacherIds.Contains(t.Id)).ToList())
             entity.Teachers.Remove(teacher);
         foreach (var teacher in teachers.Where(t => !entity.Teachers.Any(x => x.Id == t.Id)))

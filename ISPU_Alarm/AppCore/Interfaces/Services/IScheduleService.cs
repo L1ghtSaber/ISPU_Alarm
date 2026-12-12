@@ -1,9 +1,11 @@
-﻿using ISPU_Alarm.AppCore.Interfaces.DTO;
+using ISPU_Alarm.AppCore.Interfaces.DTO;
 
 namespace ISPU_Alarm.AppCore.Interfaces.Services;
 
 public interface IScheduleService
 {
+    Task<string> ImportScheduleAsync(IProgress<string> progress);
+
     Task<List<AcademicUnitDto>> GetAcademicUnitsAsync();
     Task<List<TeacherDto>> GetTeachersAsync();
     Task<List<TimeslotDto>> GetTimeslotsAsync();

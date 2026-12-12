@@ -1,4 +1,6 @@
 using ISPU_Alarm.AppCore.Interfaces.Repository;
+using ISPU_Alarm.AppCore.Interfaces.Services;
+using ISPU_Alarm.DAL.ApiClients;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +16,7 @@ public static class ServiceCollectionExtensions
             opt => opt.UseSqlite(connectionString));
 
         services.AddSingleton<IDbRepositoryFactory, DbRepositoryFactory>();
+        services.AddSingleton<IScheduleImporter>(_ => new ScheduleImporter(connectionString));
 
         return services;
     }

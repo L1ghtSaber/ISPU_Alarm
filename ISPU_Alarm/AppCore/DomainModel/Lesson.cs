@@ -1,20 +1,16 @@
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-
 namespace ISPU_Alarm.AppCore.DomainModel;
 
-[Table("lesson")]
 public class Lesson
 {
-    [Key, Column("id")] public int Id { get; set; }
-    [Column("timeslot_id")] public short? TimeslotId { get; set; }
-    [Column("week_day_id")] public short? WeekDayId { get; set; }
-    [Column("week_number")] public short? WeekNumber { get; set; }
-    [Column("lesson_type_id")] public short? LessonTypeId { get; set; }
-    [Column("academic_unit_id")] public int? AcademicUnitId { get; set; }
-    [Column("subject_id")] public int? SubjectId { get; set; }
+    public int Id { get; set; }
+    public short? TimeslotId { get; set; }
+    public short? WeekDayId { get; set; }
+    public short? WeekNumber { get; set; }
+    public short? LessonTypeId { get; set; }
+    public int? AcademicUnitId { get; set; }
+    public int? SubjectId { get; set; }
     
-    [Column("note")] public string? Note { get; set; }
+    public string? Note { get; set; }
 
     public UserEvent? UserEvent { get; set; }
     public Timeslot? Timeslot { get; set; }

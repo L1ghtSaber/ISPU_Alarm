@@ -39,7 +39,6 @@ public static class MauiProgram
             });
 
         builder.Services.AddDAL(conn);
-        builder.Services.AddSingleton(new ISPU_Alarm.DAL.ApiClients.ScheduleImporter(conn));
         builder.Services.AddBLL();
         builder.Services.AddTransient<MainPage>();
 

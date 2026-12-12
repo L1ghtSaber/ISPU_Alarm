@@ -1,9 +1,10 @@
+using ISPU_Alarm.AppCore.Interfaces.Services;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 
 namespace ISPU_Alarm.DAL.ApiClients;
 
-public sealed class ScheduleImporter(string connectionString)
+public sealed class ScheduleImporter(string connectionString) : IScheduleImporter
 {
     public async Task<string> LoadAsync(IProgress<string> progress)
     {

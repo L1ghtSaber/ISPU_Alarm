@@ -1,4 +1,3 @@
-using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Services;
 using ISPU_Alarm.PL.ViewModels;
@@ -46,8 +45,7 @@ public partial class LessonEditPage : ContentPage
         SubjectPicker.ItemsSource = _viewModel.Subjects.Select(s => s.Name).ToList();
         TeacherPicker.ItemsSource = _viewModel.Teachers.Select(t => t.Name ?? "").ToList();
         ClassroomPicker.ItemsSource = _viewModel.Classrooms.Select(c => c.Name).ToList();
-        LessonTypePicker.ItemsSource = _viewModel.Types.Select(t =>
-            LessonTypeLocalizer.ToDisplay(LessonTypeNormalizer.Parse(t.Name))).ToList();
+        LessonTypePicker.ItemsSource = _viewModel.Types.Select(t => t.DisplayName).ToList();
         WeekDayPicker.ItemsSource = _viewModel.Days.Select(d => d.Name).ToList();
         TimeslotPicker.ItemsSource = _viewModel.Slots
             .Select(s => $"{s.StartTime:hh\\:mm}–{s.EndTime:hh\\:mm}").ToList();

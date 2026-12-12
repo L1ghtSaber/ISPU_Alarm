@@ -1,6 +1,6 @@
 ﻿namespace ISPU_Alarm.AppCore.DomainModel;
 
-public enum NormalizedLessonType
+public enum NormLessonType
 {
     LECTURE,
     SEMINAR,

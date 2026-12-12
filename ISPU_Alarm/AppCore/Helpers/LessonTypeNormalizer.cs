@@ -4,31 +4,31 @@ namespace ISPU_Alarm.AppCore.Helpers;
 
 public static class LessonTypeNormalizer
 {
-    public static NormalizedLessonType Parse(string? raw)
+    public static NormLessonType Parse(string? raw)
     {
         var k = raw.ToLowerInvariant().Replace(" ", "").Replace(".", "");
 
         return k switch
         {
             "lecture" or "lec" or "лекция" or "лек"
-                => NormalizedLessonType.LECTURE,
+                => NormLessonType.LECTURE,
 
             "seminar" or "sem" or "семинар" or "сем"
                 or "семинарскоезанятие" or "семинарскоепрактическоезанятие"
                 or "практическоезанятие" or "практика" or "пр" or "прраб"
                 or "кпр" or "краб"
-                => NormalizedLessonType.SEMINAR,
+                => NormLessonType.SEMINAR,
 
             "lab" or "лабораторная" or "лаб" or "лабораторнаяработа"
-                => NormalizedLessonType.LAB,
+                => NormLessonType.LAB,
 
             "зач" or "зачёт" or "зачет" or "credit" or "cred"
-                => NormalizedLessonType.CREDIT,
+                => NormLessonType.CREDIT,
 
             "экз" or "экзамен" or "exam" or "ex"
-                => NormalizedLessonType.EXAM,
+                => NormLessonType.EXAM,
 
-            _ => NormalizedLessonType.OTHER
+            _ => NormLessonType.OTHER
         };
     }
 }

@@ -74,7 +74,7 @@ public class ReportsService : IReportsService
             => id.HasValue && timeslots.TryGetValue(id.Value, out var ts) 
                 ? (int)(ts.EndTime - ts.StartTime).TotalMinutes : 0;
 
-        // Одна занятая пара считается один раз, даже если занятий несколько.
+        // одна занятая пара считается один раз, даже если занятий несколько
         var sessions = lessons
             .GroupBy(l => new { l.WeekDayId, l.TimeslotId })
             .Select(g => (g.Key.WeekDayId, g.Key.TimeslotId))

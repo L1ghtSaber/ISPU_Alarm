@@ -1,4 +1,3 @@
-using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Services;
 using ISPU_Alarm.PL.Helpers;
@@ -34,14 +33,12 @@ public partial class MainPage : ContentPage
     public MainPage(
         IScheduleService scheduleService,
         IQuestionnaireService questionnaireService,
-        IReportsService reportsService,
-        ISPU_Alarm.DAL.ApiClients.ScheduleImporter importer)
+        IReportsService reportsService)
     {
         InitializeComponent();
         _scheduleService = scheduleService;
         _questionnaireService = questionnaireService;
         _reportsService = reportsService;
-        _importer = importer;
         _viewModel = new MainViewModel(scheduleService, questionnaireService);
         Loaded += async (_, _) =>
         {
@@ -51,8 +48,6 @@ public partial class MainPage : ContentPage
         };
     }
 
-    private readonly ISPU_Alarm.DAL.ApiClients.ScheduleImporter _importer;
-
     private async void OnDownload(object sender, EventArgs e)
     {
         if (!DownloadButton.IsEnabled) return;
@@ -60,7 +55,7 @@ public partial class MainPage : ContentPage
         try
         {
             var progress = new Progress<string>(value => DownloadButton.Text = value);
-            var result = await Task.Run(() => _importer.LoadAsync(progress));
+            var result = await Task.Run(() => _scheduleService.ImportScheduleAsync(progress));
             await InitAsync();
             await DisplayAlert("Расписание", result, "OK");
         }
@@ -291,7 +286,7 @@ public partial class MainPage : ContentPage
 
     private Border CreateLessonCell(LessonDto lesson)
     {
-        var color = LessonTypeColorizer.ToColor(LessonTypeNormalizer.Parse(lesson.LessonTypeName));
+        var color = LessonTypeColorizer.ToColor(lesson.NormLessonTypeDto);
 
         var stack = new VerticalStackLayout
         {
@@ -313,7 +308,7 @@ public partial class MainPage : ContentPage
             });
         }
 
-        var typeText = LessonTypeLocalizer.ToDisplay(LessonTypeNormalizer.Parse(lesson.LessonTypeName));
+        var typeText = lesson.LessonTypeDisplayName;
         if (!string.IsNullOrEmpty(typeText))
         {
             stack.Add(new Label
