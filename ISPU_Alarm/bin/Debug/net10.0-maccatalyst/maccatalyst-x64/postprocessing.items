@@ -8,6 +8,7 @@
       <dSYMSourcePathExists>false</dSYMSourcePathExists>
       <NoSymbolStrip>true</NoSymbolStrip>
       <dSYMInfoPlistRelativePath>ISPU_Alarm.app.dSYM\Contents\Info.plist</dSYMInfoPlistRelativePath>
+      <SymbolFileLocalPath>obj\Debug\net10.0-maccatalyst\maccatalyst-x64\mtouch-symbols.list</SymbolFileLocalPath>
       <SymbolFile></SymbolFile>
       <DSymName>ISPU_Alarm.app.dSYM</DSymName>
       <SourceProjectPath>C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm</SourceProjectPath>

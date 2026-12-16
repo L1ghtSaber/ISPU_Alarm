@@ -1,3 +1,4 @@
+using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Services;
 using ISPU_Alarm.PL.Helpers;
@@ -286,7 +287,7 @@ public partial class MainPage : ContentPage
 
     private Border CreateLessonCell(LessonDto lesson)
     {
-        var color = LessonTypeColorizer.ToColor(lesson.NormLessonTypeDto);
+        var color = LessonTypeColorizer.ToColor(lesson.NormalizedType);
 
         var stack = new VerticalStackLayout
         {
@@ -308,7 +309,7 @@ public partial class MainPage : ContentPage
             });
         }
 
-        var typeText = lesson.LessonTypeDisplayName;
+        var typeText = LessonTypeLocalizer.ToDisplay(lesson.NormalizedType);
         if (!string.IsNullOrEmpty(typeText))
         {
             stack.Add(new Label

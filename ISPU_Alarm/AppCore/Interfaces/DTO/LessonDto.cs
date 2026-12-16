@@ -18,7 +18,6 @@ public class LessonDto
     public string? TeacherName { get; set; }
     public string? ClassroomName { get; set; }
     public string? LessonTypeName { get; set; }
-    public NormLessonTypeDto NormLessonTypeDto { get; set; } = NormLessonTypeDto.OTHER;
-    public string LessonTypeDisplayName { get; set; } = "другое";
+    public NormLessonType NormalizedType { get; set; } = NormLessonType.OTHER;
     public string? AcademicUnitDisplay { get; set; }
 }

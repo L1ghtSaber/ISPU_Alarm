@@ -32,6 +32,7 @@ foreground;obj\Debug\net10.0-android\resizetizer\r\mipmap-anydpi-v26\appicon_rou
 foreground;obj\Debug\net10.0-android\resizetizer\r\mipmap-anydpi-v26\appicon.xml
 item;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\166\jl\res\values\values.xml
 item;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\167\jl\res\drawable\maui_splash.xml
+item;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\167\jl\res\values\styles-material3.xml
 item;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\167\jl\res\values\styles.xml
 item;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\172\jl\res\values\values.xml
 item;obj\Debug\net10.0-android\resizetizer\sp\drawable-v31\maui_splash_image.xml
@@ -48,6 +49,8 @@ resources;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-
 resources;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\166\jl\res\values\values.xml
 resources;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\167\jl\res\values\attr.xml
 resources;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\167\jl\res\values\colors.xml
+resources;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\167\jl\res\values\strings.xml
+resources;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\167\jl\res\values\styles-material3.xml
 resources;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\167\jl\res\values\styles.xml
 resources;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\172\jl\res\values\values.xml
 resources;obj\Debug\net10.0-android\res\values\colors.xml
@@ -64,6 +67,8 @@ set;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-androi
 set;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\167\jl\res\anim\nav_modal_default_exit_anim.xml
 string;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\165\jl\res\values\strings.xml
 string;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\166\jl\res\values\values.xml
+string;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\167\jl\res\values\strings.xml
+style;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\167\jl\res\values\styles-material3.xml
 style;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\167\jl\res\values\styles.xml
 translate;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\165\jl\res\anim\enterfromleft.xml
 translate;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\lp\165\jl\res\anim\enterfromright.xml

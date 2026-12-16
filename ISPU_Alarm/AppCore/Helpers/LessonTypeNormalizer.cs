@@ -1,4 +1,4 @@
-﻿using ISPU_Alarm.AppCore.DomainModel;
+﻿using ISPU_Alarm.AppCore.Interfaces;
 
 namespace ISPU_Alarm.AppCore.Helpers;
 
@@ -6,7 +6,7 @@ public static class LessonTypeNormalizer
 {
     public static NormLessonType Parse(string? raw)
     {
-        var k = raw.ToLowerInvariant().Replace(" ", "").Replace(".", "");
+        var k = raw.ToLowerInvariant().Replace(" ", "").Replace(".", "").Replace("/", "").Replace("\\", "");
 
         return k switch
         {

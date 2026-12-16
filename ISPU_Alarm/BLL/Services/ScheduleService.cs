@@ -110,11 +110,11 @@ public class ScheduleService : IScheduleService
         return lessons
             .Select(l =>
             {
-                var typeName = l.LessonTypeId.HasValue && lessonTypes.TryGetValue(l.LessonTypeId.Value, out var lt)
+                var typeName = l.LessonTypeId.HasValue &&
+                               lessonTypes.TryGetValue(l.LessonTypeId.Value, out var lt)
                     ? lt.Name
                     : null;
-                var normalizedType = LessonTypeNormalizer.Parse(typeName);
-
+                
                 return new LessonDto
                 {
                     Id = l.Id,
@@ -122,20 +122,30 @@ public class ScheduleService : IScheduleService
                     WeekDayId = l.WeekDayId,
                     WeekNumber = l.WeekNumber,
                     LessonTypeId = l.LessonTypeId,
-                    ClassroomIds = l.Classrooms.Select(c => c.Id).OrderBy(id => id).ToList(),
+                    ClassroomIds = l.Classrooms
+                        .Select(c => c.Id)
+                        .OrderBy(id => id)
+                        .ToList(),
                     AcademicUnitId = l.AcademicUnitId,
-                    TeacherIds = l.Teachers.Select(t => t.Id).OrderBy(id => id).ToList(),
+                    TeacherIds = l.Teachers
+                        .Select(t => t.Id)
+                        .OrderBy(id => id)
+                        .ToList(),
                     SubjectId = l.SubjectId,
                     Note = l.Note,
-                    SubjectName = l.SubjectId.HasValue && subjects.TryGetValue(l.SubjectId.Value, out var s)
+                    SubjectName = l.SubjectId.HasValue &&
+                                  subjects.TryGetValue(l.SubjectId.Value, out var s)
                         ? s.Name
                         : null,
-                    TeacherName = string.Join(", ", l.Teachers.OrderBy(t => t.Name).Select(t => t.Name)
+                    TeacherName = string.Join(", ", l.Teachers
+                        .OrderBy(t => t.Name)
+                        .Select(t => t.Name)
                         .Where(n => !string.IsNullOrWhiteSpace(n))),
-                    ClassroomName = string.Join(", ", l.Classrooms.OrderBy(c => c.Name).Select(c => c.Name)),
+                    ClassroomName = string.Join(", ", l.Classrooms
+                        .OrderBy(c => c.Name)
+                        .Select(c => c.Name)),
                     LessonTypeName = typeName,
-                    NormLessonTypeDto = MapLessonType(normalizedType),
-                    LessonTypeDisplayName = LessonTypeLocalizer.ToDisplay(normalizedType),
+                    NormalizedType = LessonTypeNormalizer.Parse(typeName),
                     AcademicUnitDisplay = l.AcademicUnitId.HasValue &&
                                           academicUnits.TryGetValue(l.AcademicUnitId.Value, out var au)
                         ? au.Display
@@ -203,17 +213,7 @@ public class ScheduleService : IScheduleService
         await db.Lessons.DeleteAsync(lessonId);
         await db.SaveAsync();
     }
-
-    private static NormLessonTypeDto MapLessonType(NormLessonType type) => type switch
-    {
-        NormLessonType.LECTURE => NormLessonTypeDto.LECTURE,
-        NormLessonType.SEMINAR => NormLessonTypeDto.SEMINAR,
-        NormLessonType.LAB => NormLessonTypeDto.LAB,
-        NormLessonType.CREDIT => NormLessonTypeDto.CREDIT,
-        NormLessonType.EXAM => NormLessonTypeDto.EXAM,
-        _ => NormLessonTypeDto.OTHER
-    };
-
+    
     private async Task ApplyAsync(IDbRepository db, LessonDto dto, Lesson entity)
     {
         var teachers = new List<Teacher>();

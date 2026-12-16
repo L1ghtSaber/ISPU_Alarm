@@ -1,4 +1,4 @@
-﻿using ISPU_Alarm.AppCore.DomainModel;
+﻿using ISPU_Alarm.AppCore.Interfaces;
 
 namespace ISPU_Alarm.AppCore.Helpers;
 

@@ -1,10 +1,9 @@
 using System.Reflection;
-using ISPU_Alarm.DAL;
+using ISPU_Alarm.AppCore.Interfaces.Services;
 using ISPU_Alarm.BLL;
+using ISPU_Alarm.BLL.Services;
 using ISPU_Alarm.PL.Views;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Data.Sqlite;
-using Microsoft.Maui.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -27,8 +26,8 @@ public static class MauiProgram
         connection.ForeignKeys = true;
         conn = connection.ToString();
 
-        DatabaseInitializer.Initialize(conn);
-
+        ServiceCollectionExtensions.InitializeSqliteDb(conn);
+        
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
@@ -37,9 +36,13 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
             });
-
-        builder.Services.AddDAL(conn);
-        builder.Services.AddBLL();
+        
+        builder.Services.AddTransient<IScheduleService, ScheduleService>();
+        builder.Services.AddTransient<IQuestionnaireService, QuestionnaireService>();
+        builder.Services.AddTransient<IReportsService, ReportsService>();
+        
+        builder.Services.AddSqliteDb(conn);
+        
         builder.Services.AddTransient<MainPage>();
 
 #if DEBUG
