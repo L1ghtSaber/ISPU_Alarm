@@ -18,6 +18,7 @@ public class Questionnaire
     public TimeSpan? LeaveHomeTime { get; set; }
     public TimeSpan? ArriveUniversityTime { get; set; }
     public TimeSpan? StartHomeworkTime { get; set; }
+    public TimeSpan? BedTime { get; set; }
 
     public int? LastAcademicUnitId { get; set; }
     public int? LastTeacherId { get; set; }

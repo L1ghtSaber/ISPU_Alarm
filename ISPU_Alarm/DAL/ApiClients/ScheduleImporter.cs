@@ -1,4 +1,5 @@
 using ISPU_Alarm.AppCore.Interfaces.Services;
+using ISPU_Alarm.AppCore.Helpers;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 
@@ -86,6 +87,15 @@ public sealed class ScheduleImporter(string connectionString) : IScheduleImporte
                 unit = Sql("SELECT id FROM AcademicUnit WHERE full_name=$p0", group.PreviousName);
 
             string name = group.Name;
+            bool manualMatch = false;
+            if (unit == 0)
+            {
+                string normalized = name;
+                try { normalized = QuestionnaireTargetNormalizer.Normalize(name, true); }
+                catch (ArgumentException) { }
+                unit = Sql("SELECT id FROM AcademicUnit WHERE full_name IN ($p0,$p1) AND NOT EXISTS (SELECT 1 FROM ScheduleGroupSource WHERE unit=AcademicUnit.id) ORDER BY id LIMIT 1", name, normalized);
+                manualMatch = unit != 0;
+            }
             int suffix = 1;
             while (Sql("SELECT count(*) FROM AcademicUnit WHERE full_name=$p0 AND id<>$p1", name, unit) != 0)
             {
@@ -97,6 +107,8 @@ public sealed class ScheduleImporter(string connectionString) : IScheduleImporte
             if (unit == 0)
                 unit = Sql("INSERT INTO AcademicUnit(full_name,name,study_year,number) VALUES($p0,$p1,$p2,$p3) RETURNING id",
                     name, group.Group, year, number);
+            else if (manualMatch)
+                Sql("UPDATE AcademicUnit SET full_name=$p0, name=$p1, study_year=$p2, number=$p3 WHERE id=$p4", name, group.Group, year, number, unit);
             else
                 Sql("UPDATE AcademicUnit SET full_name=$p0 WHERE id=$p1", name, unit);
             Sql("INSERT INTO ScheduleGroupSource(source,unit) VALUES($p0,$p1) ON CONFLICT(source) DO NOTHING",
@@ -132,8 +144,15 @@ public sealed class ScheduleImporter(string connectionString) : IScheduleImporte
                     Sql("DELETE FROM LessonTeacher WHERE lesson_id=$p0",id);
                     Sql("DELETE FROM LessonClassroom WHERE lesson_id=$p0",id);
                     foreach (string teacher in p.Professor.Split(',',StringSplitOptions.TrimEntries))
-                        if (teacher != "Н/Д")
-                            Sql("INSERT OR IGNORE INTO LessonTeacher VALUES($p0,$p1)",id,Lookup("Teacher",teacher));
+                        if (teacher != "Н/Д" && teacher.Length > 0)
+                        {
+                            string normalized = teacher;
+                            try { normalized = QuestionnaireTargetNormalizer.Normalize(teacher, false); }
+                            catch (ArgumentException) { }
+                            long teacherId = Sql("SELECT id FROM Teacher WHERE name=$p0 ORDER BY id LIMIT 1", teacher);
+                            if (teacherId == 0) teacherId = Lookup("Teacher", normalized);
+                            Sql("INSERT OR IGNORE INTO LessonTeacher VALUES($p0,$p1)", id, teacherId);
+                        }
                     foreach (string room in p.Room.Split(',',StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
                         Sql("INSERT OR IGNORE INTO LessonClassroom VALUES($p0,$p1)",id,Lookup("Classroom",room));
                     Sql("""

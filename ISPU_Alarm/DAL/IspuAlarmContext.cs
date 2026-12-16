@@ -81,6 +81,7 @@ public class IspuAlarmContext : DbContext
             entity.Property(e => e.LeaveHomeTime).HasColumnName("leave_home_time");
             entity.Property(e => e.ArriveUniversityTime).HasColumnName("arrive_university_time");
             entity.Property(e => e.StartHomeworkTime).HasColumnName("start_homework_time");
+            entity.Property(e => e.BedTime).HasColumnName("bed_time");
             entity.Property(e => e.LastAcademicUnitId).HasColumnName("last_academic_unit_id");
             entity.Property(e => e.LastTeacherId).HasColumnName("last_teacher_id");
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");

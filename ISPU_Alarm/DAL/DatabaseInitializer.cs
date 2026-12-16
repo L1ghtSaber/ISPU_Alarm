@@ -13,7 +13,12 @@ public static class DatabaseInitializer
         command.CommandText = "PRAGMA user_version;";
         var version = Convert.ToInt32(command.ExecuteScalar());
 
-        if (version == 1) return;
+        if (version == 2) return;
+        if (version == 1)
+        {
+            UpgradeToVersion2(connection);
+            return;
+        }
         if (version != 0)
             throw new InvalidOperationException($"Unsupported database version: {version}");
 
@@ -28,5 +33,16 @@ public static class DatabaseInitializer
 
         command.CommandText = reader.ReadToEnd();
         command.ExecuteNonQuery();
+        UpgradeToVersion2(connection);
+    }
+
+    private static void UpgradeToVersion2(SqliteConnection connection)
+    {
+        using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "ALTER TABLE Questionnaire ADD COLUMN bed_time TEXT; PRAGMA user_version = 2;";
+        command.ExecuteNonQuery();
+        transaction.Commit();
     }
 }

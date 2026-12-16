@@ -1,4 +1,5 @@
-﻿using ISPU_Alarm.AppCore.Interfaces.DTO;
+using ISPU_Alarm.AppCore.Helpers;
+using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Services;
 
 namespace ISPU_Alarm.PL.ViewModels;
@@ -8,26 +9,14 @@ public class QuestionnaireViewModel
     private readonly IQuestionnaireService _questionnaireService;
     private readonly IScheduleService _scheduleService;
 
-    private readonly SemaphoreSlim _dbLock = new(1, 1);
     public QuestionnaireDto Working { get; private set; } = new();
     public List<AcademicUnitDto> Units { get; private set; } = new();
     public List<TeacherDto> Teachers { get; private set; } = new();
-
-    public int SelectedRoleIndex { get; set; } = 0;
-    public int SelectedTargetIndex { get; set; } = 0;
-
-    public string TravelMinutesText { get; set; } = "";
-    public string GetReadyMinutesText { get; set; } = "";
-    public string ExtraBeforeLessonMinutesText { get; set; } = "";
-    public string HomeworkIntervalMinutesText { get; set; } = "";
-    public string SleepMinutesText { get; set; } = "";
-
-    public TimeSpan? WakeUpTime { get; set; }
-    public TimeSpan? LeaveHomeTime { get; set; }
-    public TimeSpan? ArriveUniversityTime { get; set; }
-    public TimeSpan? StartHomeworkTime { get; set; }
-
-    public bool IsStudent => SelectedRoleIndex == 0;
+    public bool IsStudent => Working.Role != "teacher";
+    public bool IsSaved => Working.IsSaved;
+    public string TargetText { get => Working.TargetText ?? ""; set => Working.TargetText = value; }
+    public short[] Durations { get; private set; } = new short[5];
+    public TimeSpan[] Times { get; private set; } = new TimeSpan[5];
 
     public QuestionnaireViewModel(IQuestionnaireService questionnaireService, IScheduleService scheduleService)
     {
@@ -37,131 +26,61 @@ public class QuestionnaireViewModel
 
     public async Task InitializeAsync()
     {
-        await _dbLock.WaitAsync();
-        try
-        {
-            Units = await _scheduleService.GetAcademicUnitsAsync();
-            Teachers = await _scheduleService.GetTeachersAsync();
-            Working = await _questionnaireService.GetAsync();
-
-            SelectedRoleIndex = Working.IsTeacher ? 1 : 0;
-            ResolveTargetSelectionFromWorking();
-
-            TravelMinutesText = Working.TravelMinutes?.ToString() ?? "";
-            GetReadyMinutesText = Working.GetReadyMinutes?.ToString() ?? "";
-            ExtraBeforeLessonMinutesText = Working.ExtraBeforeLessonMinutes?.ToString() ?? "";
-            HomeworkIntervalMinutesText = Working.HomeworkIntervalMinutes?.ToString() ?? "";
-            SleepMinutesText = Working.SleepMinutes?.ToString() ?? "";
-
-            WakeUpTime = Working.WakeUpTime;
-            LeaveHomeTime = Working.LeaveHomeTime;
-            ArriveUniversityTime = Working.ArriveUniversityTime;
-            StartHomeworkTime = Working.StartHomeworkTime;
-        }
-        finally
-        {
-            _dbLock.Release();
-        }
+        Units = await _scheduleService.GetAcademicUnitsAsync();
+        Teachers = await _scheduleService.GetTeachersAsync();
+        Working = await _questionnaireService.GetAsync();
+        Working.Role ??= "student";
+        Durations = [Working.GetReadyMinutes ?? 60, Working.TravelMinutes ?? 120,
+            Working.ExtraBeforeLessonMinutes ?? 30, Working.HomeworkIntervalMinutes ?? 120, Working.SleepMinutes ?? 480];
+        Times = [Working.WakeUpTime ?? TimeSpan.FromHours(5), TimeSpan.Zero, TimeSpan.Zero,
+            Working.StartHomeworkTime ?? TimeSpan.FromHours(16), TimeSpan.Zero];
+        QuestionnaireTime.RecalculateMorning(Durations, Times);
+        if (!Working.IsSaved) TargetText = "";
     }
-    
+
+    public void SelectRole(bool student)
+    {
+        if (student == IsStudent) return;
+        Working.Role = student ? "student" : "teacher";
+        TargetText = "";
+    }
+
+    public List<string> GetTargetItems(string? query = null)
+    {
+        IEnumerable<string> items = IsStudent ? Units.Select(u => u.Display)
+            : Teachers.Select(t => t.Name ?? "");
+        query = query?.Trim();
+        if (!string.IsNullOrEmpty(query) && query != QuestionnaireTargetNormalizer.EmptyTarget)
+            items = items.Where(s => s.Contains(query, StringComparison.CurrentCultureIgnoreCase));
+        var result = items.Where(s => !string.IsNullOrWhiteSpace(s) && s != QuestionnaireTargetNormalizer.EmptyTarget)
+            .Distinct(StringComparer.CurrentCultureIgnoreCase).OrderBy(s => s, StringComparer.CurrentCultureIgnoreCase).ToList();
+        result.Insert(0, QuestionnaireTargetNormalizer.EmptyTarget);
+        return result;
+    }
+
+    public void SetDuration(int index, short value)
+        => QuestionnaireTime.SetDuration(Durations, Times, index, value);
+
+    public void SetTime(int index, TimeSpan value)
+        => QuestionnaireTime.SetTime(Durations, Times, index, value);
+
     public async Task SaveAsync()
     {
-        await _dbLock.WaitAsync();
-        try
-        {
-            Working.Role = IsStudent ? "student" : "teacher";
-
-            if (IsStudent)
-            {
-                Working.AcademicUnitId = SelectedTargetIndex > 0 && SelectedTargetIndex - 1 < Units.Count
-                    ? Units[SelectedTargetIndex - 1].Id
-                    : null;
-                Working.TeacherId = null;
-            }
-            else
-            {
-                Working.TeacherId = SelectedTargetIndex > 0 && SelectedTargetIndex - 1 < Teachers.Count
-                    ? Teachers[SelectedTargetIndex - 1].Id
-                    : null;
-                Working.AcademicUnitId = null;
-            }
-
-            Working.TravelMinutes = ParseShort(TravelMinutesText);
-            Working.GetReadyMinutes = ParseShort(GetReadyMinutesText);
-            Working.ExtraBeforeLessonMinutes = ParseShort(ExtraBeforeLessonMinutesText);
-            Working.HomeworkIntervalMinutes = ParseShort(HomeworkIntervalMinutesText);
-            Working.SleepMinutes = ParseShort(SleepMinutesText);
-
-            Working.WakeUpTime = WakeUpTime;
-            Working.LeaveHomeTime = LeaveHomeTime;
-            Working.ArriveUniversityTime = ArriveUniversityTime;
-            Working.StartHomeworkTime = StartHomeworkTime;
-            
-            await _questionnaireService.SaveAsync(Working);
-        }
-        finally
-        {
-            _dbLock.Release();
-        }
+        Working.GetReadyMinutes = Durations[0];
+        Working.TravelMinutes = Durations[1];
+        Working.ExtraBeforeLessonMinutes = Durations[2];
+        Working.HomeworkIntervalMinutes = Durations[3];
+        Working.SleepMinutes = Durations[4];
+        Working.WakeUpTime = Times[0];
+        Working.LeaveHomeTime = Times[1];
+        Working.ArriveUniversityTime = Times[2];
+        Working.StartHomeworkTime = Times[3];
+        Working.BedTime = Times[4];
+        await _questionnaireService.SaveAsync(Working);
+        // добавляем сохранённое вручную значение в локальный справочник
+        if (IsStudent && Working.AcademicUnitId is int unitId && Units.All(u => u.Id != unitId))
+            Units.Add(new AcademicUnitDto { Id = unitId, FullName = Working.TargetText });
+        if (!IsStudent && Working.TeacherId is int teacherId && Teachers.All(t => t.Id != teacherId))
+            Teachers.Add(new TeacherDto { Id = teacherId, Name = Working.TargetText });
     }
-
-    public void ResolveTargetSelectionFromWorking()
-    {
-        if (IsStudent)
-        {
-            if (Working.AcademicUnitId.HasValue)
-            {
-                int idx = Units.FindIndex(u => u.Id == Working.AcademicUnitId.Value);
-                SelectedTargetIndex = idx >= 0 ? idx + 1 : 0;
-            }
-            else
-            {
-                SelectedTargetIndex = 0;
-            }
-        }
-        else
-        {
-            if (Working.TeacherId.HasValue)
-            {
-                int idx = Teachers.FindIndex(t => t.Id == Working.TeacherId.Value);
-                SelectedTargetIndex = idx >= 0 ? idx + 1 : 0;
-            }
-            else
-            {
-                SelectedTargetIndex = 0;
-            }
-        }
-    }
-
-    public List<string> GetTargetItems()
-    {
-        var list = new List<string> { "-отсутствует в списке-" };
-        if (IsStudent)
-            list.AddRange(Units.Select(u => u.Display));
-        else
-            list.AddRange(Teachers.Select(t => t.Name ?? ""));
-        return list;
-    }
-
-    public string? GetTargetHint()
-    {
-        if (SelectedTargetIndex > 0) return null;
-
-        if (IsStudent && Working.LastAcademicUnitId.HasValue)
-        {
-            var u = Units.FirstOrDefault(x => x.Id == Working.LastAcademicUnitId.Value);
-            return u is null ? null : $"Будет использоваться загруженность по: {u.Display}";
-        }
-
-        if (!IsStudent && Working.LastTeacherId.HasValue)
-        {
-            var t = Teachers.FirstOrDefault(x => x.Id == Working.LastTeacherId.Value);
-            return t is null ? null : $"Будет использоваться загруженность по: {t.Name}";
-        }
-
-        return null;
-    }
-
-    private static short? ParseShort(string? text)
-        => short.TryParse(text, out var v) ? v : null;
 }

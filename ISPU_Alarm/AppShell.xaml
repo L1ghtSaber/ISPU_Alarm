@@ -1,14 +1,46 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-<Shell
-    x:Class="ISPU_Alarm.AppShell"
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:ISPU_Alarm.PL.Views"
-    Title="ISPU_Alarm">
-
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
-
-</Shell>
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:ISPU_Alarm.PL.Helpers"
+             x:Class="ISPU_Alarm.AppShell"
+             SafeAreaEdges="All"
+             BackgroundColor="{DynamicResource UiBackground}">
+    <Grid>
+        <Grid x:Name="MainLayout" RowDefinitions="Auto,*,Auto" IsVisible="False">
+            <Grid Grid.Row="0" RowDefinitions="Auto,10">
+                <Label x:Name="PageTitle" FontSize="34" HorizontalTextAlignment="Center"
+                       VerticalTextAlignment="Center" MinimumHeightRequest="44" Margin="8,0"
+                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                <helpers:ChromeLines Grid.Row="1" LineColor="{DynamicResource UiForeground}"
+                                     InputTransparent="True" />
+            </Grid>
+            <Grid x:Name="PageHost" Grid.Row="1" />
+            <Grid Grid.Row="2" RowDefinitions="10,48,4" ZIndex="1">
+                <helpers:ChromeLines x:Name="FooterLines" Grid.RowSpan="3" IsFooter="True"
+                                     LineColor="{DynamicResource UiForeground}"
+                                     SelectedColor="{DynamicResource UiField}" InputTransparent="True" />
+                <Grid x:Name="TabBar" Grid.Row="1" ColumnSpacing="0" Margin="10,0" />
+            </Grid>
+        </Grid>
+        <Grid x:Name="DialogOverlay" IsVisible="False" ZIndex="10" BackgroundColor="#80000000" Padding="20">
+            <Border HorizontalOptions="Center" VerticalOptions="Center" MaximumWidthRequest="420"
+                    Stroke="{DynamicResource UiStroke}" StrokeThickness="2" StrokeShape="RoundRectangle 8"
+                    BackgroundColor="{DynamicResource UiBackground}" Padding="18">
+                <VerticalStackLayout Spacing="14">
+                    <Label x:Name="DialogTitle" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                           TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                    <Label x:Name="DialogMessage" FontSize="18" HorizontalTextAlignment="Center" LineBreakMode="WordWrap"
+                           TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button x:Name="DialogCancel" Grid.Column="0" Clicked="OnDialogCancel" CornerRadius="6" BorderWidth="2"
+                                BorderColor="{DynamicResource UiForeground}" BackgroundColor="{DynamicResource UiField}"
+                                TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                        <Button x:Name="DialogAccept" Grid.Column="1" Clicked="OnDialogAccept" CornerRadius="6" BorderWidth="2"
+                                BorderColor="{DynamicResource UiForeground}" BackgroundColor="{DynamicResource UiField}"
+                                TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>
