@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ISPU_Alarm")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+dccc125e6e21c2419d0f0193c1b22ebbea297269")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+d0ed59437fa0190ebfcc15d2f6edb6712658ae71")]
 [assembly: System.Reflection.AssemblyProductAttribute("ISPU_Alarm")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ISPU_Alarm")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

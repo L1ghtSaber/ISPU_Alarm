@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <_CodesignBundle Include="ISPU_Alarm.app">
+    <_CodesignBundle Include="ISPU Alarm.app">
       <EnableCodeSigning>true</EnableCodeSigning>
       <CodesignSigningKey></CodesignSigningKey>
       <CodesignEntitlements></CodesignEntitlements>

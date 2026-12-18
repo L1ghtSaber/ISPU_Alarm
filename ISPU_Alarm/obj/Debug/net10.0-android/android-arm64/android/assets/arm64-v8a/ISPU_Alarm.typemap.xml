@@ -1,4 +1,4 @@
-<api type="debug" assembly-name="ISPU_Alarm" mvid="4d1a5c84989b400aaaf6fdb6b6d5141c">
+<api type="debug" assembly-name="ISPU_Alarm" mvid="15d7dfec314e4479880e962c85e87e85">
   <java-to-managed>
     <entry java-name="crc6413b757568b954a9d/MainActivity" managed-name="ISPU_Alarm.MainActivity, ISPU_Alarm" managed-type-token-id="33554443" />
     <entry java-name="crc6413b757568b954a9d/MainApplication" managed-name="ISPU_Alarm.MainApplication, ISPU_Alarm" managed-type-token-id="33554444" />

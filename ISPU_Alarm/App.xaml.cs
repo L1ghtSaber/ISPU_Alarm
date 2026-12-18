@@ -13,5 +13,14 @@ public partial class App : Application
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
-        => new Window(_services.GetRequiredService<AppShell>());
+    {
+        var window = new Window(_services.GetRequiredService<AppShell>()) { Title = "ISPU Alarm" };
+#if WINDOWS
+        var titleBar = new TitleBar { Title = window.Title, Icon = "appiconLogo.png" };
+        titleBar.SetDynamicResource(VisualElement.BackgroundColorProperty, "UiBackground");
+        titleBar.SetDynamicResource(TitleBar.ForegroundColorProperty, "UiForeground");
+        window.TitleBar = titleBar;
+#endif
+        return window;
+    }
 }

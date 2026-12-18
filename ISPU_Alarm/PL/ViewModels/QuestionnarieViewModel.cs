@@ -73,7 +73,8 @@ public class QuestionnaireViewModel
         Working.SleepMinutes = Durations[4];
         Working.WakeUpTime = Times[0];
         Working.LeaveHomeTime = Times[1];
-        Working.ArriveUniversityTime = Times[2];
+        // в анкете отображается готовность к занятиям, в бд хранится время прибытия
+        Working.ArriveUniversityTime = QuestionnaireTime.Shift(Times[1], Durations[1]);
         Working.StartHomeworkTime = Times[3];
         Working.BedTime = Times[4];
         await _questionnaireService.SaveAsync(Working);

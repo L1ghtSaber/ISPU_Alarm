@@ -10,7 +10,7 @@ public partial class AppShell : ContentPage
         "Редактор", "Игры", "Отчёты", "Настройки"];
     private static readonly string[] Icons = ["nav_info.png", "nav_profile.png", "nav_download.png", "nav_schedule.png",
         "nav_edit.png", "nav_games.png", "nav_reports.png", "nav_settings.png"];
-    private readonly QuestionnaireForm _questionnaire;
+    private readonly QuestionnairePage _questionnaire;
     private readonly Label _placeholder;
     private TaskCompletionSource<bool>? _dialogCompletion;
     private bool _initialized;
@@ -20,7 +20,7 @@ public partial class AppShell : ContentPage
     public AppShell(QuestionnaireViewModel questionnaire)
     {
         InitializeComponent();
-        _questionnaire = new QuestionnaireForm(questionnaire, this);
+        _questionnaire = new QuestionnairePage(questionnaire, this);
         _questionnaire.Saved += (_, _) => _saved = true;
         _placeholder = UiElements.Text("Заполните, пожалуйста, анкету", 20);
         _placeholder.HorizontalTextAlignment = TextAlignment.Center;

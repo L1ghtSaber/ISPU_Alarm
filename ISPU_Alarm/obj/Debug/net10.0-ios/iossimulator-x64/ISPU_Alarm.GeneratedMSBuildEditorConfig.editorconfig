@@ -69,11 +69,11 @@ build_metadata.AdditionalFiles.NoWarn =
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
 
-[C:/Users/Andrey/RiderProjects/ISPU_Alarm/ISPU_Alarm/PL/Views/QuestionnariePage.xaml]
+[C:/Users/Andrey/RiderProjects/ISPU_Alarm/ISPU_Alarm/PL/Views/QuestionnairePage.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
-build_metadata.AdditionalFiles.ManifestResourceName = ISPU_Alarm.PL.Views.QuestionnariePage.xaml
-build_metadata.AdditionalFiles.TargetPath = PL\Views\QuestionnariePage.xaml
-build_metadata.AdditionalFiles.RelativePath = PL\Views\QuestionnariePage.xaml
+build_metadata.AdditionalFiles.ManifestResourceName = ISPU_Alarm.PL.Views.QuestionnairePage.xaml
+build_metadata.AdditionalFiles.TargetPath = PL\Views\QuestionnairePage.xaml
+build_metadata.AdditionalFiles.RelativePath = PL\Views\QuestionnairePage.xaml
 build_metadata.AdditionalFiles.Inflator = SourceGen
 build_metadata.AdditionalFiles.NoWarn = 
 build_metadata.AdditionalFiles.EnableDiagnostics = 

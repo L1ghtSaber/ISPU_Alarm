@@ -1,0 +1,15 @@
+<api>
+  <jcw-types>
+    <type name="MainActivity" package="crc6413b757568b954a9d" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="crc6488302ad6e9e4df1a.MauiAppCompatActivity" partial_assembly_qualified_name="ISPU_Alarm.MainActivity, ISPU_Alarm">
+      <constructors>
+        <constructor name="MainActivity" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
+        <constructor name="MainActivity" method="n_.ctor:(I)V:" jni_signature="(I)V" managed_parameters="System.Int32, System.Private.CoreLib" params="int p0" retval="void" is_dynamically_registered="True" super_call="p0" activate_call="p0" />
+      </constructors>
+    </type>
+    <type name="MainApplication" package="crc6413b757568b954a9d" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="crc6488302ad6e9e4df1a.MauiApplication" is_application="True" partial_assembly_qualified_name="ISPU_Alarm.MainApplication, ISPU_Alarm" application_constructor="MainApplication" />
+  </jcw-types>
+  <acw-types partial-assembly-name="ISPU_Alarm" module-name="ISPU_Alarm.dll">
+    <type assembly-qualified-name="ISPU_Alarm.MainActivity, ISPU_Alarm, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="ispu_alarm.MainActivity" java-key="crc6413b757568b954a9d.MainActivity" managed-key="ISPU_Alarm.MainActivity" partial-assembly-qualified-name="ISPU_Alarm.MainActivity, ISPU_Alarm" />
+    <type assembly-qualified-name="ISPU_Alarm.MainApplication, ISPU_Alarm, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="ispu_alarm.MainApplication" java-key="crc6413b757568b954a9d.MainApplication" managed-key="ISPU_Alarm.MainApplication" partial-assembly-qualified-name="ISPU_Alarm.MainApplication, ISPU_Alarm" />
+  </acw-types>
+</api>

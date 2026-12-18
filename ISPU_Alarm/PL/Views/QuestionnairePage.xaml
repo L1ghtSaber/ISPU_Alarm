@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:ISPU_Alarm.PL.Helpers"
+             x:Class="ISPU_Alarm.PL.Views.QuestionnairePage"
+             HorizontalOptions="Fill">
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <Style TargetType="Border" x:Key="FormField">
+                <Setter Property="Stroke" Value="{DynamicResource UiStroke}" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource UiField}" />
+                <Setter Property="StrokeThickness" Value="2" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+                <Setter Property="Padding" Value="0" />
+            </Style>
+            <Style TargetType="helpers:QuestionnaireEntry" x:Key="FormInput">
+                <Setter Property="TextColor" Value="{DynamicResource UiForeground}" />
+                <Setter Property="PlaceholderColor" Value="{DynamicResource UiHint}" />
+                <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="MinimumHeightRequest" Value="34" />
+                <Setter Property="MinimumWidthRequest" Value="0" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="VerticalOptions" Value="Fill" />
+            </Style>
+            <Style TargetType="BoxView" x:Key="FieldSeparator">
+                <Setter Property="BackgroundColor" Value="{DynamicResource UiForeground}" />
+                <Setter Property="CornerRadius" Value="0" />
+                <Setter Property="InputTransparent" Value="True" />
+                <Setter Property="WidthRequest" Value="2" />
+            </Style>
+            <Style TargetType="BoxView" x:Key="FieldUnderline">
+                <Setter Property="BackgroundColor" Value="{DynamicResource UiForeground}" />
+                <Setter Property="HeightRequest" Value="1.5" />
+                <Setter Property="CornerRadius" Value="0.75" />
+                <Setter Property="InputTransparent" Value="True" />
+            </Style>
+        </ResourceDictionary>
+    </ContentView.Resources>
+
+    <AbsoluteLayout x:Name="_root">
+        <Grid AbsoluteLayout.LayoutBounds="0,0,1,1" AbsoluteLayout.LayoutFlags="All">
+            <Grid x:Name="_body" RowDefinitions="*,Auto" RowSpacing="6" Padding="8,12,8,6"
+                  MaximumWidthRequest="960" HorizontalOptions="Center" IsEnabled="False">
+                <AbsoluteLayout x:Name="_viewport" Grid.Row="0" IsClippedToBounds="True">
+                    <ScrollView x:Name="_scroll" AbsoluteLayout.LayoutBounds="0,0,1,1"
+                                AbsoluteLayout.LayoutFlags="All" VerticalScrollBarVisibility="Default">
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto"
+                              ColumnSpacing="16" RowSpacing="6">
+                            <Grid.Padding>
+                                <OnPlatform x:TypeArguments="Thickness" Default="0">
+                                    <On Platform="WinUI" Value="0,0,20,0" />
+                                </OnPlatform>
+                            </Grid.Padding>
+
+                            <Label Text="Кто я:" FontSize="20" VerticalTextAlignment="Center"
+                                   LineBreakMode="WordWrap" TextColor="{DynamicResource UiForeground}"
+                                   FontFamily="{DynamicResource UiFont}" />
+                            <Border x:Name="_roleField" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">
+                                <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="42">
+                                    <Label x:Name="_roleValue" Text="студент" FontSize="16" Margin="8,0,0,0"
+                                           VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                                           TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                    <ImageButton x:Name="_roleArrow" Grid.Column="1" Source="action_dropdown.png"
+                                                 BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                 WidthRequest="36" HeightRequest="36" Padding="8" Aspect="AspectFit"
+                                                 MinimumWidthRequest="0" MinimumHeightRequest="0"
+                                                 SemanticProperties.Description="Выбрать роль" ToolTipProperties.Text="Выбрать роль" />
+                                </Grid>
+                            </Border>
+
+                            <Label x:Name="_targetLabel" Grid.Row="1" Text="Я в группе..." FontSize="20"
+                                   VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                                   TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                            <Border x:Name="_targetField" Grid.Row="1" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">
+                                <Grid ColumnDefinitions="*,3,Auto" MinimumHeightRequest="44">
+                                    <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                        <helpers:QuestionnaireEntry x:Name="_target" Style="{StaticResource FormInput}"
+                                                                    Placeholder="напр., 2-45х" FontSize="16" />
+                                        <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                 IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                    </Grid>
+                                    <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" WidthRequest="3" />
+                                    <ImageButton x:Name="_targetArrow" Grid.Column="2" Source="action_dropdown.png"
+                                                 BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                 WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                 MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                 SemanticProperties.Description="Выбрать группу или преподавателя"
+                                                 ToolTipProperties.Text="Выбрать группу или преподавателя" />
+                                </Grid>
+                            </Border>
+
+                            <Label Grid.Row="2" Grid.ColumnSpan="2" Text="Время" FontSize="22"
+                                   HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                                   TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                            <Grid Grid.Row="3" Grid.ColumnSpan="2" ColumnDefinitions="*,4,*"
+                                  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                                  ColumnSpacing="6" RowSpacing="6">
+                                <Label Text="Сколько мне нужно минут..." FontSize="17" FontAttributes="Italic"
+                                       HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Label Grid.Column="2" Text="Во сколько я..." FontSize="17" FontAttributes="Italic"
+                                       HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <BoxView Grid.Row="1" Grid.Column="1" Grid.RowSpan="10" WidthRequest="4" CornerRadius="2"
+                                         BackgroundColor="{DynamicResource UiForeground}" />
+
+                                <Label Grid.Row="1" Grid.Column="0" Text="На сборы..." FontSize="14" FontAttributes="Italic"
+                                       MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Label Grid.Row="1" Grid.Column="2" Text="Просыпаюсь..." FontSize="14" FontAttributes="Italic"
+                                       MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource FormField}">
+                                    <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
+                                        <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                            <helpers:QuestionnaireEntry x:Name="GetReadyEntry" Style="{StaticResource FormInput}"
+                                                                        Placeholder="напр., 60" Keyboard="Numeric"
+                                                                        SemanticProperties.Description="На сборы..." />
+                                            <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                        </Grid>
+                                        <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" />
+                                        <ImageButton x:Name="GetReadyClock" Grid.Column="2" Source="action_clock.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                    </Grid>
+                                </Border>
+                                <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource FormField}">
+                                    <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
+                                        <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                            <helpers:QuestionnaireEntry x:Name="WakeUpEntry" Style="{StaticResource FormInput}"
+                                                                        Placeholder="ЧЧ:ММ" Keyboard="Text"
+                                                                        SemanticProperties.Description="Просыпаюсь..." />
+                                            <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                        </Grid>
+                                        <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" />
+                                        <ImageButton x:Name="WakeUpClock" Grid.Column="2" Source="action_clock.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                    </Grid>
+                                </Border>
+
+                                <Label Grid.Row="3" Grid.Column="0" Text="На дорогу..." FontSize="14" FontAttributes="Italic"
+                                       MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Label Grid.Row="3" Grid.Column="2" Text="Выхожу..." FontSize="14" FontAttributes="Italic"
+                                       MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Border Grid.Row="4" Grid.Column="0" Style="{StaticResource FormField}">
+                                    <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
+                                        <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                            <helpers:QuestionnaireEntry x:Name="TravelEntry" Style="{StaticResource FormInput}"
+                                                                        Placeholder="напр., 60" Keyboard="Numeric"
+                                                                        SemanticProperties.Description="На дорогу..." />
+                                            <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                        </Grid>
+                                        <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" />
+                                        <ImageButton x:Name="TravelClock" Grid.Column="2" Source="action_clock.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                    </Grid>
+                                </Border>
+                                <Border Grid.Row="4" Grid.Column="2" Style="{StaticResource FormField}">
+                                    <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
+                                        <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                            <helpers:QuestionnaireEntry x:Name="LeaveHomeEntry" Style="{StaticResource FormInput}"
+                                                                        Placeholder="ЧЧ:ММ" Keyboard="Text"
+                                                                        SemanticProperties.Description="Выхожу..." />
+                                            <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                        </Grid>
+                                        <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" />
+                                        <ImageButton x:Name="LeaveHomeClock" Grid.Column="2" Source="action_clock.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                    </Grid>
+                                </Border>
+
+                                <Label Grid.Row="5" Grid.Column="0" Text="Дополнительно перед занятиями..." FontSize="14" FontAttributes="Italic"
+                                       MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Label Grid.Row="5" Grid.Column="2" Text="Готов(а) к занятиям..." FontSize="14" FontAttributes="Italic"
+                                       MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Border Grid.Row="6" Grid.Column="0" Style="{StaticResource FormField}">
+                                    <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
+                                        <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                            <helpers:QuestionnaireEntry x:Name="ExtraEntry" Style="{StaticResource FormInput}"
+                                                                        Placeholder="напр., 60" Keyboard="Numeric"
+                                                                        SemanticProperties.Description="Дополнительно перед занятиями..." />
+                                            <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                        </Grid>
+                                        <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" />
+                                        <ImageButton x:Name="ExtraClock" Grid.Column="2" Source="action_clock.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                    </Grid>
+                                </Border>
+                                <Border Grid.Row="6" Grid.Column="2" Style="{StaticResource FormField}">
+                                    <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
+                                        <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                            <helpers:QuestionnaireEntry x:Name="ReadyForLessonsEntry" Style="{StaticResource FormInput}"
+                                                                        Placeholder="ЧЧ:ММ" Keyboard="Text"
+                                                                        SemanticProperties.Description="Готов(а) к занятиям..." />
+                                            <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                        </Grid>
+                                        <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" />
+                                        <ImageButton x:Name="ReadyForLessonsClock" Grid.Column="2" Source="action_clock.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                    </Grid>
+                                </Border>
+
+                                <Label Grid.Row="7" Grid.Column="0" Text="На д/з..." FontSize="14" FontAttributes="Italic"
+                                       MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Label Grid.Row="7" Grid.Column="2" Text="Начинаю заниматься д/з..." FontSize="14" FontAttributes="Italic"
+                                       MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Border Grid.Row="8" Grid.Column="0" Style="{StaticResource FormField}">
+                                    <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
+                                        <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                            <helpers:QuestionnaireEntry x:Name="HomeworkEntry" Style="{StaticResource FormInput}"
+                                                                        Placeholder="напр., 60" Keyboard="Numeric"
+                                                                        SemanticProperties.Description="На д/з..." />
+                                            <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                        </Grid>
+                                        <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" />
+                                        <ImageButton x:Name="HomeworkClock" Grid.Column="2" Source="action_clock.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                    </Grid>
+                                </Border>
+                                <Border Grid.Row="8" Grid.Column="2" Style="{StaticResource FormField}">
+                                    <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
+                                        <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                            <helpers:QuestionnaireEntry x:Name="StartHomeworkEntry" Style="{StaticResource FormInput}"
+                                                                        Placeholder="ЧЧ:ММ" Keyboard="Text"
+                                                                        SemanticProperties.Description="Начинаю заниматься д/з..." />
+                                            <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                        </Grid>
+                                        <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" />
+                                        <ImageButton x:Name="StartHomeworkClock" Grid.Column="2" Source="action_clock.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                    </Grid>
+                                </Border>
+
+                                <Label Grid.Row="9" Grid.Column="0" Text="На сон..." FontSize="14" FontAttributes="Italic"
+                                       MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Label Grid.Row="9" Grid.Column="2" Text="Ложусь спать..." FontSize="14" FontAttributes="Italic"
+                                       MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Border Grid.Row="10" Grid.Column="0" Style="{StaticResource FormField}">
+                                    <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
+                                        <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                            <helpers:QuestionnaireEntry x:Name="SleepEntry" Style="{StaticResource FormInput}"
+                                                                        Placeholder="напр., 60" Keyboard="Numeric"
+                                                                        SemanticProperties.Description="На сон..." />
+                                            <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                        </Grid>
+                                        <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" />
+                                        <ImageButton x:Name="SleepClock" Grid.Column="2" Source="action_clock.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                    </Grid>
+                                </Border>
+                                <Border Grid.Row="10" Grid.Column="2" Style="{StaticResource FormField}">
+                                    <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
+                                        <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                            <helpers:QuestionnaireEntry x:Name="BedTimeEntry" Style="{StaticResource FormInput}"
+                                                                        Placeholder="ЧЧ:ММ" Keyboard="Text"
+                                                                        SemanticProperties.Description="Ложусь спать..." />
+                                            <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                        </Grid>
+                                        <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" />
+                                        <ImageButton x:Name="BedTimeClock" Grid.Column="2" Source="action_clock.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </ScrollView>
+
+                    <Border x:Name="_roleList" Style="{StaticResource FormField}" StrokeThickness="3" IsVisible="False" ZIndex="10">
+                        <ScrollView VerticalScrollBarVisibility="Never">
+                            <VerticalStackLayout x:Name="_roles" Spacing="0" />
+                        </ScrollView>
+                    </Border>
+                    <Border x:Name="_targetList" Style="{StaticResource FormField}" StrokeThickness="3" IsVisible="False" ZIndex="10">
+                        <ScrollView VerticalScrollBarVisibility="Default">
+                            <VerticalStackLayout x:Name="_suggestions" />
+                        </ScrollView>
+                    </Border>
+                </AbsoluteLayout>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,*">
+                    <Grid.Margin>
+                        <OnPlatform x:TypeArguments="Thickness" Default="0">
+                            <On Platform="WinUI" Value="0,0,20,0" />
+                        </OnPlatform>
+                    </Grid.Margin>
+                    <ImageButton x:Name="CancelButton" Source="action_decline.png" HorizontalOptions="Start"
+                                 BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                 WidthRequest="56" HeightRequest="56" Padding="4" Aspect="AspectFit"
+                                 MinimumWidthRequest="0" MinimumHeightRequest="0"
+                                 SemanticProperties.Description="Отменить изменения" ToolTipProperties.Text="Отменить изменения" />
+                    <ImageButton x:Name="SaveButton" Grid.Column="1" Source="action_confirm.png" HorizontalOptions="End"
+                                 BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                 WidthRequest="56" HeightRequest="56" Padding="4" Aspect="AspectFit"
+                                 MinimumWidthRequest="0" MinimumHeightRequest="0"
+                                 SemanticProperties.Description="Сохранить анкету" ToolTipProperties.Text="Сохранить анкету" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </AbsoluteLayout>
+</ContentView>

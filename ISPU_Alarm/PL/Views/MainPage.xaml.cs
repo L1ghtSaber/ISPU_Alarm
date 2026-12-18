@@ -500,7 +500,26 @@ public partial class MainPage : ContentPage
 
     private async void OnQuestionnaire(object sender, EventArgs e)
     {
-        var page = new QuestionnairePage(_questionnaireService, _scheduleService);
+        var page = new ContentPage
+        {
+            Title = "Анкета",
+            SafeAreaEdges = Microsoft.Maui.SafeAreaEdges.All
+        };
+        page.SetDynamicResource(VisualElement.BackgroundColorProperty, "UiBackground");
+        var questionnaire = new QuestionnairePage(
+            new QuestionnaireViewModel(_questionnaireService, _scheduleService), page);
+        page.Content = questionnaire;
+        bool initialized = false;
+        page.Appearing += async (_, _) =>
+        {
+            if (initialized || questionnaire.Busy) return;
+            try
+            {
+                await questionnaire.InitializeAsync();
+                initialized = true;
+            }
+            catch (Exception ex) { await page.DisplayAlertAsync("Ошибка", ex.Message, "ОК"); }
+        };
         page.Disappearing += async (_, _) =>
         {
             await _viewModel.InitializeAsync();

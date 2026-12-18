@@ -73,11 +73,11 @@
             },
             "Microsoft.EntityFrameworkCore": {
               "target": "Package",
-              "version": "[10.0.4, )"
+              "version": "[10.0.16, )"
             },
             "Microsoft.EntityFrameworkCore.Sqlite": {
               "target": "Package",
-              "version": "[10.0.0, )"
+              "version": "[10.0.16, )"
             },
             "Microsoft.Extensions.Configuration.Json": {
               "target": "Package",
@@ -405,11 +405,11 @@
             },
             "Microsoft.EntityFrameworkCore": {
               "target": "Package",
-              "version": "[10.0.4, )"
+              "version": "[10.0.16, )"
             },
             "Microsoft.EntityFrameworkCore.Sqlite": {
               "target": "Package",
-              "version": "[10.0.0, )"
+              "version": "[10.0.16, )"
             },
             "Microsoft.Extensions.Configuration.Json": {
               "target": "Package",
@@ -737,11 +737,11 @@
             },
             "Microsoft.EntityFrameworkCore": {
               "target": "Package",
-              "version": "[10.0.4, )"
+              "version": "[10.0.16, )"
             },
             "Microsoft.EntityFrameworkCore.Sqlite": {
               "target": "Package",
-              "version": "[10.0.0, )"
+              "version": "[10.0.16, )"
             },
             "Microsoft.Extensions.Configuration.Json": {
               "target": "Package",
@@ -1070,11 +1070,11 @@
             },
             "Microsoft.EntityFrameworkCore": {
               "target": "Package",
-              "version": "[10.0.4, )"
+              "version": "[10.0.16, )"
             },
             "Microsoft.EntityFrameworkCore.Sqlite": {
               "target": "Package",
-              "version": "[10.0.0, )"
+              "version": "[10.0.16, )"
             },
             "Microsoft.Extensions.Configuration.Json": {
               "target": "Package",
