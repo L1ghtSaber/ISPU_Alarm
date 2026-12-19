@@ -14,6 +14,8 @@ create unique index ix_first_action on AlarmAction (session_id, action) where ac
 
 create index ix_sleep_date on SleepRecord (sleep_date);
 
+create index ix_homework_date on HomeworkRecord (homework_date);
+
 create index ix_game_time on AllGameRecord (game_id, started_at);
 
 create index ix_game_action on AlarmGameRecord (alarm_action_id);

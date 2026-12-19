@@ -256,10 +256,46 @@ create table SleepRecord
 (
     id               integer primary key,
     session_id       integer unique references AlarmSession (id) on delete set null,
-    sleep_date       text           not null check (sleep_date is null or date(sleep_date, '+0 days') is sleep_date),
-    duration_minutes integer        not null check (duration_minutes between 0 and 1440),
-    created_at       text           not null default current_timestamp,
-    updated_at       text           not null default current_timestamp
+    sleep_date       text    not null check (date(sleep_date, '+0 days') is sleep_date),
+    started_at       text check (started_at is null or
+                                 datetime(started_at, '+0 seconds') is started_at),
+    finished_at      text check (finished_at is null or
+                                 datetime(finished_at, '+0 seconds') is finished_at),
+    duration_minutes integer not null check (duration_minutes between 0 and 1440),
+    created_at       text    not null default current_timestamp,
+    updated_at       text    not null default current_timestamp,
+
+    check ((started_at is null) = (finished_at is null)),
+
+    check (finished_at is null or finished_at > started_at),
+
+    check (finished_at is null or
+           unixepoch(finished_at) - unixepoch(started_at) = duration_minutes * 60),
+
+    check (finished_at is null or sleep_date = date(finished_at))
+) strict;
+
+create table HomeworkRecord
+(
+    id               integer primary key,
+    session_id       integer unique references AlarmSession (id) on delete set null,
+    homework_date    text    not null check (date(homework_date, '+0 days') is homework_date),
+    started_at       text check (started_at is null or
+                                 datetime(started_at, '+0 seconds') is started_at),
+    finished_at      text check (finished_at is null or
+                                 datetime(finished_at, '+0 seconds') is finished_at),
+    duration_minutes integer not null check (duration_minutes between 0 and 1440),
+    created_at       text    not null default current_timestamp,
+    updated_at       text    not null default current_timestamp,
+
+    check ((started_at is null) = (finished_at is null)),
+
+    check (finished_at is null or finished_at > started_at),
+
+    check (finished_at is null or
+           unixepoch(finished_at) - unixepoch(started_at) = duration_minutes * 60),
+
+    check (started_at is null or homework_date = date(started_at))
 ) strict;
 
 create table AllGameRecord

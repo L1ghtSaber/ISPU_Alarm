@@ -2,6 +2,7 @@ using ISPU_Alarm.AppCore.Interfaces.Services;
 using ISPU_Alarm.PL.Helpers;
 using ISPU_Alarm.PL.ViewModels;
 using ISPU_Alarm.PL.Views;
+using ISPU_Alarm.PL.Interfaces;
 
 namespace ISPU_Alarm;
 
