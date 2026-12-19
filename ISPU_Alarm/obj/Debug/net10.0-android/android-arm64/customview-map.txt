@@ -16,6 +16,7 @@ androidx.fragment.app.FragmentContainerView;C:\Users\Andrey\RiderProjects\ISPU_A
 attr;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\android-arm64\lp\167\jl\res\values\attr.xml
 background;obj\Debug\net10.0-android\android-arm64\resizetizer\r\mipmap-anydpi-v26\appicon_round.xml
 background;obj\Debug\net10.0-android\android-arm64\resizetizer\r\mipmap-anydpi-v26\appicon.xml
+base-config;obj\Debug\net10.0-android\android-arm64\res\xml\ispu_schedule_network.xml
 bitmap;obj\Debug\net10.0-android\android-arm64\resizetizer\sp\drawable-v31\maui_splash_image.xml
 bitmap;obj\Debug\net10.0-android\android-arm64\resizetizer\sp\drawable\maui_splash_image.xml
 cache-path;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\android-arm64\lp\168\jl\res\xml\microsoft_maui_essentials_fileprovider_file_paths.xml
@@ -26,6 +27,8 @@ com.google.android.material.appbar.AppBarLayout;C:\Users\Andrey\RiderProjects\IS
 com.google.android.material.appbar.AppBarLayout;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\android-arm64\lp\165\jl\res\layout\shellcontent.xml
 com.google.android.material.appbar.AppBarLayout;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\android-arm64\lp\167\jl\res\layout\navigationlayout.xml
 declare-styleable;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\android-arm64\lp\167\jl\res\values\attr.xml
+domain;obj\Debug\net10.0-android\android-arm64\res\xml\ispu_schedule_network.xml
+domain-config;obj\Debug\net10.0-android\android-arm64\res\xml\ispu_schedule_network.xml
 external-cache-path;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\android-arm64\lp\168\jl\res\xml\microsoft_maui_essentials_fileprovider_file_paths.xml
 external-path;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\android-arm64\lp\168\jl\res\xml\microsoft_maui_essentials_fileprovider_file_paths.xml
 foreground;obj\Debug\net10.0-android\android-arm64\resizetizer\r\mipmap-anydpi-v26\appicon_round.xml
@@ -44,6 +47,7 @@ layer-list;obj\Debug\net10.0-android\android-arm64\resizetizer\sp\drawable\maui_
 microsoft.maui.controls.platform.compatibility.ShellFlyoutLayout;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\android-arm64\lp\165\jl\res\layout\flyoutcontent.xml
 monochrome;obj\Debug\net10.0-android\android-arm64\resizetizer\r\mipmap-anydpi-v26\appicon_round.xml
 monochrome;obj\Debug\net10.0-android\android-arm64\resizetizer\r\mipmap-anydpi-v26\appicon.xml
+network-security-config;obj\Debug\net10.0-android\android-arm64\res\xml\ispu_schedule_network.xml
 paths;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\android-arm64\lp\168\jl\res\xml\microsoft_maui_essentials_fileprovider_file_paths.xml
 resources;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\android-arm64\lp\165\jl\res\values\strings.xml
 resources;C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-android\android-arm64\lp\166\jl\res\values\values.xml

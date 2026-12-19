@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:ISPU_Alarm.PL.Helpers"
+             xmlns:vm="clr-namespace:ISPU_Alarm.PL.ViewModels"
+             x:DataType="vm:DownloadViewModel"
+             x:Class="ISPU_Alarm.PL.Views.DownloadPage"
+             HorizontalOptions="Fill">
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <Style TargetType="Border" x:Key="FormField">
+                <Setter Property="Stroke" Value="{DynamicResource UiStroke}" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource UiField}" />
+                <Setter Property="StrokeThickness" Value="2" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+                <Setter Property="Padding" Value="0" />
+            </Style>
+            <Style TargetType="helpers:TextEntry" x:Key="FormInput">
+                <Setter Property="TextColor" Value="{DynamicResource UiForeground}" />
+                <Setter Property="PlaceholderColor" Value="{DynamicResource UiHint}" />
+                <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="MinimumHeightRequest" Value="34" />
+                <Setter Property="MinimumWidthRequest" Value="0" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="VerticalOptions" Value="Fill" />
+            </Style>
+            <Style TargetType="BoxView" x:Key="FieldSeparator">
+                <Setter Property="BackgroundColor" Value="{DynamicResource UiForeground}" />
+                <Setter Property="CornerRadius" Value="0" />
+                <Setter Property="InputTransparent" Value="True" />
+                <Setter Property="WidthRequest" Value="2" />
+            </Style>
+            <Style TargetType="BoxView" x:Key="FieldUnderline">
+                <Setter Property="BackgroundColor" Value="{DynamicResource UiForeground}" />
+                <Setter Property="HeightRequest" Value="1.5" />
+                <Setter Property="CornerRadius" Value="0.75" />
+                <Setter Property="InputTransparent" Value="True" />
+            </Style>
+            <Style TargetType="Button" x:Key="ActionText">
+                <Setter Property="TextColor" Value="{DynamicResource UiForeground}" />
+                <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="BorderWidth" Value="0" />
+                <Setter Property="CornerRadius" Value="0" />
+                <Setter Property="Padding" Value="44,6,12,6" />
+                <Setter Property="MinimumHeightRequest" Value="44" />
+            </Style>
+            <Style TargetType="Image" x:Key="ActionIcon">
+                <Setter Property="WidthRequest" Value="26" />
+                <Setter Property="HeightRequest" Value="26" />
+                <Setter Property="HorizontalOptions" Value="Start" />
+                <Setter Property="VerticalOptions" Value="Center" />
+                <Setter Property="Aspect" Value="AspectFit" />
+                <Setter Property="Margin" Value="9,0,0,0" />
+                <Setter Property="InputTransparent" Value="True" />
+            </Style>
+        </ResourceDictionary>
+    </ContentView.Resources>
+
+    <AbsoluteLayout x:Name="_root">
+        <Grid AbsoluteLayout.LayoutBounds="0,0,1,1" AbsoluteLayout.LayoutFlags="All">
+            <Grid x:Name="_body" RowDefinitions="*,Auto" RowSpacing="6" Padding="8,12,8,6"
+                  MaximumWidthRequest="960" HorizontalOptions="Center">
+                <AbsoluteLayout x:Name="_viewport" Grid.Row="0" IsClippedToBounds="True">
+                    <ScrollView x:Name="_scroll" AbsoluteLayout.LayoutBounds="0,0,1,1"
+                                AbsoluteLayout.LayoutFlags="All" VerticalScrollBarVisibility="Default">
+                        <Grid RowDefinitions="Auto,Auto,Auto">
+                            <Grid.Padding>
+                                <OnPlatform x:TypeArguments="Thickness" Default="0">
+                                    <On Platform="WinUI" Value="0,0,20,0" />
+                                </OnPlatform>
+                            </Grid.Padding>
+                            <Grid x:Name="Fields" IsEnabled="{Binding CanEdit}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto"
+                                  ColumnSpacing="16" RowSpacing="6">
+                                <Label Grid.Row="0" Text="Тип расписания:" FontSize="20"
+                                       VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Border x:Name="TypeField" Grid.Row="0" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">
+                                    <Grid ColumnDefinitions="*,3,Auto" MinimumHeightRequest="44">
+                                        <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                            <helpers:TextEntry x:Name="TypeInput" Text="{Binding ScheduleType, Mode=TwoWay}" Style="{StaticResource FormInput}"
+                                                                        MaxLength="128" SemanticProperties.Description="Тип расписания:"
+                                                                        Placeholder="напр., постоянное" FontSize="16" />
+                                            <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                        </Grid>
+                                        <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" WidthRequest="3" />
+                                        <ImageButton x:Name="TypeArrow" Grid.Column="2" Source="action_dropdown.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать тип расписания"
+                                                     ToolTipProperties.Text="Выбрать тип расписания" />
+                                    </Grid>
+                                </Border>
+
+                                <Label Grid.Row="1" Text="Чьё расписание:" FontSize="20"
+                                       VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Border x:Name="OwnerField" Grid.Row="1" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">
+                                    <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="42">
+                                        <Label x:Name="OwnerInput" Text="{Binding Owner}" FontSize="16" Margin="8,0,0,0"
+                                               VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                                               TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnOwnerTapped" />
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                        <ImageButton x:Name="OwnerArrow" Grid.Column="1" Source="action_dropdown.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать владельца расписания"
+                                                     ToolTipProperties.Text="Выбрать владельца расписания" />
+                                    </Grid>
+                                </Border>
+
+                                <Label Grid.Row="2" Text="Для..." FontSize="20"
+                                       VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Border x:Name="TargetField" Grid.Row="2" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">
+                                    <Grid ColumnDefinitions="*,3,Auto" MinimumHeightRequest="44">
+                                        <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
+                                            <helpers:TextEntry x:Name="TargetInput" Text="{Binding Target, Mode=TwoWay}" Style="{StaticResource FormInput}"
+                                                                        MaxLength="128" SemanticProperties.Description="Для..."
+                                                                        Placeholder="{Binding Placeholder}" FontSize="16" />
+                                            <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
+                                                     IsVisible="{OnPlatform Default=True, WinUI=False}" />
+                                        </Grid>
+                                        <BoxView Grid.Column="1" Style="{StaticResource FieldSeparator}" WidthRequest="3" />
+                                        <ImageButton x:Name="TargetArrow" Grid.Column="2" Source="action_dropdown.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать группу или преподавателя"
+                                                     ToolTipProperties.Text="Выбрать группу или преподавателя" />
+                                    </Grid>
+                                </Border>
+
+                            </Grid>
+
+                            <Border Grid.Row="1" Style="{StaticResource FormField}" StrokeThickness="3"
+                                    HorizontalOptions="Center" Margin="0,72,0,0">
+                                <Grid>
+                                    <Button x:Name="StartButton" Text="{Binding ButtonText}" Style="{StaticResource ActionText}"
+                                            Command="{Binding DownloadCommand}" />
+                                    <Image Source="nav_download.png" Style="{StaticResource ActionIcon}" />
+                                </Grid>
+                            </Border>
+                            <Label Grid.Row="2" Margin="0,68,0,8" FontSize="19"
+                                   Text="{Binding Status}" IsVisible="{Binding HasStatus}"
+                                   TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}"
+                                   HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
+                            <Label x:Name="AnimationText" Grid.Row="2" Margin="0,68,0,8" FontSize="19"
+                                   IsVisible="{Binding CanCancel}"
+                                   TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}"
+                                   HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
+                        </Grid>
+                    </ScrollView>
+
+                    <Border x:Name="ChoicePanel" Style="{StaticResource FormField}" StrokeThickness="3"
+                            IsVisible="False" ZIndex="10">
+                        <ScrollView x:Name="ChoiceScroll" VerticalScrollBarVisibility="Default">
+                            <VerticalStackLayout x:Name="Choices" Spacing="0" />
+                        </ScrollView>
+                    </Border>
+                </AbsoluteLayout>
+                <Border x:Name="CancelPanel" IsVisible="{Binding CanCancel}" Grid.Row="1" Style="{StaticResource FormField}" StrokeThickness="3"
+                        HorizontalOptions="Start">
+                    <Grid>
+                        <Button x:Name="CancelButton" Text="Отмена" Style="{StaticResource ActionText}"
+                                Command="{Binding CancelCommand}" />
+                        <Image Source="action_decline_small.png" Style="{StaticResource ActionIcon}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </AbsoluteLayout>
+</ContentView>

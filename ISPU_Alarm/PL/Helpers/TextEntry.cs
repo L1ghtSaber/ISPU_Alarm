@@ -1,6 +1,6 @@
 namespace ISPU_Alarm.PL.Helpers;
 
-internal sealed class QuestionnaireEntry : Entry
+internal sealed class TextEntry : Entry
 {
     protected override void OnHandlerChanged()
     {

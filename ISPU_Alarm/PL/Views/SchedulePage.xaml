@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ISPU_Alarm.PL.Views.SchedulePage">
+    <ContentView.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="{DynamicResource UiForeground}" />
+            <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+            <Setter Property="FontSize" Value="16" />
+        </Style>
+    </ContentView.Resources>
+    <Grid Padding="12" MaximumWidthRequest="960">
+        <Label x:Name="Empty" VerticalOptions="Center" HorizontalTextAlignment="Center" FontSize="19"
+               Text="Сейчас у вас нет доступного расписания. Загрузите расписание с сайта" />
+        <Grid x:Name="Preview" IsVisible="False" RowDefinitions="Auto,Auto,*" RowSpacing="8">
+            <Picker x:Name="Versions" Title="Загруженные расписания" SelectedIndexChanged="OnVersion"
+                    FontFamily="{DynamicResource UiFont}" TextColor="{DynamicResource UiForeground}"
+                    BackgroundColor="{DynamicResource UiField}" />
+            <Label Grid.Row="1" x:Name="Period" FontSize="14" />
+            <CollectionView Grid.Row="2" x:Name="Rows" Margin="{OnPlatform WinUI='0,0,20,0', Default='0'}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <Border Stroke="{DynamicResource UiStroke}" StrokeShape="RoundRectangle 6"
+                                BackgroundColor="{DynamicResource UiField}" Padding="12" Margin="0,0,0,8">
+                            <Label Text="{Binding .}" />
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+    </Grid>
+</ContentView>

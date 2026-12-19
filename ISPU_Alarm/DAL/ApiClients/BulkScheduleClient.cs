@@ -1,34 +1,11 @@
+using static ISPU_Alarm.DAL.ApiClients.ScheduleSite;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 
 namespace ISPU_Alarm.DAL.ApiClients;
 
-internal record Slot(int Week, int Day, int Number, string Text, string Kind);
-internal record ScheduleGroup(string Faculty, string Year, string Group, string Subgroup, List<Slot> Slots)
+internal static class BulkScheduleClient
 {
-    public string Name
-    {
-        get
-        {
-            string subgroup = Subgroup.All(c => c is 'x' or 'х')
-                ? Subgroup.Replace('x', 'х')
-                : Subgroup;
-            char last = Group.LastOrDefault();
-            bool brackets = subgroup.Length > 0 &&
-                ((char.IsLetter(last) && subgroup.All(char.IsLetter)) ||
-                 (char.IsDigit(last) && subgroup.All(char.IsDigit)));
-
-            return brackets ? $"{Year}-{Group}({subgroup})" : $"{Year}-{Group}{subgroup}";
-        }
-    }
-
-    public string PreviousName => $"{Faculty} / {Year} / {Group} / {Subgroup}";
-}
-
-internal static class ScheduleClient
-{
-    internal const string Url = "http://schedule.ispu.ru/";
-    internal const string Prefix = "ctl00$ContentPlaceHolder1$";
     private static readonly string[] Fields =
         ["ddlSchedule", "ddlSubDivision", "ddlCorse", "ddlObjectValue", "rblSubGroup"];
 
@@ -75,7 +52,7 @@ internal static class ScheduleClient
         using var http = new HttpClient();
         var parser = new HtmlParser();
         var groups = new List<ScheduleGroup>();
-        using var root = parser.ParseDocument(await http.GetStringAsync(Url));
+        using var root = parser.ParseDocument(await http.GetStringAsync(ScheduleSite.Url));
         await Visit(root, 0, []);
         return groups;
 
@@ -83,7 +60,12 @@ internal static class ScheduleClient
         {
             if (level == Fields.Length)
             {
-                groups.Add(new(path[1], path[2], path[3], path[4], ReadTable(page)));
+                var selected = Form(page);
+                string externalId = string.Join("/", Fields.Skip(1).Take(3).Select(f => selected[Prefix + f]));
+                groups.Add(new(path[1], path[2].Trim().Split(' ')[0], path[3], path[4], ReadTable(page))
+                {
+                    ExternalId = externalId
+                });
                 progress.Report($"Загружено подгрупп: {groups.Count}");
                 return;
             }
@@ -104,7 +86,7 @@ internal static class ScheduleClient
                 form[key] = value;
                 form["__EVENTTARGET"] = key;
                 using var content = new FormUrlEncodedContent(form);
-                using var response = await http.PostAsync(Url, content);
+                using var response = await http.PostAsync(ScheduleSite.Url, content);
                 response.EnsureSuccessStatusCode();
                 using var updated = parser.ParseDocument(await response.Content.ReadAsStringAsync());
                 if (!Form(updated).TryGetValue(key, out var selected) || selected != value)
@@ -113,8 +95,7 @@ internal static class ScheduleClient
             }
         }
     }
-
-    // аналог BeautifulSoup .string для вложенных тегов
+    
     private static string? SingleText(AngleSharp.Dom.INode node)
     {
         while (node.ChildNodes.Length == 1) node = node.ChildNodes[0];

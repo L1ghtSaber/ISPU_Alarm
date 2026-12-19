@@ -7,7 +7,7 @@ namespace ISPU_Alarm.PL.ViewModels;
 public class QuestionnaireViewModel
 {
     private readonly IQuestionnaireService _questionnaireService;
-    private readonly IScheduleService _scheduleService;
+    private readonly IScheduleReferenceService _references;
 
     public QuestionnaireDto Working { get; private set; } = new();
     public List<AcademicUnitDto> Units { get; private set; } = new();
@@ -18,16 +18,16 @@ public class QuestionnaireViewModel
     public short[] Durations { get; private set; } = new short[5];
     public TimeSpan[] Times { get; private set; } = new TimeSpan[5];
 
-    public QuestionnaireViewModel(IQuestionnaireService questionnaireService, IScheduleService scheduleService)
+    public QuestionnaireViewModel(IQuestionnaireService questionnaireService, IScheduleReferenceService references)
     {
         _questionnaireService = questionnaireService;
-        _scheduleService = scheduleService;
+        _references = references;
     }
 
     public async Task InitializeAsync()
     {
-        Units = await _scheduleService.GetAcademicUnitsAsync();
-        Teachers = await _scheduleService.GetTeachersAsync();
+        Units = await _references.GetAcademicUnitsAsync();
+        Teachers = await _references.GetTeachersAsync();
         Working = await _questionnaireService.GetAsync();
         Working.Role ??= "student";
         Durations = [Working.GetReadyMinutes ?? 60, Working.TravelMinutes ?? 120,
@@ -47,7 +47,7 @@ public class QuestionnaireViewModel
 
     public List<string> GetTargetItems(string? query = null)
     {
-        IEnumerable<string> items = IsStudent ? Units.Select(u => u.Display)
+        IEnumerable<string> items = IsStudent ? Units.Where(u => u.SubNumber != null).Select(u => u.Display)
             : Teachers.Select(t => t.Name ?? "");
         query = query?.Trim();
         if (!string.IsNullOrEmpty(query) && query != QuestionnaireTargetNormalizer.EmptyTarget)
@@ -73,14 +73,18 @@ public class QuestionnaireViewModel
         Working.SleepMinutes = Durations[4];
         Working.WakeUpTime = Times[0];
         Working.LeaveHomeTime = Times[1];
-        // в анкете отображается готовность к занятиям, в бд хранится время прибытия
+        // для проверки анкеты передаём прибытие без времени подготовки
         Working.ArriveUniversityTime = QuestionnaireTime.Shift(Times[1], Durations[1]);
         Working.StartHomeworkTime = Times[3];
         Working.BedTime = Times[4];
         await _questionnaireService.SaveAsync(Working);
         // добавляем сохранённое вручную значение в локальный справочник
         if (IsStudent && Working.AcademicUnitId is int unitId && Units.All(u => u.Id != unitId))
-            Units.Add(new AcademicUnitDto { Id = unitId, FullName = Working.TargetText });
+            Units.Add(new AcademicUnitDto
+            {
+                Id = unitId, FullName = Working.TargetText,
+                SubNumber = QuestionnaireTargetNormalizer.ParseSubgroup(Working.TargetText!).SubNumber
+            });
         if (!IsStudent && Working.TeacherId is int teacherId && Teachers.All(t => t.Id != teacherId))
             Teachers.Add(new TeacherDto { Id = teacherId, Name = Working.TargetText });
     }

@@ -430,3 +430,6 @@ C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-maccatalys
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-maccatalyst\maccatalyst-x64\ISPU_Alarm.pdb
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-maccatalyst\maccatalyst-x64\ISPU_Alarm.genruntimeconfig.cache
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-maccatalyst\maccatalyst-x64\ref\ISPU_Alarm.dll
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-maccatalyst\maccatalyst-x64\resizetizer\r\action_decline_small@3x.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-maccatalyst\maccatalyst-x64\resizetizer\r\action_decline_small@2x.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-maccatalyst\maccatalyst-x64\resizetizer\r\action_decline_small.png

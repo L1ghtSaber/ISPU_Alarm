@@ -1,141 +1,259 @@
 using ISPU_Alarm.AppCore.DomainModel;
+using ISPU_Alarm.DAL.PersistenceModel;
 using Microsoft.EntityFrameworkCore;
 
 namespace ISPU_Alarm.DAL;
 
 public class IspuAlarmContext : DbContext
 {
-    public DbSet<Lesson> Lessons { get; set; } = null!;
-    public DbSet<UserEvent> UserEvents { get; set; } = null!;
-    public DbSet<Subject> Subjects { get; set; } = null!;
-    public DbSet<Teacher> Teachers { get; set; } = null!;
-    public DbSet<Classroom> Classrooms { get; set; } = null!;
-    public DbSet<AcademicUnit> AcademicUnits { get; set; } = null!;
-    public DbSet<Timeslot> Timeslots { get; set; } = null!;
-    public DbSet<WeekDay> WeekDays { get; set; } = null!;
-    public DbSet<LessonType> LessonTypes { get; set; } = null!;
-    public DbSet<Questionnaire> Questionnaires { get; set; } = null!;
+    public DbSet<AcademicUnit> AcademicUnits => Set<AcademicUnit>();
+    public DbSet<Teacher> Teachers => Set<Teacher>();
+    public DbSet<Subject> Subjects => Set<Subject>();
+    public DbSet<LessonType> LessonTypes => Set<LessonType>();
+    public DbSet<Classroom> Classrooms => Set<Classroom>();
+    public DbSet<WeekDay> WeekDays => Set<WeekDay>();
+    public DbSet<Timeslot> Timeslots => Set<Timeslot>();
+    public DbSet<Game> Games => Set<Game>();
+    public DbSet<Questionnaire> Questionnaires => Set<Questionnaire>();
+    internal DbSet<ScheduleViewState> ScheduleViewStates => Set<ScheduleViewState>();
+    public DbSet<UserEvent> UserEvents => Set<UserEvent>();
+    internal DbSet<UnitLesson> UnitLessons => Set<UnitLesson>();
+    public DbSet<Lesson> Lessons => Set<Lesson>();
+    public DbSet<Semester> Semesters => Set<Semester>();
 
     public IspuAlarmContext(DbContextOptions<IspuAlarmContext> opt) : base(opt)
     {
     }
 
+    private static string StoreKind(EventKind kind) => kind switch
+    {
+        EventKind.LESSON => "lesson",
+        EventKind.PERSONAL => "personal",
+        EventKind.ALARM => "alarm",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
+
+    private static EventKind ReadKind(string value) => value switch
+    {
+        "lesson" => EventKind.LESSON,
+        "personal" => EventKind.PERSONAL,
+        "alarm" => EventKind.ALARM,
+        _ => throw new InvalidDataException($"Неизвестный тип события {value}.")
+    };
+
     protected override void OnModelCreating(ModelBuilder mb)
     {
         mb.Entity<AcademicUnit>(entity =>
         {
-            entity.ToTable("academicunit");
+            entity.ToTable("AcademicUnit");
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.StudyYear).HasColumnName("study_year");
-            entity.Property(e => e.Number).HasColumnName("number");
             entity.Property(e => e.Name).HasColumnName("name");
+            entity.Property(e => e.SubNumber).HasColumnName("sub_number");
             entity.Property(e => e.FullName).HasColumnName("full_name");
             entity.Ignore(e => e.Display);
         });
 
-        mb.Entity<Classroom>(entity =>
+        mb.Entity<Teacher>(entity =>
         {
-            entity.ToTable("classroom");
+            entity.ToTable("Teacher");
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Name).HasColumnName("name");
-        });
-
-        mb.Entity<Lesson>(entity =>
-        {
-            entity.ToTable("lesson");
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.TimeslotId).HasColumnName("timeslot_id");
-            entity.Property(e => e.WeekDayId).HasColumnName("week_day_id");
-            entity.Property(e => e.WeekNumber).HasColumnName("week_number");
-            entity.Property(e => e.LessonTypeId).HasColumnName("lesson_type_id");
-            entity.Property(e => e.AcademicUnitId).HasColumnName("academic_unit_id");
-            entity.Property(e => e.SubjectId).HasColumnName("subject_id");
-            entity.Property(e => e.Note).HasColumnName("note");
-        });
-
-        mb.Entity<LessonType>(entity =>
-        {
-            entity.ToTable("lessontype");
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.Name).HasColumnName("name");
-        });
-
-        mb.Entity<Questionnaire>(entity =>
-        {
-            entity.ToTable("questionnaire");
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.Role).HasColumnName("role");
-            entity.Property(e => e.AcademicUnitId).HasColumnName("academic_unit_id");
-            entity.Property(e => e.TeacherId).HasColumnName("teacher_id");
-            entity.Property(e => e.TravelMinutes).HasColumnName("travel_minutes");
-            entity.Property(e => e.GetReadyMinutes).HasColumnName("get_ready_minutes");
-            entity.Property(e => e.ExtraBeforeLessonMinutes).HasColumnName("extra_before_lesson_minutes");
-            entity.Property(e => e.HomeworkIntervalMinutes).HasColumnName("homework_interval_minutes");
-            entity.Property(e => e.SleepMinutes).HasColumnName("sleep_minutes");
-            entity.Property(e => e.WakeUpTime).HasColumnName("wake_up_time");
-            entity.Property(e => e.LeaveHomeTime).HasColumnName("leave_home_time");
-            entity.Property(e => e.ArriveUniversityTime).HasColumnName("arrive_university_time");
-            entity.Property(e => e.StartHomeworkTime).HasColumnName("start_homework_time");
-            entity.Property(e => e.BedTime).HasColumnName("bed_time");
-            entity.Property(e => e.LastAcademicUnitId).HasColumnName("last_academic_unit_id");
-            entity.Property(e => e.LastTeacherId).HasColumnName("last_teacher_id");
-            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
         });
 
         mb.Entity<Subject>(entity =>
         {
-            entity.ToTable("subject");
+            entity.ToTable("Subject");
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Name).HasColumnName("name");
         });
 
-        mb.Entity<Teacher>(entity =>
+        mb.Entity<LessonType>(entity =>
         {
-            entity.ToTable("teacher");
+            entity.ToTable("LessonType");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedNever();
+            entity.Property(e => e.Name).HasColumnName("name");
+        });
+
+        mb.Entity<Classroom>(entity =>
+        {
+            entity.ToTable("Classroom");
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Name).HasColumnName("name");
+        });
+
+        mb.Entity<WeekDay>(entity =>
+        {
+            entity.ToTable("WeekDay");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedNever();
+            entity.Property(e => e.ShortName).HasColumnName("short_name");
             entity.Property(e => e.Name).HasColumnName("name");
         });
 
         mb.Entity<Timeslot>(entity =>
         {
-            entity.ToTable("timeslot");
+            entity.ToTable("Timeslot");
             entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedNever();
             entity.Property(e => e.StartTime).HasColumnName("start_time");
             entity.Property(e => e.EndTime).HasColumnName("end_time");
         });
 
-        mb.Entity<UserEvent>(entity =>
+        mb.Entity<Game>(entity =>
         {
-            entity.ToTable("userevent");
+            entity.ToTable("Game");
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.Title).HasColumnName("title");
-            entity.Property(e => e.Description).HasColumnName("description");
+            entity.Property(e => e.Name).HasColumnName("name");
             entity.Property(e => e.Enabled).HasColumnName("enabled");
-            entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
         });
 
-        mb.Entity<WeekDay>(entity =>
+        mb.Entity<Questionnaire>(entity =>
         {
-            entity.ToTable("weekday");
+            entity.ToTable("Questionnaire");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedNever();
+            entity.Property(e => e.Role).HasColumnName("role");
+            entity.Property(e => e.AcademicUnitId).HasColumnName("academic_unit_id");
+            entity.Property(e => e.TeacherId).HasColumnName("teacher_id");
+            entity.Property(e => e.TravelMinutes).HasColumnName("travel_minutes").IsRequired();
+            entity.Property(e => e.GetReadyMinutes).HasColumnName("get_ready_minutes").IsRequired();
+            entity.Property(e => e.ExtraBeforeLessonMinutes).HasColumnName("extra_before_lesson_minutes").IsRequired();
+            entity.Property(e => e.HomeworkIntervalMinutes).HasColumnName("homework_interval_minutes").IsRequired();
+            entity.Property(e => e.SleepMinutes).HasColumnName("sleep_minutes").IsRequired();
+            entity.Property(e => e.WakeUpTime).HasColumnName("wake_up_time").HasConversion<int>(v => (int)v!.Value.TotalMinutes, v => TimeSpan.FromMinutes(v)).IsRequired();
+            entity.Property(e => e.StartHomeworkTime).HasColumnName("start_homework_time").HasConversion<int>(v => (int)v!.Value.TotalMinutes, v => TimeSpan.FromMinutes(v)).IsRequired();
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+            entity.HasOne(e => e.Teacher).WithMany().HasForeignKey(e => e.TeacherId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(e => e.AcademicUnit).WithMany().HasForeignKey(e => e.AcademicUnitId).OnDelete(DeleteBehavior.Restrict);
+            entity.Ignore(e => e.LeaveHomeTime);
+            entity.Ignore(e => e.ArriveUniversityTime);
+            entity.Ignore(e => e.BedTime);
+        });
+
+        mb.Entity<ScheduleViewState>(entity =>
+        {
+            entity.ToTable("ScheduleViewState");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedNever();
+            entity.Property(e => e.LastAcademicUnitId).HasColumnName("last_academic_unit_id");
+            entity.Property(e => e.LastTeacherId).HasColumnName("last_teacher_id");
+            entity.Property(e => e.SemesterId).HasColumnName("semester_id");
+            entity.HasOne<Teacher>().WithMany().HasForeignKey(e => e.LastTeacherId).OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne<AcademicUnit>().WithMany().HasForeignKey(e => e.LastAcademicUnitId).OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne<Questionnaire>().WithOne().HasForeignKey<ScheduleViewState>(e => e.Id).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<EventTiming>(entity =>
+        {
+            entity.ToTable("EventTiming");
+            entity.HasKey(e => e.EventId);
+            entity.Property(e => e.EventId).HasColumnName("event_id").ValueGeneratedNever();
+            entity.Property(e => e.TimeZone).HasColumnName("time_zone");
+            entity.Property(e => e.IsRecurring).HasColumnName("is_recurring");
+            entity.Property(e => e.OneTimeStart).HasColumnName("one_time_start");
+            entity.Property(e => e.OneTimeEnd).HasColumnName("one_time_end");
+            entity.Property(e => e.RecFrequency).HasColumnName("rec_frequency");
+            entity.Property(e => e.RecInterval).HasColumnName("rec_interval");
+            entity.Property(e => e.RecStartDate).HasColumnName("rec_start_date");
+            entity.Property(e => e.RecUntilDate).HasColumnName("rec_until_date");
+            entity.Property(e => e.DaysOfWeek).HasColumnName("days_of_week");
+            entity.Property(e => e.RecStartTime).HasColumnName("rec_start_time");
+            entity.Property(e => e.RecEndTime).HasColumnName("rec_end_time");
+            entity.Property(e => e.EndDayOffset).HasColumnName("end_day_offset");
+            entity.HasOne<UserEvent>().WithOne(e => e.Timing).HasForeignKey<EventTiming>(e => e.EventId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<EventPause>(entity =>
+        {
+            entity.ToTable("EventPause");
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.ShortName).HasColumnName("short_name");
-            entity.Property(e => e.Name).HasColumnName("name");
+            entity.Property(e => e.Scope).HasColumnName("scope");
+            entity.Property(e => e.EventId).HasColumnName("event_id");
+            entity.Property(e => e.FromDate).HasColumnName("from_date");
+            entity.Property(e => e.ThroughDate).HasColumnName("through_date");
+            entity.HasOne<UserEvent>().WithMany(e => e.Pauses).HasForeignKey(e => e.EventId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<EventException>(entity =>
+        {
+            entity.ToTable("EventException");
+            entity.HasKey(e => new { e.EventId, e.OriginalStart });
+            entity.Property(e => e.EventId).HasColumnName("event_id");
+            entity.Property(e => e.OriginalStart).HasColumnName("original_start");
+            entity.Property(e => e.Action).HasColumnName("action");
+            entity.Property(e => e.ReplacementEventId).HasColumnName("replacement_event_id");
+            entity.HasOne<UserEvent>().WithMany(e => e.Exceptions).HasForeignKey(e => e.EventId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<UserEvent>().WithMany().HasForeignKey(e => e.ReplacementEventId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        mb.Entity<UserEvent>(entity =>
+        {
+            entity.ToTable("UserEvent");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Kind).HasColumnName("kind")
+                .HasConversion<string>(kind => StoreKind(kind), value => ReadKind(value));
+            entity.Property(e => e.Title).HasColumnName("title");
+            entity.Property(e => e.Description).HasColumnName("description");
+            entity.Property(e => e.Enabled).HasColumnName("enabled");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("current_timestamp");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("current_timestamp");
+        });
+
+        mb.Entity<Lesson>(entity =>
+        {
+            entity.ToTable("Lesson");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedNever();
+            entity.Property(e => e.TimeslotId).HasColumnName("timeslot_id");
+            entity.Property(e => e.WeekDayId).HasColumnName("week_day_id");
+            entity.Property(e => e.WeekNumber).HasColumnName("week_number");
+            entity.Property(e => e.LessonTypeId).HasColumnName("lesson_type_id");
+            entity.Property(e => e.SubjectId).HasColumnName("subject_id");
+            entity.Property(e => e.Note).HasColumnName("note");
+            entity.Property(e => e.IsPartial).HasColumnName("is_partial");
+            entity.Property(e => e.SourceText).HasColumnName("source_text");
+            entity.HasOne(e => e.Subject).WithMany(e => e.Lessons).HasForeignKey(e => e.SubjectId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.LessonType).WithMany(e => e.Lessons).HasForeignKey(e => e.LessonTypeId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.WeekDay).WithMany(e => e.Lessons).HasForeignKey(e => e.WeekDayId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.Timeslot).WithMany(e => e.Lessons).HasForeignKey(e => e.TimeslotId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.UserEvent).WithOne().HasForeignKey<Lesson>(e => e.Id).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<Semester>(entity =>
+        {
+            entity.ToTable("Semester");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.StartYear).HasColumnName("start_year");
+            entity.Property(e => e.Term).HasColumnName("term");
         });
 
         mb.Entity<Lesson>()
-            .HasOne(l => l.Subject).WithMany(s => s.Lessons)
-            .HasForeignKey(l => l.SubjectId).OnDelete(DeleteBehavior.SetNull);
+            .HasMany(l => l.AcademicUnits).WithMany(u => u.Lessons)
+            .UsingEntity<Dictionary<string, object>>("LessonAcademicUnit",
+                right => right.HasOne<AcademicUnit>().WithMany()
+                    .HasForeignKey("academic_unit_id").OnDelete(DeleteBehavior.Restrict),
+                left => left.HasOne<Lesson>().WithMany()
+                    .HasForeignKey("lesson_id").OnDelete(DeleteBehavior.Cascade),
+                join =>
+                {
+                    join.ToTable("LessonAcademicUnit");
+                    join.HasKey("lesson_id", "academic_unit_id");
+                });
 
         mb.Entity<Lesson>()
             .HasMany(l => l.Teachers).WithMany(t => t.Lessons)
@@ -163,57 +281,12 @@ public class IspuAlarmContext : DbContext
                     join.HasKey("lesson_id", "classroom_id");
                 });
 
-        mb.Entity<Lesson>()
-            .HasOne(l => l.LessonType).WithMany(t => t.Lessons)
-            .HasForeignKey(l => l.LessonTypeId).OnDelete(DeleteBehavior.SetNull);
-
-        mb.Entity<Lesson>()
-            .HasOne(l => l.Timeslot).WithMany(t => t.Lessons)
-            .HasForeignKey(l => l.TimeslotId).OnDelete(DeleteBehavior.SetNull);
-
-        mb.Entity<Lesson>()
-            .HasOne(l => l.WeekDay).WithMany(w => w.Lessons)
-            .HasForeignKey(l => l.WeekDayId).OnDelete(DeleteBehavior.SetNull);
-
-        mb.Entity<Lesson>()
-            .HasOne(l => l.AcademicUnit).WithMany(a => a.Lessons)
-            .HasForeignKey(l => l.AcademicUnitId).OnDelete(DeleteBehavior.SetNull);
-
-        mb.Entity<Lesson>()
-            .HasOne(l => l.UserEvent).WithOne()
-            .HasForeignKey<Lesson>(l => l.Id).OnDelete(DeleteBehavior.Cascade);
-
-        mb.Entity<Lesson>().Property(l => l.Id).ValueGeneratedNever();
-        mb.Entity<Lesson>().Property(l => l.Note).HasColumnType("TEXT");
-        mb.Entity<Lesson>().HasIndex(l => new { l.AcademicUnitId, l.WeekNumber, l.WeekDayId, l.TimeslotId });
-
-        mb.Entity<Teacher>().Property(t => t.Name).HasColumnType("TEXT");
-        mb.Entity<Classroom>().Property(c => c.Name).HasColumnType("TEXT");
-        mb.Entity<Subject>().Property(s => s.Name).HasColumnType("TEXT");
-
-        mb.Entity<UserEvent>().Property(u => u.Enabled).HasDefaultValue(true);
-        mb.Entity<UserEvent>().Property(u => u.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
-        mb.Entity<UserEvent>().Property(u => u.UpdatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-        mb.Entity<Timeslot>().Property(t => t.StartTime).HasColumnType("TEXT");
-        mb.Entity<Timeslot>().Property(t => t.EndTime).HasColumnType("TEXT");
-
-        mb.Entity<Questionnaire>().Property(q => q.Id).ValueGeneratedNever();
-
-        mb.Entity<Questionnaire>()
-            .HasOne(q => q.AcademicUnit).WithMany()
-            .HasForeignKey(q => q.AcademicUnitId).OnDelete(DeleteBehavior.SetNull);
-
-        mb.Entity<Questionnaire>()
-            .HasOne(q => q.Teacher).WithMany()
-            .HasForeignKey(q => q.TeacherId).OnDelete(DeleteBehavior.SetNull);
-
-        mb.Entity<Questionnaire>()
-            .HasOne(q => q.LastAcademicUnit).WithMany()
-            .HasForeignKey(q => q.LastAcademicUnitId).OnDelete(DeleteBehavior.SetNull);
-
-        mb.Entity<Questionnaire>()
-            .HasOne(q => q.LastTeacher).WithMany()
-            .HasForeignKey(q => q.LastTeacherId).OnDelete(DeleteBehavior.SetNull);
+        mb.Entity<UnitLesson>(entity =>
+        {
+            entity.ToView("UnitLesson");
+            entity.HasNoKey();
+            entity.Property(e => e.UnitId).HasColumnName("unit_id");
+            entity.Property(e => e.LessonId).HasColumnName("lesson_id");
+        });
     }
 }

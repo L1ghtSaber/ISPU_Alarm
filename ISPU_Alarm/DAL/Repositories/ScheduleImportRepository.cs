@@ -1,0 +1,29 @@
+using ISPU_Alarm.AppCore.Interfaces.DTO;
+using ISPU_Alarm.AppCore.Interfaces.Repository;
+using Microsoft.Data.Sqlite;
+
+namespace ISPU_Alarm.DAL.Repositories;
+
+internal sealed class ScheduleImportRepository(string connectionString) : IScheduleImportRepository
+{
+    public Task<List<ScheduleDownloadDto>> GetDownloadsAsync() => Task.Run(() =>
+    {
+        using var db = new SqliteConnection(connectionString);
+        db.Open();
+        return ScheduleImportReader.Read(db);
+    });
+
+    public Task SaveAsync(ScheduleImportDto import, ShouldDisableObsoleteLesson disableObsolete,
+        CancellationToken cancellationToken) => Task.Run(() =>
+    {
+        if (import.Pages.Count == 0) throw new ArgumentException("Пустая загрузка.");
+        using var db = new SqliteConnection(connectionString);
+        db.Open();
+        using var transaction = db.BeginTransaction();
+        var writer = new ScheduleImportWriter(db, transaction, cancellationToken);
+        foreach (var page in import.Pages)
+            writer.WritePage(import, page, disableObsolete);
+        cancellationToken.ThrowIfCancellationRequested();
+        transaction.Commit();
+    }, cancellationToken);
+}

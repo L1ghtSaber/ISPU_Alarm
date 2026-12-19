@@ -2,7 +2,7 @@ using Microsoft.Maui.Controls.Shapes;
 
 namespace ISPU_Alarm.PL.Helpers;
 
-internal static class UiElements
+internal static class DrawableElement
 {
     public static Label Text(string text, double size, bool italic = false)
     {
@@ -44,7 +44,7 @@ internal static class UiElements
 
     public static Entry Input(string placeholder, double size = 16)
     {
-        var entry = new QuestionnaireEntry { Placeholder = placeholder, FontSize = size, BackgroundColor = Colors.Transparent,
+        var entry = new TextEntry { Placeholder = placeholder, FontSize = size, BackgroundColor = Colors.Transparent,
             MinimumHeightRequest = 40, MinimumWidthRequest = 0, Margin = new Thickness(6, 0, 0, 0) };
         entry.SetDynamicResource(Entry.TextColorProperty, "UiForeground");
         entry.SetDynamicResource(Entry.PlaceholderColorProperty, "UiHint");

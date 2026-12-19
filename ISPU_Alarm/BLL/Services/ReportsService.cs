@@ -14,6 +14,18 @@ public class ReportsService : IReportsService
     }
     
 
+    public async Task<List<GameStatisticsDto>> GetGameStatisticsAsync()
+    {
+        await using var db = _dbFactory.Create();
+        return await db.Statistics.GetGameStatisticsAsync();
+    }
+
+    public async Task<List<AlarmStatisticsDto>> GetAlarmStatisticsAsync()
+    {
+        await using var db = _dbFactory.Create();
+        return await db.Statistics.GetAlarmStatisticsAsync();
+    }
+
     public async Task<ReportDto> BuildReportAsync(short weekNumber = 1)
     {
         await using var db = _dbFactory.Create();
@@ -34,13 +46,7 @@ public class ReportsService : IReportsService
 
         if (q.Role == "student")
         {
-            unitId = q.AcademicUnitId ?? q.LastAcademicUnitId;
-            if (!unitId.HasValue)
-            {
-                var units = await db.AcademicUnits.GetListAsync();
-                unitId = units.OrderBy(u => u.FullName).FirstOrDefault()?.Id;
-            }
-
+            unitId = q.AcademicUnitId;
             if (unitId.HasValue)
             {
                 var u = await db.AcademicUnits.GetItemAsync(unitId.Value);
@@ -49,13 +55,7 @@ public class ReportsService : IReportsService
         }
         else
         {
-            teacherId = q.TeacherId ?? q.LastTeacherId;
-            if (!teacherId.HasValue)
-            {
-                var teachers = await db.Teachers.GetListAsync();
-                teacherId = teachers.OrderBy(t => t.Name).FirstOrDefault()?.Id;
-            }
-
+            teacherId = q.TeacherId;
             if (teacherId.HasValue)
             {
                 var t = await db.Teachers.GetItemAsync(teacherId.Value);
@@ -96,8 +96,7 @@ public class ReportsService : IReportsService
 
         foreach (var (weekDayId, timeslotId) in sessions)
         {
-            if (!weekDayId.HasValue) continue;
-            if (!loadByDay.TryGetValue(weekDayId.Value, out var day)) continue;
+            if (!loadByDay.TryGetValue(weekDayId, out var day)) continue;
 
             day.LessonCount++;
             day.BusyMinutes += TimeslotMinutes(timeslotId);

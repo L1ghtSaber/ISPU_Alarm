@@ -48,10 +48,7 @@ public class QuestionnaireService : IQuestionnaireService
             LeaveHomeTime = entity.LeaveHomeTime,
             ArriveUniversityTime = entity.ArriveUniversityTime,
             StartHomeworkTime = entity.StartHomeworkTime,
-            BedTime = entity.BedTime ?? (entity.WakeUpTime.HasValue && entity.SleepMinutes.HasValue
-                ? QuestionnaireTime.Shift(entity.WakeUpTime.Value, -entity.SleepMinutes.Value) : null),
-            LastAcademicUnitId = entity.LastAcademicUnitId,
-            LastTeacherId = entity.LastTeacherId
+            BedTime = entity.BedTime
         };
     }
 
@@ -88,10 +85,18 @@ public class QuestionnaireService : IQuestionnaireService
                 var found = units.FirstOrDefault(u => string.Equals(u.Display, raw.Trim(), StringComparison.OrdinalIgnoreCase))
                     ?? units.FirstOrDefault(u => QuestionnaireTargetNormalizer.Equivalent(u.Display, target, true));
                 if (found is not null)
+                {
+                    if (string.IsNullOrWhiteSpace(found.SubNumber))
+                        throw new ArgumentException("Укажите подгруппу, например 1-41х, или выберите «–».");
                     entity.AcademicUnitId = found.Id;
+                }
                 else
                 {
-                    var unit = new AcademicUnit { FullName = target, Name = target, StudyYear = (short)(target[0] - '0') };
+                    var (year, group, subNumber) = QuestionnaireTargetNormalizer.ParseSubgroup(target);
+                    var unit = new AcademicUnit
+                    {
+                        FullName = target, Name = group, StudyYear = year, SubNumber = subNumber
+                    };
                     await db.AcademicUnits.CreateAsync(unit);
                     entity.AcademicUnit = unit;
                 }
@@ -120,17 +125,6 @@ public class QuestionnaireService : IQuestionnaireService
         dto.TeacherId = entity.TeacherId;
     }
 
-    public async Task UpdateLastScheduleViewAsync(int? academicUnitId, int? teacherId)
-    {
-        await using var db = _dbFactory.Create();
-        var entity = await db.Questionnaires.GetItemAsync(1);
-        if (entity is null || entity.Role is not ("student" or "teacher")) return;
-        if (academicUnitId.HasValue) entity.LastAcademicUnitId = academicUnitId;
-        if (teacherId.HasValue) entity.LastTeacherId = teacherId;
-        entity.UpdatedAt = DateTime.UtcNow;
-        await db.SaveAsync();
-    }
-
     private static void Validate(QuestionnaireDto dto)
     {
         if (dto.Role is not ("student" or "teacher"))
@@ -149,17 +143,14 @@ public class QuestionnaireService : IQuestionnaireService
 
     private static void Apply(QuestionnaireDto dto, Questionnaire entity)
     {
-        entity.Role = dto.Role;
+        entity.Role = dto.Role!;
         entity.TravelMinutes = dto.TravelMinutes;
         entity.GetReadyMinutes = dto.GetReadyMinutes;
         entity.ExtraBeforeLessonMinutes = dto.ExtraBeforeLessonMinutes;
         entity.HomeworkIntervalMinutes = dto.HomeworkIntervalMinutes;
         entity.SleepMinutes = dto.SleepMinutes;
         entity.WakeUpTime = dto.WakeUpTime;
-        entity.LeaveHomeTime = dto.LeaveHomeTime;
-        entity.ArriveUniversityTime = dto.ArriveUniversityTime;
         entity.StartHomeworkTime = dto.StartHomeworkTime;
-        entity.BedTime = dto.BedTime;
         entity.UpdatedAt = DateTime.UtcNow;
     }
 }

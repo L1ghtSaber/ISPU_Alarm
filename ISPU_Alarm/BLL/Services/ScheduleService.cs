@@ -9,90 +9,39 @@ namespace ISPU_Alarm.BLL.Services;
 public class ScheduleService : IScheduleService
 {
     private readonly IDbRepositoryFactory _dbFactory;
-    private readonly IScheduleImporter _importer;
 
-    public ScheduleService(IDbRepositoryFactory dbFactory, IScheduleImporter importer)
+    public ScheduleService(IDbRepositoryFactory dbFactory)
     {
         _dbFactory = dbFactory;
-        _importer = importer;
     }
 
-    public Task<string> ImportScheduleAsync(IProgress<string> progress)
-        => _importer.LoadAsync(progress);
-
-    public async Task<List<AcademicUnitDto>> GetAcademicUnitsAsync()
+    public async Task<ScheduleViewDto> GetScheduleViewAsync()
     {
         await using var db = _dbFactory.Create();
-        return (await db.AcademicUnits.GetListAsync())
-            .OrderBy(a => a.FullName)
-            .Select(a => new AcademicUnitDto
-            {
-                Id = a.Id,
-                StudyYear = a.StudyYear,
-                Number = a.Number,
-                Name = a.Name,
-                FullName = a.FullName
-            })
-            .ToList();
+        return await db.ScheduleView.GetAsync();
     }
 
-    public async Task<List<TeacherDto>> GetTeachersAsync()
+    public async Task UpdateLastScheduleViewAsync(int? academicUnitId, int? teacherId)
     {
+        if (!academicUnitId.HasValue && !teacherId.HasValue) return;
         await using var db = _dbFactory.Create();
-        return (await db.Teachers.GetListAsync())
-            .OrderBy(t => t.Name)
-            .Select(t => new TeacherDto { Id = t.Id, Name = t.Name })
-            .ToList();
+        if (await db.Questionnaires.GetItemAsync(1) == null) return;
+        if (academicUnitId is int id)
+        {
+            var unit = await db.AcademicUnits.GetItemAsync(id);
+            if (string.IsNullOrWhiteSpace(unit?.SubNumber))
+                throw new ArgumentException("Выберите подгруппу.");
+        }
+        await db.ScheduleView.SetLastOwnerAsync(academicUnitId, teacherId);
+        await db.SaveAsync();
     }
 
-    public async Task<List<TimeslotDto>> GetTimeslotsAsync()
+    public async Task<List<SemesterDto>> GetSemestersAsync()
     {
         await using var db = _dbFactory.Create();
-        return (await db.Timeslots.GetListAsync())
-            .OrderBy(t => t.Id)
-            .Select(t => new TimeslotDto { Id = t.Id, StartTime = t.StartTime, EndTime = t.EndTime })
-            .ToList();
-    }
-
-    public async Task<List<WeekDayDto>> GetWeekDaysAsync()
-    {
-        await using var db = _dbFactory.Create();
-        return (await db.WeekDays.GetListAsync())
-            .OrderBy(w => w.Id)
-            .Select(w => new WeekDayDto { Id = w.Id, ShortName = w.ShortName, Name = w.Name })
-            .ToList();
-    }
-
-    public async Task<List<LessonTypeDto>> GetLessonTypesAsync()
-    {
-        await using var db = _dbFactory.Create();
-        return (await db.LessonTypes.GetListAsync())
-            .OrderBy(l => l.Id)
-            .Select(l => new LessonTypeDto
-            {
-                Id = l.Id,
-                Name = l.Name,
-                DisplayName = LessonTypeLocalizer.ToDisplay(LessonTypeNormalizer.Parse(l.Name))
-            })
-            .ToList();
-    }
-
-    public async Task<List<SubjectDto>> GetSubjectsAsync()
-    {
-        await using var db = _dbFactory.Create();
-        return (await db.Subjects.GetListAsync())
-            .OrderBy(s => s.Name)
-            .Select(s => new SubjectDto { Id = s.Id, Name = s.Name })
-            .ToList();
-    }
-
-    public async Task<List<ClassroomDto>> GetClassroomsAsync()
-    {
-        await using var db = _dbFactory.Create();
-        return (await db.Classrooms.GetListAsync())
-            .OrderBy(c => c.Name)
-            .Select(c => new ClassroomDto { Id = c.Id, Name = c.Name })
-            .ToList();
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        return (await db.ScheduleView.GetSemestersAsync())
+            .Select(s => SemesterCalendar.Describe(s, today)).ToList();
     }
 
     public async Task<List<LessonDto>> GetLessonsAsync(
@@ -105,7 +54,6 @@ public class ScheduleService : IScheduleService
 
         var subjects = (await db.Subjects.GetListAsync()).ToDictionary(s => s.Id);
         var lessonTypes = (await db.LessonTypes.GetListAsync()).ToDictionary(t => t.Id);
-        var academicUnits = (await db.AcademicUnits.GetListAsync()).ToDictionary(a => a.Id);
 
         return lessons
             .Select(l =>
@@ -126,7 +74,7 @@ public class ScheduleService : IScheduleService
                         .Select(c => c.Id)
                         .OrderBy(id => id)
                         .ToList(),
-                    AcademicUnitId = l.AcademicUnitId,
+                    AcademicUnitIds = l.AcademicUnits.Select(a => a.Id).OrderBy(id => id).ToList(),
                     TeacherIds = l.Teachers
                         .Select(t => t.Id)
                         .OrderBy(id => id)
@@ -145,11 +93,9 @@ public class ScheduleService : IScheduleService
                         .OrderBy(c => c.Name)
                         .Select(c => c.Name)),
                     LessonTypeName = typeName,
-                    NormalizedType = LessonTypeNormalizer.Parse(typeName),
-                    AcademicUnitDisplay = l.AcademicUnitId.HasValue &&
-                                          academicUnits.TryGetValue(l.AcademicUnitId.Value, out var au)
-                        ? au.Display
-                        : null
+                    NormalizedType = LessonTypeNormalizer.Parse(typeName ?? ""),
+                    AcademicUnitDisplay = string.Join(", ", l.AcademicUnits
+                        .Select(u => u.Display).OrderBy(name => name))
                 };
             })
             .ToList();
@@ -157,6 +103,7 @@ public class ScheduleService : IScheduleService
 
     public async Task<LessonDto> AddLessonAsync(LessonDto lesson)
     {
+        ValidateLesson(lesson);
         await using var db = _dbFactory.Create();
         string title = "Занятие";
         if (lesson.SubjectId.HasValue)
@@ -167,7 +114,7 @@ public class ScheduleService : IScheduleService
 
         var entity = new Lesson
         {
-            UserEvent = new UserEvent { Title = title }
+            UserEvent = new UserEvent { Kind = EventKind.LESSON, Title = title }
         };
 
         await ApplyAsync(db, lesson, entity);
@@ -180,6 +127,7 @@ public class ScheduleService : IScheduleService
 
     public async Task UpdateLessonAsync(LessonDto lesson)
     {
+        ValidateLesson(lesson);
         await using var db = _dbFactory.Create();
         var existing = await db.Lessons.GetItemAsync(lesson.Id)
                        ?? throw new InvalidOperationException($"Lesson with id={lesson.Id} not found");
@@ -187,14 +135,12 @@ public class ScheduleService : IScheduleService
         await ApplyAsync(db, lesson, existing);
 
         var ue = await db.UserEvents.GetItemAsync(lesson.Id);
-        if (ue is not null)
-        {
-            var subject = lesson.SubjectId.HasValue
-                ? await db.Subjects.GetItemAsync(lesson.SubjectId.Value)
-                : null;
-            ue.Title = subject?.Name ?? "Занятие";
-            ue.UpdatedAt = DateTime.UtcNow;
-        }
+        if (ue?.Kind != EventKind.LESSON) throw new InvalidOperationException("Событие не является занятием.");
+        var subject = lesson.SubjectId.HasValue
+            ? await db.Subjects.GetItemAsync(lesson.SubjectId.Value)
+            : null;
+        ue.Title = subject?.Name ?? "Занятие";
+        ue.UpdatedAt = DateTime.UtcNow;
 
         await db.SaveAsync();
     }
@@ -202,18 +148,32 @@ public class ScheduleService : IScheduleService
     public async Task DeleteLessonAsync(int lessonId)
     {
         await using var db = _dbFactory.Create();
+        var lesson = await db.Lessons.GetItemAsync(lessonId);
+        if (lesson == null) throw new InvalidOperationException("Занятие не найдено.");
         var ue = await db.UserEvents.GetItemAsync(lessonId);
-        if (ue is not null)
-        {
-            await db.UserEvents.DeleteAsync(lessonId);
-            await db.SaveAsync();
-            return;
-        }
+        if (ue?.Kind != EventKind.LESSON)
+            throw new InvalidOperationException("Событие не является занятием.");
 
-        await db.Lessons.DeleteAsync(lessonId);
+        if (await db.Lessons.IsImportedAsync(lessonId))
+        {
+            // сохраняем историю импорта и внешние ссылки
+            ue.Enabled = false;
+            ue.UpdatedAt = DateTime.UtcNow;
+        }
+        else await db.UserEvents.DeleteAsync(lessonId);
         await db.SaveAsync();
     }
-    
+
+    private static void ValidateLesson(LessonDto lesson)
+    {
+        ArgumentNullException.ThrowIfNull(lesson);
+        if (lesson.AcademicUnitIds is not { Count: > 0 } || lesson.AcademicUnitIds.Any(id => id <= 0))
+            throw new ArgumentException("Укажите группу.");
+        if (lesson.WeekDayId is not (>= 1 and <= 7) || lesson.TimeslotId is not (>= 1 and <= 7)
+            || lesson.WeekNumber is not (1 or 2))
+            throw new ArgumentException("Укажите день недели, время и номер недели.");
+    }
+
     private async Task ApplyAsync(IDbRepository db, LessonDto dto, Lesson entity)
     {
         var teachers = new List<Teacher>();
@@ -226,11 +186,20 @@ public class ScheduleService : IScheduleService
             classrooms.Add(await db.Classrooms.GetItemAsync(id)
                            ?? throw new InvalidOperationException($"Classroom with id={id} not found"));
 
-        entity.TimeslotId = dto.TimeslotId;
-        entity.WeekDayId = dto.WeekDayId;
-        entity.WeekNumber = dto.WeekNumber;
+        entity.TimeslotId = dto.TimeslotId!.Value;
+        entity.WeekDayId = dto.WeekDayId!.Value;
+        entity.WeekNumber = dto.WeekNumber!.Value;
         entity.LessonTypeId = dto.LessonTypeId;
-        entity.AcademicUnitId = dto.AcademicUnitId;
+        var units = new List<AcademicUnit>();
+        foreach (var id in dto.AcademicUnitIds.Distinct())
+            units.Add(await db.AcademicUnits.GetItemAsync(id)
+                      ?? throw new InvalidOperationException($"Учебная группа с id={id} не найдена."));
+
+        foreach (var unit in entity.AcademicUnits.Where(u => !dto.AcademicUnitIds.Contains(u.Id)).ToList())
+            entity.AcademicUnits.Remove(unit);
+        foreach (var unit in units.Where(u => !entity.AcademicUnits.Any(x => x.Id == u.Id)))
+            entity.AcademicUnits.Add(unit);
+
         entity.SubjectId = dto.SubjectId;
         entity.Note = string.IsNullOrWhiteSpace(dto.Note) ? null : dto.Note.Trim();
 

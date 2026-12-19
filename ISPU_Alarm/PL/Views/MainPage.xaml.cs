@@ -11,6 +11,8 @@ public partial class MainPage : ContentPage
 {
     private readonly MainViewModel _viewModel;
     private readonly IScheduleService _scheduleService;
+    private readonly IScheduleReferenceService _references;
+    private readonly IScheduleDownloadService _downloads;
     private readonly IQuestionnaireService _questionnaireService;
     private readonly IReportsService _reportsService;
     private readonly Dictionary<int, Border> _lessonBorders = new();
@@ -33,14 +35,18 @@ public partial class MainPage : ContentPage
 
     public MainPage(
         IScheduleService scheduleService,
+        IScheduleReferenceService references,
+        IScheduleDownloadService downloads,
         IQuestionnaireService questionnaireService,
         IReportsService reportsService)
     {
         InitializeComponent();
         _scheduleService = scheduleService;
+        _references = references;
+        _downloads = downloads;
         _questionnaireService = questionnaireService;
         _reportsService = reportsService;
-        _viewModel = new MainViewModel(scheduleService, questionnaireService);
+        _viewModel = new MainViewModel(scheduleService, references, questionnaireService);
         Loaded += async (_, _) =>
         {
             if (_initialized) return;
@@ -56,9 +62,19 @@ public partial class MainPage : ContentPage
         try
         {
             var progress = new Progress<string>(value => DownloadButton.Text = value);
-            var result = await Task.Run(() => _scheduleService.ImportScheduleAsync(progress));
+            var result = await Task.Run(() => _downloads.DownloadAllAsync(progress));
+            var summary = _downloads.InspectDownload(result);
+            if (summary.LessonCount == 0) throw new InvalidOperationException("Нет распознанных занятий.");
+            bool accepted = false;
+            if (summary.IsPartial)
+            {
+                accepted = await DisplayAlert("Неполное расписание",
+                    "Заменить данные обновлённых страниц только распознанными занятиями?", "Да", "Нет");
+                if (!accepted) return;
+            }
+            await _downloads.SaveDownloadAsync(result, accepted);
             await InitAsync();
-            await DisplayAlert("Расписание", result, "OK");
+            await DisplayAlert("Расписание", $"Страниц: {summary.PageCount}. Занятий: {summary.LessonCount}.", "OK");
         }
         catch (Exception ex)
         {
@@ -424,6 +440,7 @@ public partial class MainPage : ContentPage
     {
         var dialog = new LessonEditPage(
             _scheduleService,
+            _references,
             lesson: null,
             lockTeacherId: _viewModel.CurrentLockedTeacherId(),
             lockUnitId: _viewModel.CurrentLockedUnitId(),
@@ -439,6 +456,7 @@ public partial class MainPage : ContentPage
 
         var dialog = new LessonEditPage(
             _scheduleService,
+            _references,
             lesson: _viewModel.SelectedLesson,
             lockTeacherId: _viewModel.CurrentLockedTeacherId(),
             lockUnitId: _viewModel.CurrentLockedUnitId(),
@@ -507,7 +525,7 @@ public partial class MainPage : ContentPage
         };
         page.SetDynamicResource(VisualElement.BackgroundColorProperty, "UiBackground");
         var questionnaire = new QuestionnairePage(
-            new QuestionnaireViewModel(_questionnaireService, _scheduleService), page);
+            new QuestionnaireViewModel(_questionnaireService, _references), page);
         page.Content = questionnaire;
         bool initialized = false;
         page.Appearing += async (_, _) =>

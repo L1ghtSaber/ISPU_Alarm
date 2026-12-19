@@ -6,5 +6,4 @@ public interface IQuestionnaireService
 {
     Task<QuestionnaireDto> GetAsync();
     Task SaveAsync(QuestionnaireDto dto);
-    Task UpdateLastScheduleViewAsync(int? academicUnitId, int? teacherId);
 }

@@ -24,6 +24,15 @@ public static class QuestionnaireTargetNormalizer
         return Regex.Replace(text, @"(?<=\d)М$", "м");
     }
 
+    public static (short Year, string Group, string SubNumber) ParseSubgroup(string value)
+    {
+        string text = Normalize(value, true);
+        var match = Regex.Match(text, @"^[1-5]-(?<group>.+?)(?:\((?<sub>[^()]+)\)|(?<sub>х{1,2}))$");
+        if (!match.Success)
+            throw new ArgumentException("Укажите подгруппу, например 1-41х, или выберите «–».");
+        return ((short)(text[0] - '0'), match.Groups["group"].Value, match.Groups["sub"].Value);
+    }
+
     private static string NormalizeTeacher(string text)
     {
         text = Regex.Replace(text, @"\s+", " ");

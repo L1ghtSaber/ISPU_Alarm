@@ -1,3 +1,5 @@
+using ISPU_Alarm.AppCore.Helpers;
+using ISPU_Alarm.AppCore.Interfaces.DTO;
 using System.Text.RegularExpressions;
 
 namespace ISPU_Alarm.DAL.ApiClients;
@@ -53,7 +55,12 @@ public static class LessonParser
 
     public static ParsedLesson[] Parse(string text, bool includeKind = false, bool divideMultiple = false)
     {
-        var parts = new List<ParsedLesson>();
+        var parts = Split(text).Select(part => Segment(part, includeKind)).ToList();
+        return Combine(parts, divideMultiple);
+    }
+
+    private static IEnumerable<string> Split(string text)
+    {
         int depth = 0, start = 0;
         for (int i = 0; i <= text.Length; i++)
         {
@@ -64,10 +71,14 @@ public static class LessonParser
                 if (text[i] != ';' || depth != 0) continue;
             }
             string part = text[start..i].Trim();
-            if (part.Length > 0) parts.Add(Segment(part, includeKind));
+            if (part.Length > 0) yield return part;
             start = i + 1;
         }
 
+    }
+
+    private static ParsedLesson[] Combine(List<ParsedLesson> parts, bool divideMultiple)
+    {
         var teachers = parts.Select(p => p.Professor).Where(t => t != "Н/Д").ToArray();
         var rooms = parts.Select(p => p.Room).Where(t => t.Length > 0).ToArray();
         if (divideMultiple && parts.Count > 1)
@@ -82,5 +93,84 @@ public static class LessonParser
         return [new(Join(p => p.Note), Join(p => p.Subject),
             teachers.Length == 0 ? "Н/Д" : string.Join(", ", teachers),
             string.Join(", ", rooms), Join(p => p.Kind, ", "))];
+    }
+
+    public static List<ScheduleLessonDto> ParseSlot(string text, bool isTeacher, string owner, string fallbackKind)
+    {
+        var lessons = new List<ScheduleLessonDto>();
+        foreach (string source in Split(text))
+        {
+            var lines = source.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            if (lines.Length > 1 && lines.All(line => Regex.IsMatch(line, LESSON_KIND_REGEX)))
+            {
+                foreach (string line in lines) lessons.Add(ParseOne(line, isTeacher, owner, fallbackKind));
+            }
+            else lessons.Add(ParseOne(source, isTeacher, owner, fallbackKind));
+        }
+        return lessons;
+    }
+
+    private static ScheduleLessonDto ParseOne(string source, bool isTeacher, string owner, string fallbackKind)
+    {
+        string text = Regex.Replace(source, @"\s+", " ").Trim();
+        var teachers = new List<string>();
+        var groups = new List<string>();
+        if (isTeacher)
+        {
+            teachers.Add(Normalize(owner, false));
+            // после типа занятия у преподавателя перечислены группы, у группы - преподаватели
+            var marker = Regex.Match(text, LESSON_KIND_REGEX, RegexOptions.RightToLeft);
+            if (!marker.Success) return Unknown();
+            int start = marker.Index + marker.Length;
+            string tail = text[start..].Trim();
+            var room = Regex.Match(tail, ROOM_REGEX + @"\s*$");
+            string names = room.Success ? tail[..room.Index].Trim() : tail;
+            if (!TryGroups(names, out var identified)) return Unknown();
+            groups = identified;
+            text = text[..start] + " " + room.Value;
+        }
+        else groups.Add(Normalize(owner, true));
+
+        var part = Segment(text.Trim(), false);
+        if (part.Subject.Length == 0 || part.Kind.Length == 0) return Unknown();
+        if (!isTeacher)
+        {
+            if (part.Professor == "Н/Д") return Unknown();
+            teachers.AddRange(part.Professor.Split(',', StringSplitOptions.TrimEntries)
+                .Select(value => Normalize(value, false)).Distinct(StringComparer.OrdinalIgnoreCase));
+        }
+
+        var type = LessonTypeNormalizer.Parse(part.Kind);
+        return new(part.Subject, type, part.Kind, teachers, groups, part.Room, part.Note, source, true);
+
+        ScheduleLessonDto Unknown() => new("", LessonTypeNormalizer.Parse(fallbackKind), "",
+            teachers, groups, "", "", source, false);
+    }
+
+    private static bool TryGroups(string text, out List<string> groups)
+    {
+        groups = [];
+        string? course = null;
+        foreach (string item in text.Split(',', StringSplitOptions.TrimEntries))
+        {
+            string token = Regex.Replace(item, @"\s+", "").Replace('–', '-').Replace('—', '-');
+            var prefix = Regex.Match(token, @"^([1-5])-");
+            if (prefix.Success) course = prefix.Groups[1].Value;
+            else if (course == null || !Regex.IsMatch(token, @"^\d")) return false;
+            string full = prefix.Success ? token : $"{course}-{token}";
+            try
+            {
+                string name = QuestionnaireTargetNormalizer.Normalize(full, true);
+                if (!groups.Contains(name, StringComparer.OrdinalIgnoreCase)) groups.Add(name);
+            }
+            catch (ArgumentException) { return false; }
+        }
+        return groups.Count > 0;
+    }
+
+    private static string Normalize(string text, bool student)
+    {
+        try { return QuestionnaireTargetNormalizer.Normalize(text, student); }
+        catch (ArgumentException) { return text.Trim(); }
     }
 }

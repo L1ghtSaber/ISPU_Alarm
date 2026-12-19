@@ -1,10 +1,10 @@
-<api type="debug" assembly-name="ISPU_Alarm" mvid="f626e977ef2c4bfc80bb635ad0eb03b3">
+<api type="debug" assembly-name="ISPU_Alarm" mvid="843f97613b8c4017b2fb86c5e1beef73">
   <java-to-managed>
-    <entry java-name="crc6413b757568b954a9d/MainActivity" managed-name="ISPU_Alarm.MainActivity, ISPU_Alarm" managed-type-token-id="33554443" />
-    <entry java-name="crc6413b757568b954a9d/MainApplication" managed-name="ISPU_Alarm.MainApplication, ISPU_Alarm" managed-type-token-id="33554444" />
+    <entry java-name="crc6413b757568b954a9d/MainActivity" managed-name="ISPU_Alarm.MainActivity, ISPU_Alarm" managed-type-token-id="33554442" />
+    <entry java-name="crc6413b757568b954a9d/MainApplication" managed-name="ISPU_Alarm.MainApplication, ISPU_Alarm" managed-type-token-id="33554443" />
   </java-to-managed>
   <managed-to-java>
-    <entry java-name="crc6413b757568b954a9d/MainActivity" managed-name="ISPU_Alarm.MainActivity, ISPU_Alarm" managed-type-token-id="33554443" />
-    <entry java-name="crc6413b757568b954a9d/MainApplication" managed-name="ISPU_Alarm.MainApplication, ISPU_Alarm" managed-type-token-id="33554444" />
+    <entry java-name="crc6413b757568b954a9d/MainActivity" managed-name="ISPU_Alarm.MainActivity, ISPU_Alarm" managed-type-token-id="33554442" />
+    <entry java-name="crc6413b757568b954a9d/MainApplication" managed-name="ISPU_Alarm.MainApplication, ISPU_Alarm" managed-type-token-id="33554443" />
   </managed-to-java>
 </api>

@@ -7,7 +7,7 @@ internal static class TimeSelection
 #if WINDOWS
         if (anchor.Handler?.PlatformView is not Microsoft.UI.Xaml.FrameworkElement native || !native.IsLoaded)
             return null;
-        // ширина кнопки часов недостаточна для двух колонок выбора времени
+
         for (Element? current = anchor.Parent; current != null; current = current.Parent)
         {
             if (current is not VisualElement visual ||
@@ -39,7 +39,7 @@ internal static class TimeSelection
         dialog.Show();
         return await completion.Task;
 #else
-        // на остальных платформах используем видимый нативный TimePicker в модальной странице
+        
         var completion = new TaskCompletionSource<TimeSpan?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var picker = new TimePicker { Format = "HH:mm", Time = initial, HorizontalOptions = LayoutOptions.Center };
         var accept = new Button { Text = "ОК" };

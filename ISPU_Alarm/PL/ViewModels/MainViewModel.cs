@@ -6,6 +6,7 @@ namespace ISPU_Alarm.PL.ViewModels;
 public class MainViewModel
 {
     private readonly IScheduleService _service;
+    private readonly IScheduleReferenceService _references;
     private readonly IQuestionnaireService _questionnaireService;
 
     private readonly SemaphoreSlim _dbLock = new(1, 1);
@@ -21,9 +22,10 @@ public class MainViewModel
     public short SelectedWeek { get; set; } = 1;
     public int SelectedEntityIndex { get; set; } = -1;
 
-    public MainViewModel(IScheduleService service, IQuestionnaireService questionnaireService)
+    public MainViewModel(IScheduleService service, IScheduleReferenceService references, IQuestionnaireService questionnaireService)
     {
         _service = service;
+        _references = references;
         _questionnaireService = questionnaireService;
     }
 
@@ -32,17 +34,18 @@ public class MainViewModel
         await _dbLock.WaitAsync();
         try
         {
-            Timeslots = await _service.GetTimeslotsAsync();
-            WeekDays = await _service.GetWeekDaysAsync();
-            Units = await _service.GetAcademicUnitsAsync();
-            Teachers = await _service.GetTeachersAsync();
+            Timeslots = await _references.GetTimeslotsAsync();
+            WeekDays = await _references.GetWeekDaysAsync();
+            Units = (await _references.GetAcademicUnitsAsync()).Where(u => u.SubNumber != null).ToList();
+            Teachers = await _references.GetTeachersAsync();
 
             var q = await _questionnaireService.GetAsync();
+            var view = await _service.GetScheduleViewAsync();
 
             if (q.IsTeacher)
             {
                 IsGroupSelected = false;
-                int? id = q.TeacherId ?? q.LastTeacherId;
+                int? id = q.TeacherId ?? view.LastTeacherId;
                 SelectedEntityIndex = id.HasValue
                     ? Teachers.FindIndex(t => t.Id == id.Value)
                     : -1;
@@ -53,7 +56,7 @@ public class MainViewModel
             else
             {
                 IsGroupSelected = true;
-                int? id = q.AcademicUnitId ?? q.LastAcademicUnitId;
+                int? id = q.AcademicUnitId ?? view.LastAcademicUnitId;
                 SelectedEntityIndex = id.HasValue
                     ? Units.FindIndex(u => u.Id == id.Value)
                     : -1;
@@ -90,7 +93,7 @@ public class MainViewModel
             SelectedLesson = null;
 
             if (unitId.HasValue || teacherId.HasValue)
-                await _questionnaireService.UpdateLastScheduleViewAsync(unitId, teacherId);
+                await _service.UpdateLastScheduleViewAsync(unitId, teacherId);
         }
         finally
         {

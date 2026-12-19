@@ -671,3 +671,13 @@ C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.0.19041.0\win-x64\qualifiers.txt
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.0.19041.0\win-x64\qualifiers.txt.intermediate
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.0.19041.0\win-x64\MultipleQualifiersPerDimensionFound.txt
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\action_decline_small.scale-400.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\action_decline_small.scale-200.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\action_decline_small.scale-150.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\action_decline_small.scale-125.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\bin\Debug\net10.0-windows10.0.19041.0\win-x64\action_decline_small.scale-100.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.0.19041.0\win-x64\resizetizer\r\action_decline_small.scale-400.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.0.19041.0\win-x64\resizetizer\r\action_decline_small.scale-200.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.0.19041.0\win-x64\resizetizer\r\action_decline_small.scale-150.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.0.19041.0\win-x64\resizetizer\r\action_decline_small.scale-125.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-windows10.0.19041.0\win-x64\resizetizer\r\action_decline_small.scale-100.png

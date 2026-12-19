@@ -22,9 +22,6 @@ public class QuestionnaireDto
     public TimeSpan? StartHomeworkTime { get; set; }
     public TimeSpan? BedTime { get; set; }
 
-    public int? LastAcademicUnitId { get; set; }
-    public int? LastTeacherId { get; set; }
-
     public bool IsStudent => Role == "student";
     public bool IsTeacher => Role == "teacher";
 }

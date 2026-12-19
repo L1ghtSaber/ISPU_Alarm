@@ -13,13 +13,14 @@ public partial class LessonEditPage : ContentPage
     
     public LessonEditPage(
         IScheduleService service,
+        IScheduleReferenceService references,
         LessonDto? lesson,
         int? lockTeacherId = null,
         int? lockUnitId = null,
         short? lockWeekNumber = null)
     {
         InitializeComponent();
-        _viewModel = new LessonEditViewModel(service, lesson, lockTeacherId, lockUnitId, lockWeekNumber);
+        _viewModel = new LessonEditViewModel(service, references, lesson, lockTeacherId, lockUnitId, lockWeekNumber);
 
         Header.Text = lesson is null ? "Новое занятие" : $"Занятие #{lesson.Id}";
         Loaded += async (_, _) =>

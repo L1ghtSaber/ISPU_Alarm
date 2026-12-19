@@ -10,6 +10,11 @@ action_confirm.scale-125.png
 action_confirm.scale-150.png
 action_confirm.scale-200.png
 action_confirm.scale-400.png
+action_decline_small.scale-100.png
+action_decline_small.scale-125.png
+action_decline_small.scale-150.png
+action_decline_small.scale-200.png
+action_decline_small.scale-400.png
 action_decline.scale-100.png
 action_decline.scale-125.png
 action_decline.scale-150.png

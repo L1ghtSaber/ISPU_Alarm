@@ -6,6 +6,7 @@ namespace ISPU_Alarm.PL.ViewModels;
 public class LessonEditViewModel
 {
     private readonly IScheduleService _service;
+    private readonly IScheduleReferenceService _references;
     private readonly LessonDto? _original;
     private readonly int? _lockTeacherId;
     private readonly int? _lockUnitId;
@@ -32,17 +33,19 @@ public class LessonEditViewModel
     public int SelectedUnitIndex { get; set; } = -1;
 
     public int? LockedTeacherId => _lockTeacherId;
-    public bool IsUnitLocked => _lockUnitId.HasValue;
+    private bool HasMultipleUnits => _original is { AcademicUnitIds.Count: > 1 };
+    public bool IsUnitLocked => _lockUnitId.HasValue || HasMultipleUnits;
     public bool IsWeekNumberLocked => _lockWeekNumber.HasValue;
 
     public LessonEditViewModel(
-        IScheduleService service,
+        IScheduleService service, IScheduleReferenceService references,
         LessonDto? lesson,
         int? lockTeacherId = null,
         int? lockUnitId = null,
         short? lockWeekNumber = null)
     {
         _service = service;
+        _references = references;
         _original = lesson;
         _lockTeacherId = lockTeacherId;
         _lockUnitId = lockUnitId;
@@ -54,13 +57,13 @@ public class LessonEditViewModel
         await _dbLock.WaitAsync();
         try
         {
-            Subjects = await _service.GetSubjectsAsync();
-            Teachers = await _service.GetTeachersAsync();
-            Classrooms = await _service.GetClassroomsAsync();
-            Types = await _service.GetLessonTypesAsync();
-            Days = await _service.GetWeekDaysAsync();
-            Slots = await _service.GetTimeslotsAsync();
-            Units = await _service.GetAcademicUnitsAsync();
+            Subjects = await _references.GetSubjectsAsync();
+            Teachers = await _references.GetTeachersAsync();
+            Classrooms = await _references.GetClassroomsAsync();
+            Types = await _references.GetLessonTypesAsync();
+            Days = await _references.GetWeekDaysAsync();
+            Slots = await _references.GetTimeslotsAsync();
+            Units = await _references.GetAcademicUnitsAsync();
 
             SelectedTeacherIds.Clear();
             SelectedClassroomIds.Clear();
@@ -75,7 +78,14 @@ public class LessonEditViewModel
                 SelectedWeekDayIndex = Days.FindIndex(d => d.Id == _original.WeekDayId);
                 SelectedTimeslotIndex = Slots.FindIndex(s => s.Id == _original.TimeslotId);
                 SelectedWeekNumberIndex = (_original.WeekNumber ?? 1) - 1;
-                SelectedUnitIndex = Units.FindIndex(u => u.Id == _original.AcademicUnitId);
+                if (HasMultipleUnits)
+                {
+                    // старый список показывает весь состав одной строкой
+                    Units.Add(new AcademicUnitDto { FullName = _original.AcademicUnitDisplay });
+                    SelectedUnitIndex = Units.Count - 1;
+                }
+                else
+                    SelectedUnitIndex = Units.FindIndex(u => _original.AcademicUnitIds.Contains(u.Id));
             }
             else
             {
@@ -111,13 +121,16 @@ public class LessonEditViewModel
             if (_lockTeacherId.HasValue) SelectedTeacherIds.Add(_lockTeacherId.Value);
             Working.TeacherIds = SelectedTeacherIds.OrderBy(id => id).ToList();
 
-            Working.AcademicUnitId = _lockUnitId ??
-                                     (SelectedUnitIndex >= 0 && SelectedUnitIndex < Units.Count
-                                         ? Units[SelectedUnitIndex].Id : null);
+            int? selected = SelectedUnitIndex >= 0 && SelectedUnitIndex < Units.Count
+                ? Units[SelectedUnitIndex].Id : null;
+            if (HasMultipleUnits || (_original != null && IsUnitLocked && _original.AcademicUnitIds.Count > 0))
+                Working.AcademicUnitIds = _original!.AcademicUnitIds.ToList();
+            else
+                Working.AcademicUnitIds = (_lockUnitId ?? selected) is int unitId ? [unitId] : [];
 
             Working.WeekNumber = _lockWeekNumber ?? (short?)(SelectedWeekNumberIndex + 1);
 
-            if (!Working.AcademicUnitId.HasValue || !Working.WeekDayId.HasValue || !Working.TimeslotId.HasValue
+            if (Working.AcademicUnitIds.Count == 0 || !Working.WeekDayId.HasValue || !Working.TimeslotId.HasValue
                 || Working.WeekNumber is not (1 or 2))
                 throw new InvalidOperationException("Укажите группу, день недели, время и номер недели.");
 

@@ -51,6 +51,16 @@ build_metadata.AdditionalFiles.NoWarn =
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
 
+[C:/Users/Andrey/RiderProjects/ISPU_Alarm/ISPU_Alarm/PL/Views/DownloadPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = ISPU_Alarm.PL.Views.DownloadPage.xaml
+build_metadata.AdditionalFiles.TargetPath = PL\Views\DownloadPage.xaml
+build_metadata.AdditionalFiles.RelativePath = PL\Views\DownloadPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
 [C:/Users/Andrey/RiderProjects/ISPU_Alarm/ISPU_Alarm/PL/Views/LessonEditPage.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = ISPU_Alarm.PL.Views.LessonEditPage.xaml
@@ -86,6 +96,16 @@ build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = ISPU_Alarm.PL.Views.ReportsPage.xaml
 build_metadata.AdditionalFiles.TargetPath = PL\Views\ReportsPage.xaml
 build_metadata.AdditionalFiles.RelativePath = PL\Views\ReportsPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/Andrey/RiderProjects/ISPU_Alarm/ISPU_Alarm/PL/Views/SchedulePage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = ISPU_Alarm.PL.Views.SchedulePage.xaml
+build_metadata.AdditionalFiles.TargetPath = PL\Views\SchedulePage.xaml
+build_metadata.AdditionalFiles.RelativePath = PL\Views\SchedulePage.xaml
 build_metadata.AdditionalFiles.Inflator = SourceGen
 build_metadata.AdditionalFiles.NoWarn = 
 build_metadata.AdditionalFiles.EnableDiagnostics = 

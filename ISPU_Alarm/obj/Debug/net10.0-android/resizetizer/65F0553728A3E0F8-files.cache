@@ -1,6 +1,7 @@
 ﻿obj\Debug\net10.0-android\resizetizer\r\drawable-hdpi\action_clock.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-hdpi\action_confirm.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-hdpi\action_decline.png
+obj\Debug\net10.0-android\resizetizer\r\drawable-hdpi\action_decline_small.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-hdpi\action_dropdown.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-hdpi\nav_download.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-hdpi\nav_edit.png
@@ -13,6 +14,7 @@ obj\Debug\net10.0-android\resizetizer\r\drawable-hdpi\nav_settings.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-mdpi\action_clock.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-mdpi\action_confirm.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-mdpi\action_decline.png
+obj\Debug\net10.0-android\resizetizer\r\drawable-mdpi\action_decline_small.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-mdpi\action_dropdown.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-mdpi\nav_download.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-mdpi\nav_edit.png
@@ -25,6 +27,7 @@ obj\Debug\net10.0-android\resizetizer\r\drawable-mdpi\nav_settings.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xhdpi\action_clock.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xhdpi\action_confirm.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xhdpi\action_decline.png
+obj\Debug\net10.0-android\resizetizer\r\drawable-xhdpi\action_decline_small.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xhdpi\action_dropdown.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xhdpi\nav_download.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xhdpi\nav_edit.png
@@ -37,6 +40,7 @@ obj\Debug\net10.0-android\resizetizer\r\drawable-xhdpi\nav_settings.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xxhdpi\action_clock.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xxhdpi\action_confirm.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xxhdpi\action_decline.png
+obj\Debug\net10.0-android\resizetizer\r\drawable-xxhdpi\action_decline_small.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xxhdpi\action_dropdown.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xxhdpi\nav_download.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xxhdpi\nav_edit.png
@@ -49,6 +53,7 @@ obj\Debug\net10.0-android\resizetizer\r\drawable-xxhdpi\nav_settings.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xxxhdpi\action_clock.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xxxhdpi\action_confirm.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xxxhdpi\action_decline.png
+obj\Debug\net10.0-android\resizetizer\r\drawable-xxxhdpi\action_decline_small.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xxxhdpi\action_dropdown.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xxxhdpi\nav_download.png
 obj\Debug\net10.0-android\resizetizer\r\drawable-xxxhdpi\nav_edit.png

@@ -38,6 +38,9 @@ public static class MauiProgram
             });
         
         builder.Services.AddTransient<IScheduleService, ScheduleService>();
+        builder.Services.AddTransient<IScheduleDownloadService, ScheduleDownloadService>();
+        builder.Services.AddTransient<IScheduleReferenceService, ScheduleReferenceService>();
+        builder.Services.AddTransient<PL.ViewModels.IDownloadEnvironment, PL.Helpers.DownloadEnvironment>();
         builder.Services.AddTransient<IQuestionnaireService, QuestionnaireService>();
         builder.Services.AddTransient<IReportsService, ReportsService>();
         

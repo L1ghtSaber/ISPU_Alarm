@@ -8,15 +8,20 @@ public class DbRepository : IDbRepository
 {
     private readonly IspuAlarmContext _context;
 
+    private IScheduleViewRepository? _scheduleView;
+    private IStatisticsRepository? _statistics;
+    public IScheduleViewRepository ScheduleView => _scheduleView ??= new ScheduleViewRepository(_context);
+    public IStatisticsRepository Statistics => _statistics ??= new StatisticsRepository(_context);
+
     private ILessonRepository? _lessons;
     private IRepository<UserEvent>? _userEvents;
     private IRepository<Subject>? _subjects;
     private IRepository<Teacher>? _teachers;
     private IRepository<Classroom>? _classrooms;
     private IRepository<AcademicUnit>? _academicUnits;
-    private IRepository<Timeslot>? _timeslots;
-    private IRepository<WeekDay>? _weekDays;
-    private IRepository<LessonType>? _lessonTypes;
+    private IRepository<Timeslot, short>? _timeslots;
+    private IRepository<WeekDay, short>? _weekDays;
+    private IRepository<LessonType, short>? _lessonTypes;
     private IRepository<Questionnaire>? _questionnaires;
 
     public DbRepository(IspuAlarmContext context)
@@ -35,9 +40,9 @@ public class DbRepository : IDbRepository
     public IRepository<Teacher> Teachers => _teachers ??= new TeacherRepository(_context);
     public IRepository<Classroom> Classrooms => _classrooms ??= new ClassroomRepository(_context);
     public IRepository<AcademicUnit> AcademicUnits => _academicUnits ??= new AcademicUnitRepository(_context);
-    public IRepository<Timeslot> Timeslots => _timeslots ??= new TimeslotRepository(_context);
-    public IRepository<WeekDay> WeekDays => _weekDays ??= new WeekDayRepository(_context);
-    public IRepository<LessonType> LessonTypes => _lessonTypes ??= new LessonTypeRepository(_context);
+    public IRepository<Timeslot, short> Timeslots => _timeslots ??= new TimeslotRepository(_context);
+    public IRepository<WeekDay, short> WeekDays => _weekDays ??= new WeekDayRepository(_context);
+    public IRepository<LessonType, short> LessonTypes => _lessonTypes ??= new LessonTypeRepository(_context);
     public IRepository<Questionnaire> Questionnaires => _questionnaires ??= new QuestionnaireRepository(_context);
 
     public async Task<int> SaveAsync()

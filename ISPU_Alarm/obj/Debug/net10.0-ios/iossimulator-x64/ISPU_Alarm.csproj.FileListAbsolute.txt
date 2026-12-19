@@ -448,3 +448,6 @@ C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-ios\iossim
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-ios\iossimulator-x64\resizetizer\sp\splash_CCB8571F619E78FF944465A734284FC78FF801FF5DAA26E5DB9121E5DB8EA4ED.png
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-ios\iossimulator-x64\resizetizer\sp\splash_CCB8571F619E78FF944465A734284FC78FF801FF5DAA26E5DB9121E5DB8EA4ED@2x.png
 C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-ios\iossimulator-x64\resizetizer\sp\splash_CCB8571F619E78FF944465A734284FC78FF801FF5DAA26E5DB9121E5DB8EA4ED@3x.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-ios\iossimulator-x64\resizetizer\r\action_decline_small@3x.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-ios\iossimulator-x64\resizetizer\r\action_decline_small@2x.png
+C:\Users\Andrey\RiderProjects\ISPU_Alarm\ISPU_Alarm\obj\Debug\net10.0-ios\iossimulator-x64\resizetizer\r\action_decline_small.png

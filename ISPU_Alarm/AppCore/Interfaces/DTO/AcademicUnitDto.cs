@@ -4,7 +4,7 @@ public class AcademicUnitDto
 {
     public int Id { get; set; }
     public short? StudyYear { get; set; }
-    public short? Number { get; set; }
+    public string? SubNumber { get; set; }
     public string? Name { get; set; }
     public string? FullName { get; set; }
 

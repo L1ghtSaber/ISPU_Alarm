@@ -8,7 +8,7 @@ public class LessonDto
     public short? WeekNumber { get; set; }
     public short? LessonTypeId { get; set; }
     public List<int> ClassroomIds { get; set; } = new();
-    public int? AcademicUnitId { get; set; }
+    public List<int> AcademicUnitIds { get; set; } = new();
     public List<int> TeacherIds { get; set; } = new();
     public int? SubjectId { get; set; }
 

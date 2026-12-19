@@ -3,7 +3,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ISPU_Alarm.DAL.Repositories;
 
-public class Repository<T> : IRepository<T> where T : class
+public class Repository<T> : Repository<T, int>, IRepository<T> where T : class
+{
+    public Repository(IspuAlarmContext context) : base(context)
+    {
+    }
+}
+
+public class Repository<T, TKey> : IRepository<T, TKey> where T : class where TKey : notnull
 {
     protected readonly IspuAlarmContext Context;
 
@@ -12,10 +19,10 @@ public class Repository<T> : IRepository<T> where T : class
         Context = context;
     }
 
-    public async Task<List<T>> GetListAsync()
+    public virtual async Task<List<T>> GetListAsync()
         => await Context.Set<T>().AsNoTracking().ToListAsync();
 
-    public virtual async Task<T?> GetItemAsync(int id)
+    public virtual async Task<T?> GetItemAsync(TKey id)
         => await Context.Set<T>().FindAsync(id);
 
     public async Task CreateAsync(T item)
@@ -27,7 +34,7 @@ public class Repository<T> : IRepository<T> where T : class
         return Task.CompletedTask;
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task DeleteAsync(TKey id)
     {
         var item = await Context.Set<T>().FindAsync(id);
         if (item is not null)

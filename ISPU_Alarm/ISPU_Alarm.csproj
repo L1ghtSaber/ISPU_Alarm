@@ -117,6 +117,9 @@
     
     <ItemGroup>
         <EmbeddedResource Include="DAL\SQL\01_create_tables.sql" LogicalName="ISPU_Alarm.DAL.SQL.01_create_tables.sql" />
+        <EmbeddedResource Include="DAL\SQL\02_create_triggers.sql" LogicalName="ISPU_Alarm.DAL.SQL.02_create_triggers.sql" />
+        <EmbeddedResource Include="DAL\SQL\03_create_indexes.sql" LogicalName="ISPU_Alarm.DAL.SQL.03_create_indexes.sql" />
+        <EmbeddedResource Include="DAL\SQL\04_seed_data.sql" LogicalName="ISPU_Alarm.DAL.SQL.04_seed_data.sql" />
     </ItemGroup>
     
 </Project>
