@@ -50,7 +50,8 @@ public class ScheduleService : IScheduleService
         short weekNumber = 1)
     {
         await using var db = _dbFactory.Create();
-        var lessons = await db.Lessons.GetLessonsAsync(academicUnitId, teacherId, weekNumber);
+        var lessons = await db.Lessons.GetLessonsAsync(academicUnitId, teacherId, weekNumber,
+            await SemesterCalendar.SelectedAsync(db.ScheduleView));
 
         var subjects = (await db.Subjects.GetListAsync()).ToDictionary(s => s.Id);
         var lessonTypes = (await db.LessonTypes.GetListAsync()).ToDictionary(t => t.Id);
@@ -81,7 +82,7 @@ public class ScheduleService : IScheduleService
                         .ToList(),
                     SubjectId = l.SubjectId,
                     Note = l.Note,
-                    SubjectName = l.SubjectId.HasValue &&
+                    SubjectName = l.IsPartial ? l.SourceText : l.SubjectId.HasValue &&
                                   subjects.TryGetValue(l.SubjectId.Value, out var s)
                         ? s.Name
                         : null,

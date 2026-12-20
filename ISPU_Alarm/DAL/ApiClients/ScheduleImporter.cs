@@ -6,12 +6,10 @@ namespace ISPU_Alarm.DAL.ApiClients;
 
 public sealed class ScheduleImporter : IScheduleImporter
 {
-    public Task<List<string>> GetScheduleTypesAsync(CancellationToken cancellationToken = default)
-        => TargetedScheduleClient.GetScheduleTypesAsync(cancellationToken);
-
     public Task<ScheduleDownloadDto> DownloadScheduleAsync(string scheduleType, bool isTeacher, string target,
-        IProgress<string>? progress = null, CancellationToken cancellationToken = default)
-        => TargetedScheduleClient.DownloadAsync(scheduleType, isTeacher, target, progress, cancellationToken);
+        IProgress<string>? progress = null, CancellationToken cancellationToken = default,
+        Action<IReadOnlyList<string>>? onTypesRead = null)
+        => TargetedScheduleClient.DownloadAsync(scheduleType, isTeacher, target, progress, cancellationToken, onTypesRead);
 
     public async Task<ScheduleDownloadDto> DownloadAllAsync(IProgress<string> progress)
     {
@@ -23,7 +21,10 @@ public sealed class ScheduleImporter : IScheduleImporter
             var slots = new List<ScheduleSlotDto>();
             foreach (var cell in group.Slots.Where(c => !string.IsNullOrWhiteSpace(c.Text)))
             {
-                var slot = new ScheduleSlotDto(cell.Week, cell.Day, cell.Number, cell.Text, cell.Kind);
+                var slot = new ScheduleSlotDto(cell.Week, cell.Day, cell.Number, cell.Text, cell.Kind)
+                {
+                    RowSpan = cell.RowSpan, IsContinuation = cell.IsContinuation
+                };
                 foreach (var part in LessonParser.Parse(cell.Text, includeKind: false, divideMultiple: true))
                 {
                     var kind = part.Kind.Length == 0 ? cell.Kind : part.Kind;
@@ -34,7 +35,7 @@ public sealed class ScheduleImporter : IScheduleImporter
                 }
                 slots.Add(slot);
             }
-            pages.Add(new(owner, slots, null));
+            pages.Add(new(owner, slots, null) { Period = group.Period });
         }
         return new("постоянное", false, QuestionnaireTargetNormalizer.EmptyTarget, pages);
     }

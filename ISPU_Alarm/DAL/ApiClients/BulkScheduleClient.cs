@@ -64,6 +64,7 @@ internal static class BulkScheduleClient
                 string externalId = string.Join("/", Fields.Skip(1).Take(3).Select(f => selected[Prefix + f]));
                 groups.Add(new(path[1], path[2].Trim().Split(' ')[0], path[3], path[4], ReadTable(page))
                 {
+                    Period = ScheduleTableReader.ReadPeriod(page),
                     ExternalId = externalId
                 });
                 progress.Report($"Загружено подгрупп: {groups.Count}");
@@ -130,7 +131,7 @@ internal static class BulkScheduleClient
                 for (int i = 0; i < span; i++)
                 {
                     occupied[row+i,day] = true;
-                    result.Add(new(row/7+1, day+1, row%7+i+1, text, kind));
+                    result.Add(new(row/7+1, day+1, row%7+i+1, text, kind, span, i > 0));
                 }
             }
         }

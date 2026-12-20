@@ -25,15 +25,14 @@ public class LessonRepository : Repository<Lesson>, ILessonRepository
     public async Task<List<Lesson>> GetLessonsAsync(
         int? academicUnitId = null,
         int? teacherId = null,
-        short weekNumber = 1)
+        short weekNumber = 1, int? semesterId = null)
     {
-        var visible = Context.Database.SqlQueryRaw<int>("""
+        var visible = Context.Database.SqlQuery<int>($"""
             select l.id as Value from Lesson l
             where not exists (select 1 from ScheduleLesson sl join RAW_Lesson r on r.id=sl.raw_lesson_id
                               where sl.lesson_id=l.id and r.page_id is not null)
                or exists (select 1 from ActiveScheduleLesson a where a.lesson_id=l.id
-                          and a.semester_id=coalesce((select semester_id from ScheduleViewState where id=1),
-                              a.semester_id))
+                          and a.semester_id={semesterId ?? 0})
             """);
         IQueryable<Lesson> q = Context.Lessons
             .AsNoTracking()

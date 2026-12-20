@@ -24,10 +24,17 @@ public class QuestionnaireViewModel
         _references = references;
     }
 
+    public async Task RefreshReferencesAsync()
+    {
+        var units = await _references.GetAcademicUnitsAsync();
+        var teachers = await _references.GetTeachersAsync();
+        Units = units;
+        Teachers = teachers;
+    }
+
     public async Task InitializeAsync()
     {
-        Units = await _references.GetAcademicUnitsAsync();
-        Teachers = await _references.GetTeachersAsync();
+        await RefreshReferencesAsync();
         Working = await _questionnaireService.GetAsync();
         Working.Role ??= "student";
         Durations = [Working.GetReadyMinutes ?? 60, Working.TravelMinutes ?? 120,

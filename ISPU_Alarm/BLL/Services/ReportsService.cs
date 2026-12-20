@@ -66,7 +66,8 @@ public class ReportsService : IReportsService
         if (!unitId.HasValue && !teacherId.HasValue)
             return dto;
 
-        var lessons = await db.Lessons.GetLessonsAsync(unitId, teacherId, weekNumber);
+        var lessons = await db.Lessons.GetLessonsAsync(unitId, teacherId, weekNumber,
+            await SemesterCalendar.SelectedAsync(db.ScheduleView));
         var timeslots = (await db.Timeslots.GetListAsync()).ToDictionary(t => t.Id);
         var weekDays = (await db.WeekDays.GetListAsync()).ToDictionary(w => w.Id);
         

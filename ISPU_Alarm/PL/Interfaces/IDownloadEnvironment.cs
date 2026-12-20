@@ -4,6 +4,8 @@ public sealed record DownloadSelection(string Type, bool IsTeacher, string Targe
 
 public interface IDownloadEnvironment
 {
+    IReadOnlyList<string> ReadTypes();
+    void SaveTypes(IReadOnlyList<string> types);
     bool Offline { get; }
     DownloadSelection Restore(bool ownTeacher, string ownTarget);
     void Remember(bool ownTeacher, string ownTarget, DownloadSelection selection);

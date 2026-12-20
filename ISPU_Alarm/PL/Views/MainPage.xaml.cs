@@ -64,12 +64,12 @@ public partial class MainPage : ContentPage
             var progress = new Progress<string>(value => DownloadButton.Text = value);
             var result = await Task.Run(() => _downloads.DownloadAllAsync(progress));
             var summary = _downloads.InspectDownload(result);
-            if (summary.LessonCount == 0) throw new InvalidOperationException("Нет распознанных занятий.");
+            if (summary.LessonCount == 0) throw new InvalidOperationException("Нет занятий с пригодными данными.");
             bool accepted = false;
             if (summary.IsPartial)
             {
                 accepted = await DisplayAlert("Неполное расписание",
-                    "Заменить данные обновлённых страниц только распознанными занятиями?", "Да", "Нет");
+                    "Заменить данные обновлённых страниц, включая локальные правки? Нераспознанные занятия сохранятся исходным текстом.", "Да", "Нет");
                 if (!accepted) return;
             }
             await _downloads.SaveDownloadAsync(result, accepted);

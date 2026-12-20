@@ -16,16 +16,15 @@ public partial class DownloadPage : ContentView
     private readonly IDispatcherTimer _timer;
     private int _open = -1;
     private int _dots;
-    private string _filter = "";
 
     public DownloadPage(DownloadViewModel vm)
     {
         InitializeComponent();
         _vm = vm;
         BindingContext = vm;
-        _inputs = [TypeInput, null, TargetInput];
-        _anchors = [TypeField, OwnerField, TargetField];
-        _arrows = [TypeArrow, OwnerArrow, TargetArrow];
+        _inputs = [TypeInput, null, TargetInput, null];
+        _anchors = [TypeField, OwnerField, TargetField, SemesterField];
+        _arrows = [TypeArrow, OwnerArrow, TargetArrow, SemesterArrow];
         _scroll.Scrolled += (_, e) =>
             ChoicePanel.TranslationY = _listTranslationY + _listScrollY - e.ScrollY;
         _viewport.SizeChanged += (_, _) => Dispatcher.Dispatch(PositionChoices);
@@ -54,7 +53,7 @@ public partial class DownloadPage : ContentView
         {
             if (!CancelPanel.IsVisible) return;
             _dots = (_dots + 1) % 4;
-            AnimationText.Text = "Идёт загрузка" + new string('.', _dots);
+            AnimationText.Text = _vm.Status + new string('.', _dots);
         };
         _vm.PropertyChanged += (_, args) =>
         {
@@ -64,21 +63,21 @@ public partial class DownloadPage : ContentView
             if (_vm.CanCancel)
             {
                 _dots = 0;
-                AnimationText.Text = "Идёт загрузка";
+                AnimationText.Text = _vm.Status;
                 _timer.Start();
             }
         };
     }
 
-    internal async void RefreshTypes()
-    {
-        await _vm.RefreshTypesAsync();
-        if (_open == 0) ShowList(0, _filter);
-    }
-
     private void Changed(int field, string text)
     {
         if (!_vm.Busy && _inputs[field]?.IsFocused == true) ShowList(field, text.Trim());
+    }
+
+    private void OnSemesterTapped(object? sender, TappedEventArgs e)
+    {
+        if (_open == 3) CloseList();
+        else ShowList(3, "");
     }
 
     private void OnOwnerTapped(object? sender, TappedEventArgs e)
@@ -92,34 +91,38 @@ public partial class DownloadPage : ContentView
     {
         if (_vm.Busy) return;
         CloseList();
-        if (field == 1)
+        if (field is 1 or 3)
         {
             TypeInput.Unfocus();
             TargetInput.Unfocus();
         }
         var results = _vm.Choices(field, query);
-        if (results.Count == 0) return;
+        bool empty = _vm.HasNoDownloads(field);
+        if (results.Count == 0 && !empty) return;
         _open = field;
-        _filter = query;
-        string current = ((field == 1 ? OwnerInput.Text : _inputs[field]?.Text) ?? "").Trim();
+        string current = ((field == 1 ? OwnerInput.Text : field == 3 ? SemesterInput.Text : _inputs[field]?.Text) ?? "").Trim();
         string? selected = results.FirstOrDefault(value =>
             value.Equals(current, StringComparison.CurrentCultureIgnoreCase))
             ?? results.FirstOrDefault(value => value != QuestionnaireTargetNormalizer.EmptyTarget &&
                 value.Contains(current, StringComparison.CurrentCultureIgnoreCase));
         Choices.Children.Clear();
-        foreach (string value in results)
-            AddChoice(Choices, value, () => Pick(field, value), value == selected);
+        if (empty)
+            AddChoice(Choices, "Нет загрузок", null, false);
+        else
+            foreach (string value in results)
+                AddChoice(Choices, value, () => Pick(field, value), value == selected);
         _arrows[field].Rotation = 180;
         ChoicePanel.IsVisible = true;
         PositionChoices();
         if (ChoiceScroll.ScrollY > 0) _ = ChoiceScroll.ScrollToAsync(0, 0, false);
     }
 
-    private void Pick(int field, string value)
+    private async void Pick(int field, string value)
     {
         CloseList();
         _inputs[field]?.Unfocus();
-        _vm.Choose(field, value);
+        if (field == 3) await _vm.ChooseSemesterAsync(value);
+        else _vm.Choose(field, value);
     }
 
     private void CloseList()
@@ -166,7 +169,7 @@ public partial class DownloadPage : ContentView
         return new Point(x, y);
     }
 
-    private static void AddChoice(VerticalStackLayout list, string text, Action select, bool bold)
+    private static void AddChoice(VerticalStackLayout list, string text, Action? select, bool bold)
     {
         if (list.Children.Count > 0)
         {
@@ -189,13 +192,19 @@ public partial class DownloadPage : ContentView
         };
         button.SetDynamicResource(Button.TextColorProperty, "UiForeground");
         button.SetDynamicResource(Button.FontFamilyProperty, "UiFont");
-        button.Clicked += (_, _) => select();
+        if (select != null)
+            button.Clicked += (_, _) => select();
+        else
+        {
+            button.IsEnabled = false;
+            button.Opacity = 0.6;
+            button.FontAttributes = FontAttributes.Italic;
+        }
         list.Children.Add(button);
     }
 
     internal void EndEditing()
     {
-        _vm.StopCatalog();
         CloseList();
         foreach (var input in _inputs) input?.Unfocus();
     }

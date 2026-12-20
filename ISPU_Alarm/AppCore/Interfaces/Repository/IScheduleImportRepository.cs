@@ -6,7 +6,8 @@ public delegate bool ShouldDisableObsoleteLesson(bool hasAlarm);
 
 public interface IScheduleImportRepository
 {
-    Task<List<ScheduleDownloadDto>> GetDownloadsAsync();
+    Task<List<ScheduleDownloadDto>> GetDownloadsAsync(int semesterId);
+    Task RestoreAsync(int semesterId, IReadOnlyList<int> imports, CancellationToken token);
     Task SaveAsync(ScheduleImportDto import, ShouldDisableObsoleteLesson disableObsolete,
         CancellationToken cancellationToken);
 }

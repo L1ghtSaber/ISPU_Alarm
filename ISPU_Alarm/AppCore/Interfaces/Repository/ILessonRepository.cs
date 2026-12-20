@@ -8,5 +8,5 @@ public interface ILessonRepository : IRepository<Lesson>
     Task<List<Lesson>> GetLessonsAsync(
         int? academicUnitId = null,
         int? teacherId = null,
-        short weekNumber = 1);
+        short weekNumber = 1, int? semesterId = null);
 }

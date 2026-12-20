@@ -17,19 +17,16 @@ internal static class TargetedScheduleClient
     private const string ObjectField = "ddlObjectValue";
     private const string SubgroupField = "rblSubGroup";
 
-    public static async Task<List<string>> GetScheduleTypesAsync(CancellationToken cancellationToken)
-    {
-        using var session = new Session(cancellationToken);
-        using var root = await session.OpenAsync().ConfigureAwait(false);
-        return RequiredOptions(root, TypeField).Select(x => x.Label).Distinct().ToList();
-    }
-
     public static async Task<ScheduleDownloadDto> DownloadAsync(string scheduleType, bool isTeacher,
-        string target, IProgress<string>? progress, CancellationToken cancellationToken)
+        string target, IProgress<string>? progress, CancellationToken cancellationToken,
+        Action<IReadOnlyList<string>>? onTypesRead)
     {
         using var session = new Session(cancellationToken);
         using var root = await session.OpenAsync().ConfigureAwait(false);
         var types = RequiredOptions(root, TypeField);
+        cancellationToken.ThrowIfCancellationRequested();
+        // выбранный ранее тип мог исчезнуть из новой формы
+        onTypesRead?.Invoke(types.Select(x => x.Label).ToArray());
         var type = SingleOption(types, x => SameText(x.Label, scheduleType),
             $"Тип расписания «{scheduleType}»", TypeField);
         using var changedType = await session.ChooseAsync(root, TypeField, type).ConfigureAwait(false);

@@ -7,9 +7,10 @@ namespace ISPU_Alarm.DAL.Repositories;
 
 internal static class ScheduleImportReader
 {
-    internal static List<ScheduleDownloadDto> Read(SqliteConnection db)
+    internal static List<ScheduleDownloadDto> Read(SqliteConnection db, int semesterId)
     {
         using var cmd = db.CreateCommand();
+        cmd.Parameters.AddWithValue("$semester", semesterId);
         cmd.CommandText = """
             select p.id, t.source_label, i.requested_role, i.target, i.accepted_partial,
                    json_extract(p.selection_json,'$.id'), json_extract(p.selection_json,'$.faculty'),
@@ -24,7 +25,7 @@ internal static class ScheduleImportReader
                    (select group_concat(te.name,char(31)) from LessonTeacher x
                     join Teacher te on te.id=x.teacher_id where x.lesson_id=l.id),
                    (select group_concat(c.name,', ') from LessonClassroom lc
-                    join Classroom c on c.id=lc.classroom_id where lc.lesson_id=l.id)
+                    join Classroom c on c.id=lc.classroom_id where lc.lesson_id=l.id), l.is_partial, coalesce(l.source_text,r.raw_text)
             from SchedulePageSource p
             join Schedule s on s.id=p.schedule_id
             join ScheduleType t on t.id=s.schedule_type_id
@@ -36,7 +37,7 @@ internal static class ScheduleImportReader
             join Timeslot ts on ts.id=l.timeslot_id
             left join Subject sub on sub.id=l.subject_id
             left join LessonType lt on lt.id=l.lesson_type_id
-            where p.is_active=1 and e.enabled=1 and (i.status='ok' or i.accepted_partial=1)
+            where s.semester_id=$semester and p.is_active=1 and e.enabled=1 and (i.status='ok' or i.accepted_partial=1)
             order by p.id desc, sl.occurrence_date, l.week_number, l.week_day_id, l.timeslot_id, r.part
             """;
         using var reader = cmd.ExecuteReader();
@@ -79,7 +80,7 @@ internal static class ScheduleImportReader
                 slots.Add(slot);
             }
             slot.Lessons.Add(new(reader.GetString(21), LessonTypeNormalizer.Parse(kind), kind, Names(25),
-                Names(24), Text(26) ?? "", reader.GetString(23), reader.GetString(20), true));
+                Names(24), Text(26) ?? "", reader.GetString(23), reader.GetString(28), !reader.GetBoolean(27)));
         }
         return result;
     }

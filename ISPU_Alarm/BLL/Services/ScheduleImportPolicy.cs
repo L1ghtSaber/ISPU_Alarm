@@ -28,6 +28,11 @@ internal static class ScheduleImportPolicy
             }
 
             var owner = page.Owner with { Name = Normalize(page.Owner.Name, !download.IsTeacher) };
+            if (!download.IsTeacher && !IsGroup(owner.Name))
+            {
+                incomplete = true;
+                continue;
+            }
             var slots = new List<ScheduleSlotDto>();
             var positions = new HashSet<(DateOnly? Date, int Week, int Day, int Number)>();
             foreach (var slot in page.Slots)
@@ -42,9 +47,17 @@ internal static class ScheduleImportPolicy
                     continue;
                 }
                 var lessons = new List<ScheduleLessonDto>();
+                if (slot.Lessons.Count == 0 && !string.IsNullOrWhiteSpace(slot.Text))
+                {
+                    incomplete = true;
+                    lessons.Add(new("", LessonTypeNormalizer.Parse(slot.Kind), slot.Kind,
+                        download.IsTeacher ? [owner.Name] : [], download.IsTeacher ? [] : [owner.Name],
+                        "", "", slot.Text, false));
+                }
                 foreach (var item in slot.Lessons)
                 {
-                    if (!item.IsRecognized || string.IsNullOrWhiteSpace(item.Subject))
+                    string source = string.IsNullOrWhiteSpace(item.SourceText) ? slot.Text : item.SourceText;
+                    if (string.IsNullOrWhiteSpace(source) && string.IsNullOrWhiteSpace(item.Subject))
                     {
                         incomplete = true;
                         continue;
@@ -53,12 +66,16 @@ internal static class ScheduleImportPolicy
                     var groups = item.Groups.Select(x => Normalize(x, true)).Where(x => x.Length > 0).ToList();
                     if (download.IsTeacher) teachers = [owner.Name];
                     else groups = [owner.Name];
-                    if (groups.Count == 0 || groups.Any(x => x.Length < 3 || x[0] is < '1' or > '5' || x[1] != '-'))
+                    bool valid = item.IsRecognized && !string.IsNullOrWhiteSpace(item.Subject) &&
+                        groups.Count > 0 && groups.All(IsGroup);
+                    if (!valid)
                     {
                         incomplete = true;
-                        continue;
+                        groups.RemoveAll(x => !IsGroup(x));
+                        if (string.IsNullOrWhiteSpace(source)) source = item.Subject;
                     }
-                    lessons.Add(item with { Teachers = teachers, Groups = groups, Subject = item.Subject.Trim() });
+                    lessons.Add(item with { Teachers = teachers, Groups = groups, Subject = item.Subject.Trim(),
+                        SourceText = source, IsRecognized = valid });
                 }
                 if (lessons.Count == 0)
                 {
@@ -88,11 +105,14 @@ internal static class ScheduleImportPolicy
 
             if (slots.Count == 0) continue;
             var basis = page.Period?.Start ?? slots[0].Date ?? today;
-            var (year, term) = SemesterCalendar.Identify(basis);
+            var (year, term) = SemesterCalendar.ForDownload(basis, today);
             pages.Add(new(owner, page.Period, year, term, slots));
         }
         return (new(pages.Count, count, incomplete), pages);
     }
+
+    private static bool IsGroup(string value)
+        => value.Length >= 3 && value[0] is >= '1' and <= '5' && value[1] == '-';
 
     private static string Normalize(string text, bool student)
     {

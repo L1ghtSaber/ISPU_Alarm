@@ -14,7 +14,13 @@ internal sealed class ScheduleViewRepository(IspuAlarmContext context) : ISchedu
         return new(state?.LastAcademicUnitId, state?.LastTeacherId, state?.SemesterId);
     }
 
-    public async Task SetLastOwnerAsync(int? academicUnitId, int? teacherId)
+    public async Task SetSemesterAsync(int? id)
+    {
+        var state = await GetOrCreateAsync();
+        state.SemesterId = id;
+    }
+
+    private async Task<ScheduleViewState> GetOrCreateAsync()
     {
         var state = await context.ScheduleViewStates.FindAsync(1);
         if (state == null)
@@ -22,6 +28,12 @@ internal sealed class ScheduleViewRepository(IspuAlarmContext context) : ISchedu
             state = new ScheduleViewState { Id = 1 };
             context.ScheduleViewStates.Add(state);
         }
+        return state;
+    }
+
+    public async Task SetLastOwnerAsync(int? academicUnitId, int? teacherId)
+    {
+        var state = await GetOrCreateAsync();
         if (academicUnitId.HasValue) state.LastAcademicUnitId = academicUnitId;
         if (teacherId.HasValue) state.LastTeacherId = teacherId;
     }
@@ -34,9 +46,13 @@ internal sealed class ScheduleViewRepository(IspuAlarmContext context) : ISchedu
         => context.Database.SqlQuery<ScheduleHistoryDto>($"""
             select i.id as Id, i.semester_id as SemesterId, t.source_label as ScheduleType,
                    i.target as Target, i.requested_role as Role, i.fetched_at as FetchedAt,
+                   json_extract(p.selection_json,'$.id') as ExternalId,
+                   json_extract(p.selection_json,'$.subgroup') as Subgroup,
                    i.status as Status, i.error as Error,
-                   (select count(*) from SchedulePageSource p where p.import_id=i.id) as PageCount
+                   (select count(*) from SchedulePageSource x where x.import_id=i.id) as PageCount
             from RAW_ScheduleImport i left join ScheduleType t on t.id=i.schedule_type_id
+            join SchedulePageSource p on p.import_id=i.id and p.is_active=1
+            where (i.status='ok' or i.accepted_partial=1)
             order by i.fetched_at desc, i.id desc
             """).ToListAsync();
 }

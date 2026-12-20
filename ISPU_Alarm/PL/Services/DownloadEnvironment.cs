@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using ISPU_Alarm.PL.Interfaces;
 using Microsoft.Maui.Networking;
 using Microsoft.Maui.Storage;
@@ -9,6 +11,28 @@ internal sealed class DownloadEnvironment : IDownloadEnvironment
     private const string Key = "schedule.download.";
 
     public bool Offline => Connectivity.Current.NetworkAccess is NetworkAccess.None or NetworkAccess.Local;
+
+    public IReadOnlyList<string> ReadTypes()
+    {
+        try
+        {
+            var json = Preferences.Default.Get(Key + "types", "");
+            if (string.IsNullOrWhiteSpace(json)) return [];
+            return JsonSerializer.Deserialize(json, DownloadJson.Default.Types) ?? [];
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            return [];
+        }
+    }
+
+    public void SaveTypes(IReadOnlyList<string> types)
+    {
+        if (types.Count == 0) return;
+        string json = JsonSerializer.Serialize(types.ToArray(), DownloadJson.Default.Types);
+        Preferences.Default.Set(Key + "types", json);
+    }
 
     public DownloadSelection Restore(bool ownTeacher, string ownTarget)
     {
@@ -28,3 +52,6 @@ internal sealed class DownloadEnvironment : IDownloadEnvironment
         preferences.Set(Key + "target", selection.Target);
     }
 }
+
+[JsonSerializable(typeof(string[]), TypeInfoPropertyName = "Types")]
+internal partial class DownloadJson : JsonSerializerContext { }

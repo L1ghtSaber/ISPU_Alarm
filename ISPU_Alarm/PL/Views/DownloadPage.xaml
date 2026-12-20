@@ -73,7 +73,7 @@
                                     <On Platform="WinUI" Value="0,0,20,0" />
                                 </OnPlatform>
                             </Grid.Padding>
-                            <Grid x:Name="Fields" IsEnabled="{Binding CanEdit}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto"
+                            <Grid x:Name="Fields" IsEnabled="{Binding CanEdit}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto"
                                   ColumnSpacing="16" RowSpacing="6">
                                 <Label Grid.Row="0" Text="Тип расписания:" FontSize="20"
                                        VerticalTextAlignment="Center" LineBreakMode="WordWrap"
@@ -140,21 +140,51 @@
                                     </Grid>
                                 </Border>
 
+                                <Label Grid.Row="3" Text="Семестр:" FontSize="20"
+                                       VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
+                                <Border x:Name="SemesterField" Grid.Row="3" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">
+                                    <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="42">
+                                        <Label x:Name="SemesterInput" Text="{Binding Semester}" FontSize="16" Margin="8,0,0,0"
+                                               VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                                               TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnSemesterTapped" />
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                        <ImageButton x:Name="SemesterArrow" Grid.Column="1" Source="action_dropdown.png"
+                                                     BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
+                                                     WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
+                                                     MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
+                                                     SemanticProperties.Description="Выбрать семестр"
+                                                     ToolTipProperties.Text="Выбрать семестр" />
+                                    </Grid>
+                                </Border>
+
                             </Grid>
 
-                            <Border Grid.Row="1" Style="{StaticResource FormField}" StrokeThickness="3"
-                                    HorizontalOptions="Center" Margin="0,72,0,0">
-                                <Grid>
-                                    <Button x:Name="StartButton" Text="{Binding ButtonText}" Style="{StaticResource ActionText}"
-                                            Command="{Binding DownloadCommand}" />
-                                    <Image Source="nav_download.png" Style="{StaticResource ActionIcon}" />
-                                </Grid>
-                            </Border>
-                            <Label Grid.Row="2" Margin="0,68,0,8" FontSize="19"
+                            <VerticalStackLayout Grid.Row="1" Margin="0,36,0,0" Spacing="14">
+                                <Border IsVisible="{Binding CanDownload}" Style="{StaticResource FormField}"
+                                        StrokeThickness="3" HorizontalOptions="Center">
+                                    <Grid>
+                                        <Button x:Name="StartButton" Text="{Binding ButtonText}" Style="{StaticResource ActionText}"
+                                                Command="{Binding DownloadCommand}" />
+                                        <Image Source="nav_download.png" Style="{StaticResource ActionIcon}" />
+                                    </Grid>
+                                </Border>
+                                <Border Style="{StaticResource FormField}" StrokeThickness="3" HorizontalOptions="Center">
+                                    <Grid>
+                                        <Button Text="Восстановить из истории" Style="{StaticResource ActionText}"
+                                                LineBreakMode="WordWrap" Command="{Binding RestoreCommand}" />
+                                        <Image Source="action_restore.png" Style="{StaticResource ActionIcon}" />
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
+                            <Label Grid.Row="2" Margin="0,32,0,8" FontSize="19"
                                    Text="{Binding Status}" IsVisible="{Binding HasStatus}"
                                    TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}"
                                    HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
-                            <Label x:Name="AnimationText" Grid.Row="2" Margin="0,68,0,8" FontSize="19"
+                            <Label x:Name="AnimationText" Grid.Row="2" Margin="0,32,0,8" FontSize="19"
                                    IsVisible="{Binding CanCancel}"
                                    TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}"
                                    HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />

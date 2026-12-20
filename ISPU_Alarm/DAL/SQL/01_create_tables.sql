@@ -401,25 +401,6 @@ create table ScheduleLesson
     primary key (raw_lesson_id, lesson_id)
 );
 
--- только для прежнего массового загрузчика
-create table ScheduleSource
-(
-    unit   integer not null references AcademicUnit (id),
-    week   integer not null,
-    day    integer not null,
-    slot   integer not null,
-    part   integer not null,
-    lesson integer not null unique references Lesson (id) on delete cascade,
-    seen   integer not null check (seen in (0, 1)),
-    primary key (unit, week, day, slot, part)
-);
-
-create table ScheduleGroupSource
-(
-    source text primary key not null,
-    unit   integer          not null unique references AcademicUnit (id) on delete cascade
-);
-
 -- представления
 create view GameStatistics as
 select g.id                                                     as game_id,

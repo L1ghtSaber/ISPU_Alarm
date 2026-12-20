@@ -6,12 +6,23 @@ namespace ISPU_Alarm.DAL.Repositories;
 
 internal sealed class ScheduleImportRepository(string connectionString) : IScheduleImportRepository
 {
-    public Task<List<ScheduleDownloadDto>> GetDownloadsAsync() => Task.Run(() =>
+    public Task<List<ScheduleDownloadDto>> GetDownloadsAsync(int semesterId) => Task.Run(() =>
     {
         using var db = new SqliteConnection(connectionString);
         db.Open();
-        return ScheduleImportReader.Read(db);
+        return ScheduleImportReader.Read(db, semesterId);
     });
+
+    public Task RestoreAsync(int semesterId, IReadOnlyList<int> imports, CancellationToken token) => Task.Run(() =>
+    {
+        using var db = new SqliteConnection(connectionString);
+        db.Open();
+        using var transaction = db.BeginTransaction();
+        var writer = new ScheduleImportWriter(db, transaction, token);
+        foreach (int batch in imports) writer.Restore(semesterId, batch);
+        token.ThrowIfCancellationRequested();
+        transaction.Commit();
+    }, token);
 
     public Task SaveAsync(ScheduleImportDto import, ShouldDisableObsoleteLesson disableObsolete,
         CancellationToken cancellationToken) => Task.Run(() =>

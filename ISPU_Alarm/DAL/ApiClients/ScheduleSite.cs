@@ -6,7 +6,7 @@ internal static class ScheduleSite
     internal const string Prefix = "ctl00$ContentPlaceHolder1$";
 }
 
-internal record Slot(int Week, int Day, int Number, string Text, string Kind);
+internal record Slot(int Week, int Day, int Number, string Text, string Kind, int RowSpan, bool IsContinuation);
 internal record ScheduleGroup(string Faculty, string Year, string Group, string Subgroup, List<Slot> Slots)
 {
     public string Name
@@ -25,5 +25,6 @@ internal record ScheduleGroup(string Faculty, string Year, string Group, string 
         }
     }
 
+    public ISPU_Alarm.AppCore.Interfaces.DTO.SchedulePeriodDto? Period { get; init; }
     public string ExternalId { get; init; } = "";
 }

@@ -31,7 +31,7 @@ public partial class AppShell : ContentPage
         _schedule = new SchedulePage { IsVisible = false };
         _profile = questionnaire;
         _downloadModel = new DownloadViewModel(downloads, environment,
-            (title, message) => ShowDialogAsync(title, message, "Да", "Нет"));
+            (title, message) => ShowDialogAsync(title, message, "Да", "Нет"), RefreshDownloadReferencesAsync);
         _downloadModel.DownloadsChanged += (_, _) => _schedule.SetDownloads(_downloadModel.Downloads.ToList());
         _download = new DownloadPage(_downloadModel) { IsVisible = false };
         _questionnaire.Saved += (_, _) =>
@@ -67,6 +67,13 @@ public partial class AppShell : ContentPage
             DrawableElement.Add(TabBar, icon, 0, i);
         }
         Loaded += OnLoaded;
+    }
+
+    private async Task RefreshDownloadReferencesAsync()
+    {
+        await _profile.RefreshReferencesAsync();
+        _downloadModel.UpdateReferences(_profile.Teachers.Select(t => t.Name ?? ""),
+            _profile.Units.Select(u => u.Display));
     }
 
     private void ApplyDownloadProfile()
@@ -119,7 +126,6 @@ public partial class AppShell : ContentPage
         if (index != 2 && _download.IsVisible) _download.EndEditing();
         _download.IsVisible = index == 2 && _saved;
         _schedule.IsVisible = index == 3 && _saved;
-        if (_download.IsVisible) _download.RefreshTypes();
         PageTitle.Text = Titles[index];
         FooterLines.SelectedIndex = index;
         _questionnaire.IsVisible = index == 1;
