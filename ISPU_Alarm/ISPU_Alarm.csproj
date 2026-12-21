@@ -84,9 +84,6 @@
         <MauiXaml Update="Views\LessonEditPage.xaml">
             <SubType>Designer</SubType>
         </MauiXaml>
-        <MauiXaml Update="Views\MainPage.xaml">
-            <SubType>Designer</SubType>
-        </MauiXaml>
         <MauiXaml Update="PL\Views\QuestionnairePage.xaml">
             <SubType>Designer</SubType>
         </MauiXaml>

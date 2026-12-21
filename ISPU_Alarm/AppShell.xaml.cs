@@ -17,6 +17,10 @@ public partial class AppShell : ContentPage
     private readonly DownloadViewModel _downloadModel;
     private readonly QuestionnaireViewModel _profile;
     private readonly SchedulePage _schedule;
+    private readonly ScheduleViewModel _calendar;
+    private readonly EditorPage _editor = new() { IsVisible = false };
+    private bool _dirty = true;
+    private bool _landscape = false;
     private readonly Label _placeholder;
     private TaskCompletionSource<bool>? _dialogCompletion;
     private bool _initialized;
@@ -24,15 +28,21 @@ public partial class AppShell : ContentPage
     private bool _saved;
 
     public AppShell(QuestionnaireViewModel questionnaire, IScheduleDownloadService downloads,
-        IDownloadEnvironment environment)
+        IDownloadEnvironment environment, ScheduleViewModel calendar)
     {
         InitializeComponent();
         _questionnaire = new QuestionnairePage(questionnaire, this);
-        _schedule = new SchedulePage { IsVisible = false };
+        _calendar = calendar;
+        _schedule = new SchedulePage(calendar, OpenEditor) { IsVisible = false };
+        PageHost.Children.Add(_editor);
         _profile = questionnaire;
         _downloadModel = new DownloadViewModel(downloads, environment,
             (title, message) => ShowDialogAsync(title, message, "Да", "Нет"), RefreshDownloadReferencesAsync);
-        _downloadModel.DownloadsChanged += (_, _) => _schedule.SetDownloads(_downloadModel.Downloads.ToList());
+        _downloadModel.DownloadsChanged += (_, _) =>
+        {
+            _calendar.DownloadsChanged(_downloadModel.EffectiveId, _downloadModel.Downloads);
+            _dirty = true;
+        };
         _download = new DownloadPage(_downloadModel) { IsVisible = false };
         _questionnaire.Saved += (_, _) =>
         {
@@ -62,7 +72,7 @@ public partial class AppShell : ContentPage
             {
                 if (_initializing || _downloadModel.Busy || _questionnaire.Busy || DialogOverlay.IsVisible) return;
                 if (!_initialized) await InitializeAsync();
-                if (_initialized && !DialogOverlay.IsVisible && !_questionnaire.Busy) Navigate(index);
+                if (_initialized && !DialogOverlay.IsVisible && !_questionnaire.Busy) await NavigateAsync(index);
             };
             DrawableElement.Add(TabBar, icon, 0, i);
         }
@@ -77,8 +87,12 @@ public partial class AppShell : ContentPage
     }
 
     private void ApplyDownloadProfile()
-        => _downloadModel.ApplyProfile(!_profile.IsStudent, _profile.TargetText,
+    {
+        _calendar.Profile(!_profile.IsStudent, _profile.TargetText);
+        _dirty = true;
+        _downloadModel.ApplyProfile(!_profile.IsStudent, _profile.TargetText,
             _profile.Teachers.Select(t => t.Name ?? ""), _profile.Units.Select(u => u.Display));
+    }
 
     private async void OnLoaded(object? sender, EventArgs e)
     {
@@ -98,15 +112,15 @@ public partial class AppShell : ContentPage
             try { await _downloadModel.LoadLocalAsync(); }
             catch (Exception ex)
             {
-                _schedule.ShowError($"Не удалось прочитать локальные расписания. {ex.Message}");
+                error = $"Не удалось прочитать локальные расписания. {ex.Message}";
             }
             _initialized = true;
-            Navigate(_saved ? 3 : 1);
+            await NavigateAsync(_saved ? 3 : 1);
         }
         catch (Exception ex)
         {
             error = ex.Message;
-            Navigate(1);
+            await NavigateAsync(1);
         }
         finally
         {
@@ -120,12 +134,96 @@ public partial class AppShell : ContentPage
             await ShowDialogAsync("", "Приветствуем! Заполните, пожалуйста, анкету о себе, для дальнейшей корректной работы приложения", "ОК");
     }
 
-    private void Navigate(int index)
+    private static bool CanRotate
     {
+        get
+        {
+#if ANDROID
+            return DeviceInfo.Current.Idiom == DeviceIdiom.Phone;
+#elif IOS
+            return DeviceInfo.Current.Idiom == DeviceIdiom.Phone && OperatingSystem.IsIOSVersionAtLeast(16);
+#else
+            return false;
+#endif
+        }
+    }
+
+    private async void OnRefresh(object? sender, EventArgs e)
+    {
+        if (_schedule.IsVisible) await _schedule.RefreshAsync();
+    }
+
+    private void OnZoomIn(object? sender, EventArgs e) => _schedule.Zoom(true);
+    private void OnZoomOut(object? sender, EventArgs e) => _schedule.Zoom(false);
+    private void OnRotate(object? sender, EventArgs e) => Rotate();
+
+    private void Rotate()
+    {
+        if (!CanRotate || !_schedule.IsVisible) return;
+        SetOrientation(!_landscape);
+    }
+
+    private void SetOrientation(bool landscape)
+    {
+        if (!CanRotate) return;
+#if ANDROID
+        if (Platform.CurrentActivity is not { } activity) return;
+        activity.RequestedOrientation = landscape ? Android.Content.PM.ScreenOrientation.Landscape
+            : Android.Content.PM.ScreenOrientation.Portrait;
+#elif IOS
+        if (!OperatingSystem.IsIOSVersionAtLeast(16) ||
+            Window?.Handler?.PlatformView is not UIKit.UIWindow { WindowScene: { } scene }) return;
+        var mask = landscape ? UIKit.UIInterfaceOrientationMask.Landscape : UIKit.UIInterfaceOrientationMask.Portrait;
+        scene.Windows.FirstOrDefault(w => w.IsKeyWindow)?.RootViewController?.SetNeedsUpdateOfSupportedInterfaceOrientations();
+        scene.RequestGeometryUpdate(new UIKit.UIWindowSceneGeometryPreferencesIOS(mask), error =>
+            Dispatcher.Dispatch(() =>
+            {
+                if (_landscape == landscape) ApplyOrientation(false);
+                System.Diagnostics.Debug.WriteLine(error);
+            }));
+#endif
+        ApplyOrientation(landscape);
+    }
+
+    private void ApplyOrientation(bool landscape)
+    {
+        _landscape = landscape;
+        PageTitle.IsVisible = HeaderLines.IsVisible = BottomBar.IsVisible = !landscape;
+        WideZoom.IsVisible = landscape;
+        _schedule.SetLandscape(landscape);
+    }
+
+    private void OpenEditor(EditorRequest request)
+    {
+        if (!_saved || !_schedule.IsVisible || DialogOverlay.IsVisible) return;
+        SwitchPage(4);
+        _editor.Open(request);
+    }
+
+    private async Task NavigateAsync(int index)
+    {
+        SwitchPage(index);
+        if (_schedule.IsVisible)
+        {
+            bool reset = _dirty;
+            _dirty = false;
+            await _schedule.ShowAsync(reset);
+        }
+    }
+
+    private void SwitchPage(int index)
+    {
+        if (_landscape || (index == 3 && _saved && !_schedule.IsVisible)) SetOrientation(false);
+        if (_schedule.IsVisible && index != 3) _schedule.Leave();
+        _editor.IsVisible = index == 4 && _saved;
+        _editor.Open(null);
         if (index != 1 && _questionnaire.IsVisible) _questionnaire.EndEditing();
         if (index != 2 && _download.IsVisible) _download.EndEditing();
         _download.IsVisible = index == 2 && _saved;
         _schedule.IsVisible = index == 3 && _saved;
+        RotateButton.IsVisible = _schedule.IsVisible && CanRotate;
+        RefreshButton.IsVisible = _schedule.IsVisible;
+        PageTitle.Margin = new Thickness(_schedule.IsVisible ? 46 : 8, 0);
         PageTitle.Text = Titles[index];
         FooterLines.SelectedIndex = index;
         _questionnaire.IsVisible = index == 1;
@@ -168,6 +266,14 @@ public partial class AppShell : ContentPage
         if (DialogOverlay.IsVisible)
         {
             CloseDialog(!DialogCancel.IsVisible);
+            return true;
+        }
+        if (_schedule.IsVisible && _schedule.CloseChoices()) return true;
+        if (_landscape) { Rotate(); return true; }
+        if (_editor.IsVisible && _editor.Request != null)
+        {
+            SwitchPage(3);
+            _schedule.Resume();
             return true;
         }
         if (_download.IsVisible && _downloadModel.Busy)

@@ -5,6 +5,7 @@ namespace ISPU_Alarm.AppCore.Interfaces.Repository;
 
 public interface IScheduleViewRepository
 {
+    Task<List<UserEvent>> GetPersonalEventsAsync();
     Task<ScheduleViewDto> GetAsync();
     Task SetSemesterAsync(int? id);
     Task SetLastOwnerAsync(int? academicUnitId, int? teacherId);

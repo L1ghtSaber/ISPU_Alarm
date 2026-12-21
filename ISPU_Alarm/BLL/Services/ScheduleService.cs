@@ -15,6 +15,25 @@ public class ScheduleService : IScheduleService
         _dbFactory = dbFactory;
     }
 
+    public async Task<CalendarDto> GetCalendarAsync(DateOnly start, int days)
+    {
+        if (days is not (3 or 7 or 14) || start.Year is < 2 or > 9998)
+            throw new ArgumentOutOfRangeException(nameof(days), "Недопустимый период расписания.");
+        await using var db = _dbFactory.Create();
+        var slots = (await db.Timeslots.GetListAsync()).OrderBy(s => s.Id).ToList();
+        if (slots.Count != 7 || slots.Where((s, i) => s.Id != i + 1 || s.EndTime <= s.StartTime ||
+            (i > 0 && s.StartTime < slots[i - 1].EndTime)).Any())
+            throw new InvalidDataException("Проверьте время учебных пар.");
+        var rows = new List<CalendarRowDto>();
+        void Hour(int hour) => rows.Add(new(null, TimeSpan.FromHours(hour), TimeSpan.FromHours(hour + 1)));
+        for (int hour = 4; hour < 8; hour++) Hour(hour);
+        rows.AddRange(slots.Select(s => new CalendarRowDto(s.Id, s.StartTime, s.EndTime)));
+        for (int hour = 21; hour < 28; hour++) Hour(hour);
+        var from = start.ToDateTime(new TimeOnly(4, 0));
+        var events = await db.ScheduleView.GetPersonalEventsAsync();
+        return new(rows, events.SelectMany(e => PersonalCalendar.Read(e, from, from.AddDays(days))).ToList());
+    }
+
     public async Task<ScheduleViewDto> GetScheduleViewAsync()
     {
         await using var db = _dbFactory.Create();

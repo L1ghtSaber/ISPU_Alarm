@@ -8,6 +8,11 @@ namespace ISPU_Alarm.DAL.Repositories;
 
 internal sealed class ScheduleViewRepository(IspuAlarmContext context) : IScheduleViewRepository
 {
+    public Task<List<UserEvent>> GetPersonalEventsAsync()
+        => context.UserEvents.AsNoTracking().Where(e => e.Enabled && e.Kind == EventKind.PERSONAL)
+            .Include(e => e.Timing).Include(e => e.Pauses).Include(e => e.Exceptions)
+            .AsSplitQuery().ToListAsync();
+
     public async Task<ScheduleViewDto> GetAsync()
     {
         var state = await context.ScheduleViewStates.AsNoTracking().SingleOrDefaultAsync(s => s.Id == 1);

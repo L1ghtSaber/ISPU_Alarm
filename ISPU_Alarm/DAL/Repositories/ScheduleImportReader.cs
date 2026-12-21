@@ -25,19 +25,20 @@ internal static class ScheduleImportReader
                    (select group_concat(te.name,char(31)) from LessonTeacher x
                     join Teacher te on te.id=x.teacher_id where x.lesson_id=l.id),
                    (select group_concat(c.name,', ') from LessonClassroom lc
-                    join Classroom c on c.id=lc.classroom_id where lc.lesson_id=l.id), l.is_partial, coalesce(l.source_text,r.raw_text)
+                    join Classroom c on c.id=lc.classroom_id where lc.lesson_id=l.id), l.is_partial, coalesce(l.source_text,r.raw_text), l.id
             from SchedulePageSource p
             join Schedule s on s.id=p.schedule_id
             join ScheduleType t on t.id=s.schedule_type_id
             join RAW_ScheduleImport i on i.id=p.import_id
             join RAW_Lesson r on r.page_id=p.id
             join ScheduleLesson sl on sl.raw_lesson_id=r.id
-            join Lesson l on l.id=sl.lesson_id
+            left join LessonOverride change on change.lesson_id=sl.lesson_id
+            join Lesson l on l.id=coalesce(change.replacement_event_id,sl.lesson_id)
             join UserEvent e on e.id=l.id
             join Timeslot ts on ts.id=l.timeslot_id
             left join Subject sub on sub.id=l.subject_id
             left join LessonType lt on lt.id=l.lesson_type_id
-            where s.semester_id=$semester and p.is_active=1 and e.enabled=1 and (i.status='ok' or i.accepted_partial=1)
+            where coalesce(change.hidden,0)=0 and s.semester_id=$semester and p.is_active=1 and e.enabled=1 and (i.status='ok' or i.accepted_partial=1)
             order by p.id desc, sl.occurrence_date, l.week_number, l.week_day_id, l.timeslot_id, r.part
             """;
         using var reader = cmd.ExecuteReader();
@@ -80,7 +81,8 @@ internal static class ScheduleImportReader
                 slots.Add(slot);
             }
             slot.Lessons.Add(new(reader.GetString(21), LessonTypeNormalizer.Parse(kind), kind, Names(25),
-                Names(24), Text(26) ?? "", reader.GetString(23), reader.GetString(28), !reader.GetBoolean(27)));
+                Names(24), Text(26) ?? "", reader.GetString(23), reader.GetString(28), !reader.GetBoolean(27))
+                { LessonId = reader.GetInt32(29) });
         }
         return result;
     }

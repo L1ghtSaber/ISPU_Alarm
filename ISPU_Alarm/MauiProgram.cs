@@ -46,8 +46,9 @@ public static class MauiProgram
         
         builder.Services.AddSqliteDb(conn);
         
-        builder.Services.AddTransient<MainPage>();
         builder.Services.AddTransient<PL.ViewModels.QuestionnaireViewModel>();
+        builder.Services.AddTransient<PL.Interfaces.ISchedulePreferences, PL.Services.SchedulePreferences>();
+        builder.Services.AddTransient<PL.ViewModels.ScheduleViewModel>();
         builder.Services.AddTransient<AppShell>();
 
 #if DEBUG

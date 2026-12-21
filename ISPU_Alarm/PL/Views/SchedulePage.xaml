@@ -1,32 +1,110 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ISPU_Alarm.PL.ViewModels"
+             x:DataType="vm:ScheduleViewModel"
              x:Class="ISPU_Alarm.PL.Views.SchedulePage">
     <ContentView.Resources>
+        <Style TargetType="ImageButton" x:Key="Action">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="BorderWidth" Value="0" />
+            <Setter Property="Padding" Value="9" />
+            <Setter Property="WidthRequest" Value="42" />
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="MinimumWidthRequest" Value="0" />
+            <Setter Property="MinimumHeightRequest" Value="0" />
+            <Setter Property="Aspect" Value="AspectFit" />
+        </Style>
+        <Style TargetType="ImageButton" x:Key="PageArrow" BasedOn="{StaticResource Action}">
+            <Setter Property="Source" Value="action_arrow_right.png" />
+            <Setter Property="WidthRequest" Value="36" />
+            <Setter Property="HeightRequest" Value="54" />
+            <Setter Property="Padding" Value="6,12" />
+            <Setter Property="BackgroundColor" Value="{DynamicResource UiField}" />
+            <Setter Property="Opacity" Value="0.5" />
+            <Setter Property="CornerRadius" Value="6"  />
+            <Setter Property="BorderWidth" Value="3"  />
+            <Setter Property="BorderColor" Value="{DynamicResource UiForeground}"  />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style TargetType="Border" x:Key="Field">
+            <Setter Property="Stroke" Value="{DynamicResource UiStroke}" />
+            <Setter Property="BackgroundColor" Value="{DynamicResource UiField}" />
+            <Setter Property="StrokeThickness" Value="3" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
         <Style TargetType="Label">
             <Setter Property="TextColor" Value="{DynamicResource UiForeground}" />
             <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
-            <Setter Property="FontSize" Value="16" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
         </Style>
     </ContentView.Resources>
-    <Grid Padding="12" MaximumWidthRequest="960">
-        <Label x:Name="Empty" VerticalOptions="Center" HorizontalTextAlignment="Center" FontSize="19"
-               Text="Сейчас у вас нет доступного расписания. Загрузите расписание с сайта" />
-        <Grid x:Name="Preview" IsVisible="False" RowDefinitions="Auto,Auto,*" RowSpacing="8">
-            <Picker x:Name="Versions" Title="Загруженные расписания" SelectedIndexChanged="OnVersion"
-                    FontFamily="{DynamicResource UiFont}" TextColor="{DynamicResource UiForeground}"
-                    BackgroundColor="{DynamicResource UiField}" />
-            <Label Grid.Row="1" x:Name="Period" FontSize="14" />
-            <CollectionView Grid.Row="2" x:Name="Rows" Margin="{OnPlatform WinUI='0,0,20,0', Default='0'}">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                        <Border Stroke="{DynamicResource UiStroke}" StrokeShape="RoundRectangle 6"
-                                BackgroundColor="{DynamicResource UiField}" Padding="12" Margin="0,0,0,8">
-                            <Label Text="{Binding .}" />
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+    <Grid RowDefinitions="Auto,*" x:Name="Viewport">
+        <VerticalStackLayout x:Name="Options" Spacing="4" Margin="8,4,8,6">
+            <ScrollView x:Name="LayerScroll" Orientation="Horizontal" HorizontalScrollBarVisibility="Default">
+                <HorizontalStackLayout x:Name="LayerBar" Spacing="6" />
+            </ScrollView>
+            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout x:Name="Legend" Spacing="5" />
+            </ScrollView>
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" x:Name="PeriodBar">
+                <Label Text="{Binding Range}" FontSize="14" HorizontalTextAlignment="Start" Margin="0,0,2,0" />
+                <ImageButton Grid.Column="1" Style="{StaticResource Action}" Source="action_zoom_out.png"
+                             SemanticProperties.Description="Отдалить" Clicked="Smaller" />
+                <ImageButton Grid.Column="2" Style="{StaticResource Action}" Source="action_zoom_in.png"
+                             SemanticProperties.Description="Приблизить" Clicked="Larger" />
+                <Border Grid.Column="3" x:Name="ModeField" Style="{StaticResource Field}" WidthRequest="106">
+                    <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="42">
+                        <Label x:Name="ModeValue" FontSize="16" Margin="8,0,0,0" Text="1 нед.">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="ToggleModes" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                        <ImageButton Grid.Column="1" x:Name="ModeArrow" Style="{StaticResource Action}"
+                                     WidthRequest="36" HeightRequest="36" Padding="8" Source="action_dropdown.png"
+                                     SemanticProperties.Description="Выбрать длительность периода" Clicked="ToggleModes" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </VerticalStackLayout>
+        <Grid Grid.Row="1" IsClippedToBounds="True">
+            <Grid x:Name="Table" />
+            <Border x:Name="Notice" InputTransparent="True" StrokeThickness="1" Margin="40,0"
+                    HorizontalOptions="Center" VerticalOptions="Center" StrokeShape="RoundRectangle 8"
+                    Stroke="{DynamicResource UiStroke}" Padding="12" MaximumWidthRequest="420"
+                    BackgroundColor="{DynamicResource UiBackground}" IsVisible="False">
+                <Label Text="{Binding Message}" FontSize="17" HorizontalTextAlignment="Center" />
+            </Border>
+            <!-- <ActivityIndicator x:Name="Spinner" IsRunning="{Binding Busy}" IsVisible="{Binding Busy}" -->
+            <!--                    Color="{DynamicResource UiForeground}" VerticalOptions="Center" /> -->
+            <ImageButton Style="{StaticResource PageArrow}" HorizontalOptions="Start" Margin="-5, 0, 0, 0" Rotation="180"
+                         SemanticProperties.Description="Предыдущий период" Clicked="Previous" />
+            <ImageButton Style="{StaticResource PageArrow}" HorizontalOptions="End"  Margin="0,0, -5, 0"
+                         SemanticProperties.Description="Следующий период" Clicked="Next" />
         </Grid>
+        <AbsoluteLayout Grid.RowSpan="2" ZIndex="10" InputTransparent="True" CascadeInputTransparent="False">
+            <Border x:Name="Popup" Style="{StaticResource Field}" IsVisible="False">
+                <CollectionView x:Name="Results" SelectionMode="Single" SelectionChanged="Choose">
+                    <CollectionView.EmptyView>
+                        <Label Text="Нет совпадений" FontSize="14" Padding="8,4" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ScheduleOption">
+                            <Grid RowDefinitions="Auto,1">
+                                <Label Text="{Binding Text}" Padding="8,4" FontSize="16" MinimumHeightRequest="36">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Selected}" Value="True">
+                                            <Setter Property="FontAttributes" Value="Bold" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <BoxView Grid.Row="1" BackgroundColor="{DynamicResource UiForeground}" Margin="8,0" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Border>
+        </AbsoluteLayout>
     </Grid>
 </ContentView>

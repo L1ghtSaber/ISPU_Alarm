@@ -118,7 +118,7 @@
                                     </Grid>
                                 </Border>
 
-                                <Label Grid.Row="2" Text="Для..." FontSize="20"
+                                <Label Grid.Row="2" Text="Для:" FontSize="20"
                                        VerticalTextAlignment="Center" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                                 <Border x:Name="TargetField" Grid.Row="2" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">

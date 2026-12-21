@@ -36,4 +36,26 @@ public class LessonTypeLocalizer
 
         return raw?.Trim() ?? "";
     }
+    
+    public static string ToAbbreviation(NormLessonType type, string? lang = null)
+    {
+        return (lang ?? DefaultLang, type) switch
+        {
+            ("ru", NormLessonType.LECTURE) => "лек.",
+            ("ru", NormLessonType.SEMINAR) => "сем./пр.",
+            ("ru", NormLessonType.LAB) => "лаб.",
+            ("ru", NormLessonType.CREDIT) => "зач.",
+            ("ru", NormLessonType.EXAM) => "экз.",
+            ("ru", NormLessonType.OTHER) => "др.",
+
+            ("en", NormLessonType.LECTURE) => "lec.",
+            ("en", NormLessonType.SEMINAR) => "sem.",
+            ("en", NormLessonType.LAB) => "lab.",
+            ("en", NormLessonType.CREDIT) => "cred.",
+            ("en", NormLessonType.EXAM) => "exam",
+            ("en", NormLessonType.OTHER) => "other",
+
+            _ => "др."
+        };
+    }
 }

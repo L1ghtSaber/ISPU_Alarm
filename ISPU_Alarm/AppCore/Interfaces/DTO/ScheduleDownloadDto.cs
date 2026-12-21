@@ -33,4 +33,7 @@ public record ScheduleSlotDto(int Week, int Day, int Number, string Text, string
 
 public record ScheduleLessonDto(string Subject, NormLessonType Type, string Kind,
     List<string> Teachers, List<string> Groups, string Room, string Note,
-    string SourceText, bool IsRecognized);
+    string SourceText, bool IsRecognized)
+{
+    public int? LessonId { get; init; }
+}

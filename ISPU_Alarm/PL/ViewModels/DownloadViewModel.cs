@@ -15,7 +15,7 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
     private readonly ActionCommand _restore;
     private DownloadSemestersDto _semesters = new(null, null, []);
     private List<ScheduleHistoryDto> _history = [];
-    private int? EffectiveId => _semesters.SelectedId ?? _semesters.CurrentId;
+    internal int? EffectiveId => _semesters.SelectedId ?? _semesters.CurrentId;
     private IEnumerable<ScheduleHistoryDto> SemesterHistory =>
         _history.Where(h => EffectiveId.HasValue && h.SemesterId == EffectiveId);
     private IEnumerable<ScheduleHistoryDto> TypeHistory => SemesterHistory.Where(h =>
@@ -192,7 +192,7 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
             DownloadsChanged?.Invoke(this, EventArgs.Empty);
             await LoadLocalAsync();
         }
-        catch (Exception ex) { ShowStatus($"Не удалось открыть семестр. {ex.Message}"); }
+        catch (Exception ex) { ShowStatus($"Не удалось открыть семестр.\n{ex.Message}"); }
         finally
         {
             _operation = null;
@@ -249,12 +249,12 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
             }
             catch (Exception ex)
             {
-                ShowStatus($"Восстановлено, но не удалось обновить экран. {ex.Message}");
+                ShowStatus($"Восстановлено, но не удалось обновить экран.\n{ex.Message}");
                 return;
             }
             ShowStatus($"Расписание успешно восстановлено из истории! Страниц: {count}.");
         }
-        catch (Exception ex) { ShowStatus($"Не удалось восстановить расписание. {ex.Message}"); }
+        catch (Exception ex) { ShowStatus($"Не удалось восстановить расписание.\n{ex.Message}"); }
         finally
         {
             _operation = null;
@@ -360,7 +360,7 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
             }
             catch (Exception ex)
             {
-                ShowStatus($"Сохранено, но не удалось открыть расписание. {ex.Message}");
+                ShowStatus($"Сохранено, но не удалось открыть расписание.\n{ex.Message}");
                 return;
             }
             string message = summary.IsPartial ? $"Сохранено частично. Записей: {summary.LessonCount}" : "Загрузка прошла успешно!";
@@ -374,7 +374,7 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
             ShowStatus("Загрузка отменена.", true);
         }
         catch (ArgumentException ex) { ShowStatus(ex.Message); }
-        catch (Exception ex) { ShowStatus($"Не удалось завершить загрузку. {ex.Message}", true); }
+        catch (Exception ex) { ShowStatus($"Не удалось завершить загрузку.\n{ex.Message}", true); }
         finally
         {
             _operation = null;

@@ -4,6 +4,7 @@ namespace ISPU_Alarm.AppCore.Interfaces.Services;
 
 public interface IScheduleService
 {
+    Task<CalendarDto> GetCalendarAsync(DateOnly start, int days);
     Task<ScheduleViewDto> GetScheduleViewAsync();
     Task UpdateLastScheduleViewAsync(int? academicUnitId, int? teacherId);
     Task<List<SemesterDto>> GetSemestersAsync();
