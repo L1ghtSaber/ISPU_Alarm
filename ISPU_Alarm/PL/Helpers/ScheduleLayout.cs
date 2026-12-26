@@ -3,14 +3,6 @@ using ISPU_Alarm.PL.ViewModels;
 
 namespace ISPU_Alarm.PL.Helpers;
 
-internal sealed class ScheduleCell
-{
-    public List<CalendarBlock> Visible { get; } = [];
-    public bool Joined { get; set; }
-    public bool Dashed { get; set; }
-    public bool Empty => Visible.Count == 0;
-}
-
 internal sealed class ScheduleLayout
 {
     public ScheduleCell[,] Cells { get; }
@@ -75,4 +67,12 @@ internal sealed class ScheduleLayout
         }
         return string.Join(", ", result);
     }
+}
+
+internal sealed class ScheduleCell
+{
+    public List<CalendarBlock> Visible { get; } = [];
+    public bool Joined { get; set; }
+    public bool Dashed { get; set; }
+    public bool Empty => Visible.Count == 0;
 }

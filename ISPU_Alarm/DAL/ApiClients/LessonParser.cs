@@ -30,6 +30,16 @@ public static class LessonParser
         var end = Regex.Match(text, ROOM_REGEX + @"\s*$");
         string room = end.Value.Trim();
         if (end.Success) text = text[..end.Index].Trim();
+        
+        
+        
+        text = Regex.Replace(text, @"\b([а-яё]+)\.\s*зач\.", m =>
+            "дифференцированный".StartsWith(m.Groups[1].Value, StringComparison.OrdinalIgnoreCase)
+                ? "зач."
+                : m.Value, RegexOptions.IgnoreCase);
+        
+        
+        
         var prof = Regex.Match(text, PROFS_REGEX);
         if (prof.Success)
         {

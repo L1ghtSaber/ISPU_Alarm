@@ -52,6 +52,12 @@ public class ScheduleDownloadService : IScheduleDownloadService
             throw new InvalidOperationException("Для загрузки выберите текущий семестр.");
     }
 
+    public Task RestoreImportAsync(int semesterId, int importId, CancellationToken token = default)
+        => _imports.RestoreAsync(semesterId, [importId], ScheduleImportPolicy.DisableObsolete, token);
+
+    public Task DeleteImportsAsync(IReadOnlyList<int> imports, CancellationToken token = default)
+        => _imports.DeleteImportsAsync(imports, token);
+
     public async Task<int> RestoreAsync(string scheduleType, bool isTeacher, string target,
         CancellationToken token = default)
     {
@@ -60,7 +66,7 @@ public class ScheduleDownloadService : IScheduleDownloadService
         var name = QuestionnaireTargetNormalizer.Normalize(target, !isTeacher);
         var state = await GetDownloadSemestersAsync();
         if ((state.SelectedId ?? state.CurrentId) is not int semester) return 0;
-        var matches = (await GetHistoryAsync()).Where(h => h.SemesterId == semester &&
+        var matches = (await GetHistoryAsync()).Where(h => h.IsActive && h.SemesterId == semester &&
             h.Role == (isTeacher ? "teacher" : "student") &&
             string.Equals(h.ScheduleType, scheduleType.Trim(), StringComparison.OrdinalIgnoreCase) &&
             h.MatchesTarget(name)).ToList();
@@ -70,7 +76,7 @@ public class ScheduleDownloadService : IScheduleDownloadService
              matches.Any(h => h.ExternalId != matches[0].ExternalId) ||
              matches.Select(h => h.Target).Distinct().Count() != matches.Count))
             throw new InvalidOperationException("Найдено несколько одноимённых расписаний. Уточните подгруппу или выберите «–» для всех.");
-        await _imports.RestoreAsync(semester, matches.Select(x => x.Id).ToList(), token);
+        await _imports.RestoreAsync(semester, matches.Select(x => x.Id).ToList(), ScheduleImportPolicy.DisableObsolete, token);
         return matches.Count;
     }
 

@@ -1,6 +1,6 @@
 using ISPU_Alarm.PL.ViewModels;
 
-namespace ISPU_Alarm.PL.Helpers;
+namespace ISPU_Alarm.PL.Controls;
 
 internal sealed partial class ScheduleBoard
 {
@@ -122,7 +122,7 @@ internal sealed partial class ScheduleBoard
         Move(points);
         _tracking = false;
         if (_moving || Environment.TickCount64 - _pressed > 350 || DismissChoices?.Invoke() == true) return;
-        if (_model.Busy || _last.X < Rail || _last.Y < Header) return;
+        if (_model.IsPreview || _model.Busy || _last.X < Rail || _last.Y < Header) return;
         foreach (var hit in _hits)
             if (_last.X >= hit.X && _last.X < hit.X + Target &&
                 _last.Y >= hit.Y && _last.Y < hit.Y + Target)
@@ -133,5 +133,17 @@ internal sealed partial class ScheduleBoard
                 Edit?.Invoke(request);
                 return;
             }
+
+        EditorRequest? alarm = null;
+        float nearest = float.MaxValue;
+        foreach (var hit in _alarmHits)
+        {
+            if (_last.X < hit.Left || _last.X >= hit.Right) continue;
+            float distance = Math.Abs(_last.Y - hit.Center);
+            if (distance > hit.Radius || distance >= nearest) continue;
+            nearest = distance;
+            alarm = hit.Item;
+        }
+        if (alarm != null) Edit?.Invoke(alarm);
     }
 }

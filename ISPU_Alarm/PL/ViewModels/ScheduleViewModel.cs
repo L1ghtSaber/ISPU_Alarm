@@ -10,6 +10,8 @@ namespace ISPU_Alarm.PL.ViewModels;
 
 internal sealed record CalendarBlock(int Day, int First, int Last, int Layer, EditorRequest Item);
 
+internal sealed record AlarmMarker(int Day, int Row, float Fraction, EditorRequest Item);
+
 public sealed record ScheduleOption(string Text, bool Selected, ScheduleChoice? Choice = null, int? Days = null);
 
 public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloadService downloads,
@@ -37,11 +39,18 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
     internal IReadOnlyList<ScheduleChoice> Layers => _layers;
     internal List<ScheduleChoice> Choices { get; } = [];
     internal List<CalendarBlock> Blocks { get; } = [];
+    internal List<AlarmMarker> Alarms { get; } = [];
+    internal bool IsPreview { get; private set; }
     public CalendarDto Calendar { get; private set; } = new([], []);
     public DateOnly Start { get; private set; }
     public int Days { get; private set; } = 7;
     public bool Busy { get; private set; }
     public string Message { get; private set; } = "";
+    public bool IsEmpty =>
+        Calendar.Rows.Count > 0 &&
+        _sources.Count == 0 &&
+        Blocks.Count == 0 &&
+        Alarms.Count == 0;
     public string Range => Start == default ? "" : $"{Start:dd.MM.yy} - {Start.AddDays(Days - 1):dd.MM.yy}";
     public event PropertyChangedEventHandler? PropertyChanged;
     private void Notify() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
@@ -55,6 +64,7 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
             Busy = false;
             Calendar = new([], []);
             Blocks.Clear();
+            Alarms.Clear();
             _layers.Clear();
         }
         _teacher = teacher;
@@ -101,7 +111,7 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
                 if (AcademicCalendar.Week(Start, period?.Start ?? _semester.StartsOn, period?.FirstAcademicWeek ?? 1) == 2)
                     Start = Start.AddDays(-7);
             }
-            var calendar = await service.GetCalendarAsync(Start, Days);
+            var calendar = await service.GetCalendarAsync(Start, Days, _semester, _sources, _sources.Where(Mine).ToList());
             if (version != _version) return;
             Calendar = calendar;
             Project();
@@ -111,6 +121,7 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
         {
             if (version != _version) return;
             Blocks.Clear();
+            Alarms.Clear();
             Calendar = new([], []);
             Message = $"Не удалось прочитать расписание. {ex.Message}";
         }
@@ -221,10 +232,32 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
     private void Project()
     {
         Blocks.Clear();
+        Alarms.Clear();
         var selected = Layers.Select(choice => Sources(choice).ToList()).ToList();
         _draftOwner = Layers[0].Owner ?? selected[0].FirstOrDefault()?.Pages[0].Owner ??
             new ScheduleOwnerDto(_name, "", null, null);
         int mine = _layers.FindIndex(c => c.Mine);
+        if (mine >= 0)
+        {
+            foreach (var alarm in Calendar.Alarms)
+            {
+                var date = DateOnly.FromDateTime(alarm.Start.AddHours(-4));
+                int day = date.DayNumber - Start.DayNumber;
+                if (day < 0 || day >= Days) continue;
+                var time = alarm.Start - date.ToDateTime(TimeOnly.MinValue);
+                for (int r = 0; r < Calendar.Rows.Count; r++)
+                {
+                    var row = Calendar.Rows[r];
+                    if (time >= row.End) continue;
+                    // звонок на перемене относится к верхнему краю следующей пары
+                    float fraction = (float)Math.Max(0, (time - row.Start).TotalSeconds / (row.End - row.Start).TotalSeconds);
+                    Alarms.Add(new(day, r, fraction, new(EditorMode.UPDATE, EventKind.ALARM,
+                        alarm.Start, alarm.Start, row.Number, _semester?.Id, null, _teacher, null,
+                        Alarm: alarm, Cancelled: alarm.Cancelled, Day: day)));
+                    break;
+                }
+            }
+        }
         for (int day = 0; day < Days; day++)
         {
             var date = Start.AddDays(day);
@@ -247,7 +280,7 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
                             rows.Add(next);
                         }
                         Blocks.Add(new(day, rows[0], rows[^1], layer, new(EditorMode.UPDATE, EventKind.PERSONAL,
-                            e.Start, e.End, null, _semester?.Id, null, _teacher, null, Personal: e)));
+                            e.Start, e.End, null, _semester?.Id, null, _teacher, null, Personal: e, Cancelled: e.Cancelled, Day: day)));
                     }
                 }
                 if (_semester == null) continue;
@@ -262,26 +295,128 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
                     var end = last == first ? slot.EndTime : Calendar.Rows[last].End;
                     foreach (var lesson in slot.Lessons)
                     {
-                        if (lesson.LessonId is not int id || !seen.Add(id)) continue;
+                        if (lesson.LessonId is not int id || Calendar.Replaced.Contains((id, midnight + slot.StartTime))
+                            || !seen.Add(id)) continue;
                         Blocks.Add(new(day, first, last, layer, new(EditorMode.UPDATE, EventKind.LESSON,
                             midnight + slot.StartTime, midnight + end, (short)slot.Number, _semester.Id,
-                            page.Owner, source.IsTeacher, source.ScheduleType, lesson)));
+                            page.Owner, source.IsTeacher, source.ScheduleType, lesson,
+                            Cancelled: Calendar.Cancelled.Contains((id, midnight + slot.StartTime)), Day: day)));
                     }
                 }
             }
         }
-        if (_ambiguous && Layers.Any(c => c.Mine) && Blocks.Count == 0)
+        if (_ambiguous && Layers.Any(c => c.Mine) && Blocks.Count == 0 && Alarms.Count == 0)
         {
             Message = "Найдено несколько совпадений. Выберите расписание по факультету и номеру.";
             return;
         }
-        if (_sources.Count > 0 && Blocks.Count == 0 && selected.All(group => group.Count == 0))
+        if (_sources.Count > 0 && Blocks.Count == 0 && Alarms.Count == 0 && selected.All(group => group.Count == 0))
         {
             Message = "Для вашего профиля нет расписания. Выберите другое в списке или загрузите своё.";
             return;
         }
-        Message = _sources.Count == 0 && Blocks.Count == 0
-            ? "Сейчас у вас нет доступного расписания. Загрузите расписание с сайта" : "";
+        Message = "";
+    }
+
+    internal bool HasOwnSchedule => _semester?.CanDownload == true && _sources.Any(Mine);
+
+    internal string EditorWeek(EditorRequest request)
+    {
+        if (_semester == null || _semester.Id != request.SemesterId) return "I";
+        var period = _sources.SelectMany(s => s.Pages).FirstOrDefault(p => p.Owner == request.Owner)?.Period;
+        return AcademicCalendar.Week(DateOnly.FromDateTime(request.Start), period?.Start ?? _semester.StartsOn,
+            period?.FirstAcademicWeek ?? 1) == 2 ? "II" : "I";
+    }
+
+    internal string EditorTerm(int? id) => _semester is { } term && term.Id == id
+        ? $"{(term.Term == 1 ? "I" : "II")} сем. {term.StartYear % 100:00}-{(term.StartYear + 1) % 100:00} гг."
+        : "Текущий";
+
+    internal ScheduleViewModel LessonPreview(IReadOnlyList<EditorRequest> drafts, EditorRequest? source)
+    {
+        var date = DateOnly.FromDateTime(drafts[0].Start);
+        int day = date.DayNumber - Start.DayNumber;
+        var rows = Calendar.Rows.ToList();
+        int first = rows.FindIndex(r => r.Number == drafts[0].Pair);
+        int last = rows.FindIndex(r => r.Number == drafts[^1].Pair);
+        bool context = source != null && day >= 0 && day < Days && first >= 0 && last >= first;
+        if (context)
+        {
+            first = Math.Max(0, first - 1);
+            last = Math.Min(rows.Count - 1, last + 1);
+            rows = rows.GetRange(first, last - first + 1);
+        }
+        else
+        {
+            rows = drafts.Select(d => new CalendarRowDto(d.Pair, d.Start.TimeOfDay, d.End.TimeOfDay)).ToList();
+        }
+
+        var preview = new ScheduleViewModel(service, downloads, preferences)
+        {
+            IsPreview = true, Days = 1, Start = date, Calendar = new(rows, [])
+        };
+        foreach (var draft in drafts)
+        {
+            int row = rows.FindIndex(r => r.Number == draft.Pair);
+            if (row >= 0) preview.Blocks.Add(new(0, row, row, 0, draft));
+        }
+        if (!context) return preview;
+
+        // оставляем соседние записи в копии дня, исходное занятие уже заменено черновиком
+        foreach (var block in Blocks)
+        {
+            if (block.Day != day || block.Last < first || block.First > last) continue;
+            if (source?.EventId is int id && block.Item.EventId == id && block.Item.Kind == source.Kind &&
+                block.Item.Start == source.Start) continue;
+            preview.Blocks.Add(new(0, Math.Max(first, block.First) - first, Math.Min(last, block.Last) - first,
+                block.Layer, block.Item));
+        }
+        foreach (var marker in Alarms)
+            if (marker.Day == day && marker.Row >= first && marker.Row <= last)
+                preview.Alarms.Add(new(0, marker.Row - first, marker.Fraction, marker.Item));
+        return preview;
+    }
+
+    internal ScheduleViewModel EditorPreview(EditorRequest item)
+    {
+        var start = item.Start.TimeOfDay;
+        var end = item.End - item.Start.Date;
+        bool alarm = item.Kind == EventKind.ALARM;
+        if (alarm || end <= start) end = start.Add(TimeSpan.FromHours(1));
+        var preview = new ScheduleViewModel(service, downloads, preferences)
+        {
+            IsPreview = true, Days = 1, Start = DateOnly.FromDateTime(item.Start),
+            Calendar = new([new CalendarRowDto(item.Pair, start, end)], [])
+        };
+        if (alarm) preview.Alarms.Add(new(0, 0, .5f, item));
+        else preview.Blocks.Add(new(0, 0, 0, 0, item));
+        return preview;
+    }
+
+    internal ScheduleViewModel? Preview(EditorRequest request)
+    {
+        int day = request.Day;
+        bool Selected(EditorRequest item) => item.EventId == request.EventId && item.Start == request.Start;
+        var target = Blocks.FirstOrDefault(b => b.Day == day && Selected(b.Item));
+        var marker = Alarms.FirstOrDefault(a => a.Day == day && Selected(a.Item));
+        if (target == null && marker == null) return null;
+        int first = Math.Max(0, (target?.First ?? marker!.Row) - 1);
+        int last = Math.Min(Calendar.Rows.Count - 1, (target?.Last ?? marker!.Row) + 1);
+        var preview = new ScheduleViewModel(service, downloads, preferences)
+        {
+            IsPreview = true, Days = 1, Start = Start.AddDays(day),
+            Calendar = new(Calendar.Rows.Skip(first).Take(last - first + 1).ToArray(), [])
+        };
+        foreach (var b in Blocks)
+        {
+            if (b.Day != day || b.Last < first || b.First > last) continue;
+            preview.Blocks.Add(new(0, Math.Max(first, b.First) - first, Math.Min(last, b.Last) - first,
+                b.Layer, Selected(b.Item) ? request : b.Item));
+        }
+        foreach (var a in Alarms)
+            if (a.Day == day && a.Row >= first && a.Row <= last)
+                preview.Alarms.Add(new(0, a.Row - first, a.Fraction, Selected(a.Item) ? request : a.Item));
+        return preview;
     }
 
     public EditorRequest Draft(int day, int row)

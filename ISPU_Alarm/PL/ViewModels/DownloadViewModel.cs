@@ -17,7 +17,7 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
     private List<ScheduleHistoryDto> _history = [];
     internal int? EffectiveId => _semesters.SelectedId ?? _semesters.CurrentId;
     private IEnumerable<ScheduleHistoryDto> SemesterHistory =>
-        _history.Where(h => EffectiveId.HasValue && h.SemesterId == EffectiveId);
+        _history.Where(h => h.IsActive && EffectiveId.HasValue && h.SemesterId == EffectiveId);
     private IEnumerable<ScheduleHistoryDto> TypeHistory => SemesterHistory.Where(h =>
         string.Equals(h.ScheduleType, ScheduleType.Trim(), StringComparison.OrdinalIgnoreCase));
     private string Role => _teacher ? "teacher" : "student";
@@ -339,7 +339,9 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
                     return;
                 }
             }
-            else if (_history.Any(h => h.Role == (_teacher ? "teacher" : "student")
+            else if (Downloads.Any(d => d.IsTeacher == result.IsTeacher && d.ScheduleType == result.ScheduleType &&
+                result.Pages.Any(p => QuestionnaireTargetNormalizer.Equivalent(d.Target, p.Owner.Name, !result.IsTeacher)))
+                || _history.Any(h => h.Role == (_teacher ? "teacher" : "student")
                 && string.Equals(h.ScheduleType, result.ScheduleType, StringComparison.OrdinalIgnoreCase)
                 && result.Pages.Any(p => QuestionnaireTargetNormalizer.Equivalent(h.Target, p.Owner.Name, !_teacher)
                     && h.ExternalId == p.Owner.ExternalId && _semesters.Items.Any(s => s.Id == h.SemesterId &&

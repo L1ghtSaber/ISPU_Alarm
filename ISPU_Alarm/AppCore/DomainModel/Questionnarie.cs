@@ -3,6 +3,7 @@ namespace ISPU_Alarm.AppCore.DomainModel;
 public class Questionnaire
 {
     public int Id { get; set; }
+    public string? Gender { get; set; }
     public string Role { get; set; } = "";
 
     public int? AcademicUnitId { get; set; }

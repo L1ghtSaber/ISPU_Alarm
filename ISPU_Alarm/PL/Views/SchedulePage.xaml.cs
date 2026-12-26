@@ -2,6 +2,7 @@ using ISPU_Alarm.AppCore.Interfaces;
 using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.PL.Helpers;
 using ISPU_Alarm.PL.ViewModels;
+using ISPU_Alarm.PL.Controls;
 
 namespace ISPU_Alarm.PL.Views;
 
@@ -47,11 +48,23 @@ public partial class SchedulePage : ContentView
         };
         LayerScroll.Scrolled += (_, _) => PositionList();
         ModeField.SizeChanged += (_, _) => PositionList();
+        Viewport.IsVisible = false;
+
         model.PropertyChanged += (_, _) =>
         {
             Options.IsEnabled = !model.Busy;
             ShowNotice();
+
             if (model.Busy) return;
+
+            Viewport.IsVisible = !model.IsEmpty;
+
+            if (model.IsEmpty)
+            {
+                CloseChoices();
+                return;
+            }
+
             ModeValue.Text = model.PeriodName;
             BuildLayers();
             _board.Refresh(_reset);
@@ -135,7 +148,7 @@ public partial class SchedulePage : ContentView
 
     private void AddField(int index, string value)
     {
-        var entry = DrawableElement.Input("Поиск", 16);
+        var entry = DrawableElement.Input("поиск...", 16);
         entry.Text = value;
         entry.IsSpellCheckEnabled = entry.IsTextPredictionEnabled = false;
         var arrow = DrawableElement.Icon("action_dropdown.png", "Выбрать расписание", 36, 8);
@@ -147,7 +160,7 @@ public partial class SchedulePage : ContentView
             RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto) },
             VerticalOptions = LayoutOptions.Start
         };
-        DrawableElement.Add(field, DrawableElement.Text($"{index + 1})", 15), 0, 0);
+        DrawableElement.Add(field, DrawableElement.Text($"{index + 1})", 16), 0, 0);
         DrawableElement.Add(field, border, 0, 1);
         if (_model.Layers.Count > 1 || index == _model.Layers.Count)
         {

@@ -25,6 +25,7 @@ public sealed class ChromeLines : GraphicsView, IDrawable
     }
 
     public bool IsFooter { get; set; }
+    public int TabCount { get; set; } = 8;
     private int _selectedIndex = -1;
 
     public int SelectedIndex
@@ -58,7 +59,7 @@ public sealed class ChromeLines : GraphicsView, IDrawable
         const float overflow = 4;
         const float horizontalStroke = 4;
         const float verticalStroke = 3;
-        const int tabCount = 8;
+        int tabCount = Math.Max(1, TabCount);
 
         float cellWidth = (width - 2 * inset) / tabCount;
         bool selected = IsFooter && SelectedIndex >= 0 && SelectedIndex < tabCount;

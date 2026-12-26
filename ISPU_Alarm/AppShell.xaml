@@ -7,7 +7,7 @@
              BackgroundColor="{DynamicResource UiBackground}">
     <Grid>
         <Grid x:Name="MainLayout" RowDefinitions="Auto,*,Auto" IsVisible="False">
-            <Grid Grid.Row="0" RowDefinitions="Auto,Auto">
+            <Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto">
                 <Grid.Resources>
                     <Style TargetType="ImageButton">
                         <Setter Property="BackgroundColor" Value="Transparent" />
@@ -33,15 +33,24 @@
                 </HorizontalStackLayout>
                 <ImageButton x:Name="RefreshButton" Source="action_restore.png" HorizontalOptions="End"
                              SemanticProperties.Description="Обновить расписание" IsVisible="False" Clicked="OnRefresh" />
-                <helpers:ChromeLines x:Name="HeaderLines" Grid.Row="1" HeightRequest="10"
+                <Label x:Name="ActionTitle" Grid.Row="1" FontSize="20" HorizontalTextAlignment="Center"
+                       TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" IsVisible="False" />
+                <helpers:ChromeLines x:Name="HeaderLines" Grid.Row="2" HeightRequest="10"
                                      LineColor="{DynamicResource UiForeground}" InputTransparent="True" />
             </Grid>
             <Grid x:Name="PageHost" Grid.Row="1" />
-            <Grid x:Name="BottomBar" Grid.Row="2" RowDefinitions="10,48,4" ZIndex="1">
-                <helpers:ChromeLines x:Name="FooterLines" Grid.RowSpan="3" IsFooter="True"
-                                     LineColor="{DynamicResource UiForeground}"
-                                     SelectedColor="{DynamicResource UiField}" InputTransparent="True" />
-                <Grid x:Name="TabBar" Grid.Row="1" ColumnSpacing="0" Margin="10,0" />
+            <Grid x:Name="BottomBar" Grid.Row="2" ZIndex="1">
+                <Grid x:Name="ActionBar" VerticalOptions="Start" RowDefinitions="10,48,6" IsVisible="False">
+                    <helpers:ChromeLines x:Name="ActionLines" Grid.RowSpan="3" IsFooter="True" TabCount="4"
+                                         LineColor="{DynamicResource UiForeground}" SelectedColor="{DynamicResource UiField}" />
+                    <Grid x:Name="ActionTabs" Grid.Row="1" ColumnDefinitions="*,*,*,*" Margin="10,0" ColumnSpacing="0" />
+                </Grid>
+                <Grid x:Name="CommonBar" RowDefinitions="10,48,4" ZIndex="1">
+                    <helpers:ChromeLines x:Name="FooterLines" Grid.RowSpan="3" IsFooter="True"
+                                         LineColor="{DynamicResource UiForeground}"
+                                         SelectedColor="{DynamicResource UiField}" InputTransparent="True" />
+                    <Grid x:Name="TabBar" Grid.Row="1" ColumnSpacing="0" Margin="10,0" />
+                </Grid>
             </Grid>
         </Grid>
         <Grid x:Name="DialogOverlay" IsVisible="False" ZIndex="10" BackgroundColor="#80000000" Padding="20">

@@ -6,6 +6,8 @@ namespace ISPU_Alarm.DAL;
 
 public class IspuAlarmContext : DbContext
 {
+    public DbSet<Alarm> Alarms => Set<Alarm>();
+    public DbSet<Melody> Melodies => Set<Melody>();
     public DbSet<AcademicUnit> AcademicUnits => Set<AcademicUnit>();
     public DbSet<Teacher> Teachers => Set<Teacher>();
     public DbSet<Subject> Subjects => Set<Subject>();
@@ -43,6 +45,41 @@ public class IspuAlarmContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
+        mb.Entity<Melody>(entity =>
+        {
+            entity.ToTable("Melody");
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Title).HasColumnName("title");
+            entity.Property(e => e.FileName).HasColumnName("file_name");
+            entity.Property(e => e.Path).HasColumnName("path");
+        });
+
+        mb.Entity<Alarm>(entity =>
+        {
+            entity.ToTable("Alarm");
+            entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedNever();
+            entity.Property(e => e.Mode).HasColumnName("mode");
+            entity.Property(e => e.LostAnchor).HasColumnName("lost_anchor");
+            entity.Property(e => e.AnchorEventId).HasColumnName("anchor_event_id");
+            entity.Property(e => e.SemesterId).HasColumnName("semester_id");
+            entity.Property(e => e.UseQuestionnaire).HasColumnName("use_questionnaire");
+            entity.Property(e => e.DaysOfWeek).HasColumnName("days_of_week");
+            entity.Property(e => e.FromDate).HasColumnName("from_date");
+            entity.Property(e => e.ThroughDate).HasColumnName("through_date");
+            entity.Property(e => e.OffsetMinutes).HasColumnName("offset_minutes");
+            entity.Property(e => e.GameEnabled).HasColumnName("game_enabled");
+            entity.Property(e => e.SoundEnabled).HasColumnName("sound_enabled");
+            entity.Property(e => e.MelodyId).HasColumnName("melody_id");
+            entity.Property(e => e.VibrationEnabled).HasColumnName("vibration_enabled");
+            entity.Property(e => e.RepeatEnabled).HasColumnName("repeat_enabled");
+            entity.Property(e => e.RepeatIntervalSeconds).HasColumnName("repeat_interval_seconds");
+            entity.Property(e => e.RepeatMaxCount).HasColumnName("repeat_max_count");
+            entity.Property(e => e.SnoozeSeconds).HasColumnName("snooze_seconds");
+            entity.Property(e => e.FlashlightBlink).HasColumnName("flashlight_blink");
+            entity.HasOne(e => e.Melody).WithMany().HasForeignKey(e => e.MelodyId).OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne<UserEvent>().WithOne().HasForeignKey<Alarm>(e => e.Id);
+        });
+
         mb.Entity<AcademicUnit>(entity =>
         {
             entity.ToTable("AcademicUnit");
@@ -108,6 +145,8 @@ public class IspuAlarmContext : DbContext
         mb.Entity<Game>(entity =>
         {
             entity.ToTable("Game");
+            entity.Property(e => e.ResultType).HasColumnName("result_type");
+            entity.Property(e => e.HigherIsBetter).HasColumnName("higher_is_better");
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Name).HasColumnName("name");
@@ -118,6 +157,7 @@ public class IspuAlarmContext : DbContext
         mb.Entity<Questionnaire>(entity =>
         {
             entity.ToTable("Questionnaire");
+            entity.Property(e => e.Gender).HasColumnName("gender");
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedNever();
             entity.Property(e => e.Role).HasColumnName("role");
@@ -226,7 +266,7 @@ public class IspuAlarmContext : DbContext
             entity.Property(e => e.Note).HasColumnName("note");
             entity.Property(e => e.IsPartial).HasColumnName("is_partial");
             entity.Property(e => e.SourceText).HasColumnName("source_text");
-            entity.HasOne(e => e.Subject).WithMany(e => e.Lessons).HasForeignKey(e => e.SubjectId).OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.Subject).WithMany(e => e.Lessons).HasForeignKey(e => e.SubjectId).OnDelete(DeleteBehavior.SetNull);
             entity.HasOne(e => e.LessonType).WithMany(e => e.Lessons).HasForeignKey(e => e.LessonTypeId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne(e => e.WeekDay).WithMany(e => e.Lessons).HasForeignKey(e => e.WeekDayId).OnDelete(DeleteBehavior.NoAction);
             entity.HasOne(e => e.Timeslot).WithMany(e => e.Lessons).HasForeignKey(e => e.TimeslotId).OnDelete(DeleteBehavior.NoAction);
@@ -246,7 +286,7 @@ public class IspuAlarmContext : DbContext
             .HasMany(l => l.AcademicUnits).WithMany(u => u.Lessons)
             .UsingEntity<Dictionary<string, object>>("LessonAcademicUnit",
                 right => right.HasOne<AcademicUnit>().WithMany()
-                    .HasForeignKey("academic_unit_id").OnDelete(DeleteBehavior.Restrict),
+                    .HasForeignKey("academic_unit_id").OnDelete(DeleteBehavior.Cascade),
                 left => left.HasOne<Lesson>().WithMany()
                     .HasForeignKey("lesson_id").OnDelete(DeleteBehavior.Cascade),
                 join =>

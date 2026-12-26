@@ -30,4 +30,16 @@ values (1, 'лек.'),
        (8, 'к.раб.'),
        (9, 'к.пр.'),
        (10, 'практ.'),
-       (11, 'др.');
+       (11, 'др.'),
+       (12, 'д.зач.');
+
+insert into ScheduleType(category, source_label)
+values ('лекционное', 'лекционное'),
+       ('постоянное', 'постоянное'),
+       ('зачетов', 'зачетов'),
+       ('экзаменов', 'экзаменов');
+
+insert into Semester(start_year, term)
+select cast(strftime('%Y', 'now', 'localtime') as integer) -
+       (strftime('%m', 'now', 'localtime') < '09'), term
+from (select 1 as term union all select 2);

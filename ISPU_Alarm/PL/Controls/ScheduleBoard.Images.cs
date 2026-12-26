@@ -1,7 +1,7 @@
 using ISPU_Alarm.PL.ViewModels;
 using BoardImage = Microsoft.Maui.Graphics.IImage;
 
-namespace ISPU_Alarm.PL.Helpers;
+namespace ISPU_Alarm.PL.Controls;
 
 internal sealed partial class ScheduleBoard
 {

@@ -34,6 +34,7 @@ public class QuestionnaireService : IQuestionnaireService
         return new QuestionnaireDto
         {
             Id = entity.Id,
+            Gender = entity.Gender,
             Role = entity.Role,
             IsSaved = entity.Role is "student" or "teacher",
             TargetText = target,
@@ -143,6 +144,7 @@ public class QuestionnaireService : IQuestionnaireService
 
     private static void Apply(QuestionnaireDto dto, Questionnaire entity)
     {
+        if (dto.Gender != null) entity.Gender = dto.Gender;
         entity.Role = dto.Role!;
         entity.TravelMinutes = dto.TravelMinutes;
         entity.GetReadyMinutes = dto.GetReadyMinutes;

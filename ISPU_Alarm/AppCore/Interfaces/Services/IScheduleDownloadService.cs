@@ -6,6 +6,8 @@ public interface IScheduleDownloadService
 {
     Task<DownloadSemestersDto> GetDownloadSemestersAsync();
     Task SelectSemesterAsync(int? id);
+    Task RestoreImportAsync(int semesterId, int importId, CancellationToken token = default);
+    Task DeleteImportsAsync(IReadOnlyList<int> imports, CancellationToken token = default);
     Task<int> RestoreAsync(string scheduleType, bool isTeacher, string target, CancellationToken token = default);
     Task<List<ScheduleHistoryDto>> GetHistoryAsync();
 

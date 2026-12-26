@@ -15,7 +15,9 @@ public class ScheduleService : IScheduleService
         _dbFactory = dbFactory;
     }
 
-    public async Task<CalendarDto> GetCalendarAsync(DateOnly start, int days)
+    public async Task<CalendarDto> GetCalendarAsync(DateOnly start, int days,
+        SemesterDto? semester = null, IReadOnlyList<ScheduleDownloadDto>? sources = null,
+        IReadOnlyList<ScheduleDownloadDto>? mine = null)
     {
         if (days is not (3 or 7 or 14) || start.Year is < 2 or > 9998)
             throw new ArgumentOutOfRangeException(nameof(days), "Недопустимый период расписания.");
@@ -30,8 +32,11 @@ public class ScheduleService : IScheduleService
         rows.AddRange(slots.Select(s => new CalendarRowDto(s.Id, s.StartTime, s.EndTime)));
         for (int hour = 21; hour < 28; hour++) Hour(hour);
         var from = start.ToDateTime(new TimeOnly(4, 0));
-        var events = await db.ScheduleView.GetPersonalEventsAsync();
-        return new(rows, events.SelectMany(e => PersonalCalendar.Read(e, from, from.AddDays(days))).ToList());
+        var events = await db.ScheduleView.GetCalendarEventsAsync();
+        var rules = await db.ScheduleView.GetAlarmRulesAsync();
+        var pauses = rules.Count == 0 ? new List<EventPause>() : await db.ScheduleView.GetAlarmPausesAsync();
+        return PersonalCalendar.Build(rows, events, rules, pauses, from, from.AddDays(days),
+            semester, sources ?? [], mine ?? []);
     }
 
     public async Task<ScheduleViewDto> GetScheduleViewAsync()
@@ -69,8 +74,8 @@ public class ScheduleService : IScheduleService
         short weekNumber = 1)
     {
         await using var db = _dbFactory.Create();
-        var lessons = await db.Lessons.GetLessonsAsync(academicUnitId, teacherId, weekNumber,
-            await SemesterCalendar.SelectedAsync(db.ScheduleView));
+        var semesterId = await SemesterCalendar.SelectedAsync(db.ScheduleView);
+        var lessons = await db.Lessons.GetLessonsAsync(academicUnitId, teacherId, weekNumber, semesterId);
 
         var subjects = (await db.Subjects.GetListAsync()).ToDictionary(s => s.Id);
         var lessonTypes = (await db.LessonTypes.GetListAsync()).ToDictionary(t => t.Id);
@@ -86,6 +91,7 @@ public class ScheduleService : IScheduleService
                 return new LessonDto
                 {
                     Id = l.Id,
+                    SemesterId = semesterId,
                     TimeslotId = l.TimeslotId,
                     WeekDayId = l.WeekDayId,
                     WeekNumber = l.WeekNumber,
@@ -101,10 +107,10 @@ public class ScheduleService : IScheduleService
                         .ToList(),
                     SubjectId = l.SubjectId,
                     Note = l.Note,
-                    SubjectName = l.IsPartial ? l.SourceText : l.SubjectId.HasValue &&
+                    SubjectName = l.IsPartial ? l.SourceText : l.Subject?.Name ?? (l.SubjectId.HasValue &&
                                   subjects.TryGetValue(l.SubjectId.Value, out var s)
                         ? s.Name
-                        : null,
+                        : null),
                     TeacherName = string.Join(", ", l.Teachers
                         .OrderBy(t => t.Name)
                         .Select(t => t.Name)
@@ -139,7 +145,7 @@ public class ScheduleService : IScheduleService
 
         await ApplyAsync(db, lesson, entity);
         await db.Lessons.CreateAsync(entity);
-        await db.SaveAsync();
+        await SavePlacementAsync(db, lesson, entity);
 
         lesson.Id = entity.Id;
         return lesson;
@@ -162,7 +168,14 @@ public class ScheduleService : IScheduleService
         ue.Title = subject?.Name ?? "Занятие";
         ue.UpdatedAt = DateTime.UtcNow;
 
-        await db.SaveAsync();
+        await SavePlacementAsync(db, lesson, existing);
+    }
+
+    private static async Task SavePlacementAsync(IDbRepository db, LessonDto dto, Lesson entity)
+    {
+        int semester = dto.SemesterId ?? await SemesterCalendar.SelectedAsync(db.ScheduleView)
+            ?? throw new ArgumentException("Укажите семестр.");
+        await db.Lessons.SavePlacementAsync(entity, semester, dto.ScheduleType?.Trim());
     }
 
     public async Task DeleteLessonAsync(int lessonId)
@@ -187,8 +200,10 @@ public class ScheduleService : IScheduleService
     private static void ValidateLesson(LessonDto lesson)
     {
         ArgumentNullException.ThrowIfNull(lesson);
-        if (lesson.AcademicUnitIds is not { Count: > 0 } || lesson.AcademicUnitIds.Any(id => id <= 0))
-            throw new ArgumentException("Укажите группу.");
+        if (lesson.AcademicUnitIds == null || lesson.TeacherIds == null ||
+            lesson.AcademicUnitIds.Count + lesson.TeacherIds.Count == 0 ||
+            lesson.AcademicUnitIds.Any(id => id <= 0) || lesson.TeacherIds.Any(id => id <= 0))
+            throw new ArgumentException("Укажите группу или преподавателя.");
         if (lesson.WeekDayId is not (>= 1 and <= 7) || lesson.TimeslotId is not (>= 1 and <= 7)
             || lesson.WeekNumber is not (1 or 2))
             throw new ArgumentException("Укажите день недели, время и номер недели.");

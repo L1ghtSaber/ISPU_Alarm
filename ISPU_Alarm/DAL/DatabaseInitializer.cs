@@ -4,7 +4,7 @@ namespace ISPU_Alarm.DAL;
 
 public static class DatabaseInitializer
 {
-    private const int SchemaVersion = 7;
+    private const int SchemaVersion = 8;
 
     public static void Initialize(string connectionString)
     {
@@ -32,20 +32,19 @@ public static class DatabaseInitializer
 
         var version = Convert.ToInt32(Scalar("pragma user_version"));
         if (version == SchemaVersion) return;
+        if (version != 0)
+            throw new InvalidOperationException("Для редактора требуется новая база данных. Существующая база не изменена.");
 
         using var transaction = connection.BeginTransaction();
         command.Transaction = transaction;
         if (Convert.ToInt32(Scalar("pragma user_version")) != version)
             throw new InvalidOperationException("Схема уже обновляется. Повторите запуск.");
-        if (version == 0)
-        {
-            if (Scalar("select 1 from sqlite_master where type='table' and name not like 'sqlite_%' limit 1") != null)
-                throw new InvalidOperationException("Обнаружена непустая база данных без версии схемы.");
-            Run("01_create_tables.sql");
-            Run("02_create_triggers.sql");
-            Run("03_create_indexes.sql");
-            Run("04_seed_data.sql");
-        }
+        if (Scalar("select 1 from sqlite_master where type='table' and name not like 'sqlite_%' limit 1") != null)
+            throw new InvalidOperationException("Обнаружена непустая база данных без версии схемы.");
+        Run("01_create_tables.sql");
+        Run("02_create_triggers.sql");
+        Run("03_create_indexes.sql");
+        Run("04_seed_data.sql");
 
         if (Scalar("pragma foreign_key_check") is { } table)
             throw new InvalidOperationException($"Нарушена связь в таблице {table}. Обновление отменено.");

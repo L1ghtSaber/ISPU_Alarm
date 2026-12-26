@@ -12,34 +12,49 @@ internal static class ScheduleImportReader
         using var cmd = db.CreateCommand();
         cmd.Parameters.AddWithValue("$semester", semesterId);
         cmd.CommandText = """
-            select p.id, t.source_label, i.requested_role, i.target, i.accepted_partial,
-                   json_extract(p.selection_json,'$.id'), json_extract(p.selection_json,'$.faculty'),
-                   json_extract(p.selection_json,'$.subgroup'), s.source_header, s.start_date, s.end_date,
-                   s.first_academic_week, l.week_number, l.week_day_id, l.timeslot_id, sl.occurrence_date,
-                   coalesce(r.starts_at,cast(substr(ts.start_time,1,2) as integer)*60+cast(substr(ts.start_time,4,2) as integer)),
-                   coalesce(r.ends_at,cast(substr(ts.end_time,1,2) as integer)*60+cast(substr(ts.end_time,4,2) as integer)),
-                   r.row_span, coalesce(json_extract(r.parsed_json,'$.continuation'),0), r.raw_text,
-                   coalesce(sub.name,''), coalesce(lt.name,''), coalesce(l.note,''),
-                   (select group_concat(a.full_name,char(31)) from LessonAcademicUnit la
-                    join AcademicUnit a on a.id=la.academic_unit_id where la.lesson_id=l.id),
-                   (select group_concat(te.name,char(31)) from LessonTeacher x
-                    join Teacher te on te.id=x.teacher_id where x.lesson_id=l.id),
-                   (select group_concat(c.name,', ') from LessonClassroom lc
-                    join Classroom c on c.id=lc.classroom_id where lc.lesson_id=l.id), l.is_partial, coalesce(l.source_text,r.raw_text), l.id
-            from SchedulePageSource p
-            join Schedule s on s.id=p.schedule_id
+            select s.id, t.source_label, case when s.teacher_id is null then 'student' else 'teacher' end,
+                   coalesce(owner.full_name, lecturer.name), max(l.is_partial) over (partition by s.id),
+                   json_extract(identity_source.selection_json,'$.id'), json_extract(identity_source.selection_json,'$.faculty'),
+                   coalesce(json_extract(identity_source.selection_json,'$.subgroup'),owner.sub_number),
+                   s.source_header, s.start_date, s.end_date, s.first_academic_week,
+                   l.week_number, l.week_day_id, l.timeslot_id, sl.occurrence_date,
+                   coalesce(sl.starts_at,cast(substr(ts.start_time,1,2) as integer)*60+cast(substr(ts.start_time,4,2) as integer)),
+                   coalesce(sl.ends_at,cast(substr(ts.end_time,1,2) as integer)*60+cast(substr(ts.end_time,4,2) as integer)),
+                   sl.row_span, sl.continuation, coalesce(l.source_text,e.title),
+                   coalesce(sh.name,sub.name,'???'), coalesce(lt.name,''), coalesce(l.note,''),
+                   (select group_concat(coalesce(h.name,a.full_name),char(31)) from LessonAcademicUnit la
+                    join AcademicUnit a on a.id=la.academic_unit_id
+                    left join AcademicUnitHistory h on h.academic_unit_id=a.id and h.semester_id=s.semester_id
+                    where la.lesson_id=l.id),
+                   (select group_concat(coalesce(h.name,te.name),char(31)) from LessonTeacher x
+                    join Teacher te on te.id=x.teacher_id
+                    left join TeacherHistory h on h.teacher_id=te.id and h.semester_id=s.semester_id
+                    where x.lesson_id=l.id),
+                   (select group_concat(coalesce(h.name,c.name),', ') from LessonClassroom lc
+                    join Classroom c on c.id=lc.classroom_id
+                    left join ClassroomHistory h on h.classroom_id=c.id and h.semester_id=s.semester_id
+                    where lc.lesson_id=l.id), l.is_partial, coalesce(l.source_text,e.title), l.id
+            from ActiveScheduleLesson v
+            join Schedule s on s.id=v.schedule_id
+            join Schedule identity_source on identity_source.id=coalesce((
+                select x.id from Schedule x
+                where x.semester_id=s.semester_id and x.source=s.source
+                  and x.academic_unit_id is s.academic_unit_id and x.teacher_id is s.teacher_id
+                  and json_extract(x.selection_json,'$.id') is not null
+                order by x.id desc limit 1),s.id)
+            join ScheduleLesson sl on sl.id=v.link_id
             join ScheduleType t on t.id=s.schedule_type_id
-            join RAW_ScheduleImport i on i.id=p.import_id
-            join RAW_Lesson r on r.page_id=p.id
-            join ScheduleLesson sl on sl.raw_lesson_id=r.id
+            left join AcademicUnit owner on owner.id=s.academic_unit_id
+            left join Teacher lecturer on lecturer.id=s.teacher_id
             left join LessonOverride change on change.lesson_id=sl.lesson_id
             join Lesson l on l.id=coalesce(change.replacement_event_id,sl.lesson_id)
             join UserEvent e on e.id=l.id
             join Timeslot ts on ts.id=l.timeslot_id
             left join Subject sub on sub.id=l.subject_id
             left join LessonType lt on lt.id=l.lesson_type_id
-            where coalesce(change.hidden,0)=0 and s.semester_id=$semester and p.is_active=1 and e.enabled=1 and (i.status='ok' or i.accepted_partial=1)
-            order by p.id desc, sl.occurrence_date, l.week_number, l.week_day_id, l.timeslot_id, r.part
+            left join SubjectHistory sh on sh.subject_id=sub.id and sh.semester_id=s.semester_id
+            where coalesce(change.hidden,0)=0 and s.semester_id=$semester and e.enabled=1
+            order by s.id desc, sl.occurrence_date, l.week_number, l.week_day_id, l.timeslot_id, sl.part, l.id
             """;
         using var reader = cmd.ExecuteReader();
         string? Text(int i) => reader.IsDBNull(i) ? null : reader.GetString(i);

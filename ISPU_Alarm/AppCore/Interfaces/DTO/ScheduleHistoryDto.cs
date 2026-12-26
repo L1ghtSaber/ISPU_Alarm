@@ -26,6 +26,11 @@ public sealed class ScheduleHistoryDto
     public string? Role { get; set; }
     public DateTime FetchedAt { get; set; }
     public string Status { get; set; } = "";
+    public bool IsActive { get; set; }
+    public int? StudyYear { get; set; }
+    public int LessonCount { get; set; }
+    public int FullCount { get; set; }
+    public int PartialCount { get; set; }
     public int PageCount { get; set; }
     public string? Error { get; set; }
 }

@@ -13,13 +13,32 @@ internal sealed class ScheduleImportRepository(string connectionString) : ISched
         return ScheduleImportReader.Read(db, semesterId);
     });
 
-    public Task RestoreAsync(int semesterId, IReadOnlyList<int> imports, CancellationToken token) => Task.Run(() =>
+    public Task DeleteImportsAsync(IReadOnlyList<int> imports, CancellationToken token) => Task.Run(() =>
+    {
+        using var db = new SqliteConnection(connectionString);
+        db.Open();
+        using var transaction = db.BeginTransaction();
+        using var command = db.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "delete from RAW_ScheduleImport where id=$id";
+        var id = command.Parameters.Add("$id", SqliteType.Integer);
+        foreach (int batch in imports.Distinct())
+        {
+            token.ThrowIfCancellationRequested();
+            id.Value = batch;
+            if (command.ExecuteNonQuery() != 1) throw new InvalidOperationException("История изменилась.");
+        }
+        token.ThrowIfCancellationRequested();
+        transaction.Commit();
+    }, token);
+
+    public Task RestoreAsync(int semesterId, IReadOnlyList<int> imports, ShouldDisableObsoleteLesson disable, CancellationToken token) => Task.Run(() =>
     {
         using var db = new SqliteConnection(connectionString);
         db.Open();
         using var transaction = db.BeginTransaction();
         var writer = new ScheduleImportWriter(db, transaction, token);
-        foreach (int batch in imports) writer.Restore(semesterId, batch);
+        foreach (int batch in imports) writer.Restore(semesterId, batch, disable);
         token.ThrowIfCancellationRequested();
         transaction.Commit();
     }, token);

@@ -6,6 +6,7 @@ create index ix_teacher_lesson on LessonTeacher (teacher_id, lesson_id);
 
 create index ix_classroom_lesson on LessonClassroom (classroom_id, lesson_id);
 
+create index ix_alarm_melody on Alarm (melody_id);
 create index ix_alarm_anchor on Alarm (anchor_event_id);
 
 create index ix_pause on EventPause (event_id, from_date, through_date);
@@ -39,3 +40,24 @@ create index ix_raw_page on RAW_Lesson (page_id, import_id);
 create index ix_raw_import on RAW_Lesson (import_id);
 
 create index ix_source_lesson on ScheduleLesson (lesson_id, occurrence_date);
+
+create index ix_subject_id_history on SubjectHistory (subject_id);
+
+create index ix_teacher_id_history on TeacherHistory (teacher_id);
+
+create index ix_classroom_id_history on ClassroomHistory (classroom_id);
+
+create index ix_academic_unit_id_history on AcademicUnitHistory (academic_unit_id);
+
+create unique index ix_schedule_lesson on ScheduleLesson (schedule_id, lesson_id, ifnull(occurrence_date, ''));
+create index ix_schedule_raw on ScheduleLesson (raw_lesson_id);
+create index ix_schedule_unit on Schedule (academic_unit_id);
+create index ix_schedule_teacher on Schedule (teacher_id);
+create index ix_page_schedule on SchedulePageSource (schedule_id, is_active);
+create index ix_lesson_subject on Lesson (subject_id);
+create index ix_lesson_type on Lesson (lesson_type_id);
+create index ix_teacher_name on Teacher (name);
+create index ix_alarm_semester on Alarm (semester_id);
+create index ix_timing_start on EventTiming (one_time_start) where is_recurring = 0;
+create index ix_game_start on AllGameRecord (started_at);
+

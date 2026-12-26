@@ -185,7 +185,7 @@ end;
 create trigger SchedulePageSource_coverage_insert
     before insert
     on SchedulePageSource
-    when not exists(select 1
+    when new.schedule_id is not null and not exists(select 1
                     from RAW_ScheduleImport i
                              join Schedule s on s.id = new.schedule_id
                     where i.id = new.import_id
@@ -200,7 +200,7 @@ end;
 create trigger SchedulePageSource_coverage_update
     before update
     on SchedulePageSource
-    when not exists(select 1
+    when new.schedule_id is not null and not exists(select 1
                     from RAW_ScheduleImport i
                              join Schedule s on s.id = new.schedule_id
                     where i.id = new.import_id
@@ -213,31 +213,29 @@ begin
 end;
 
 create trigger ScheduleLesson_partial_insert
-    before insert
-    on ScheduleLesson
-    when exists(select 1
-                from RAW_Lesson r
-                         join RAW_ScheduleImport i on i.id = r.import_id
-                where r.id = new.raw_lesson_id
-                  and r.page_id is not null
-                  and (i.status not in ('ok', 'partial') or (i.status = 'partial' and i.accepted_partial = 0)
-                    or (r.parse_status <> 'ok' and i.accepted_partial = 0)))
+    before insert on ScheduleLesson
+    when new.raw_lesson_id is not null and not exists(
+        select 1 from RAW_Lesson r
+                 join SchedulePageSource p on p.id = r.page_id
+                 join RAW_ScheduleImport i on i.id = r.import_id
+        where r.id = new.raw_lesson_id and p.schedule_id = new.schedule_id
+          and p.is_active = 1 and (i.status = 'ok' or i.accepted_partial = 1)
+          and (r.parse_status = 'ok' or (r.parse_status = 'partial' and i.accepted_partial = 1)))
 begin
-    select raise(abort, 'Частичный импорт требует подтверждения.');
+    select raise(abort, 'Проверьте источник занятия и подтверждение частичного импорта.');
 end;
 
 create trigger ScheduleLesson_partial_update
-    before update
-    on ScheduleLesson
-    when exists(select 1
-                from RAW_Lesson r
-                         join RAW_ScheduleImport i on i.id = r.import_id
-                where r.id = new.raw_lesson_id
-                  and r.page_id is not null
-                  and (i.status not in ('ok', 'partial') or (i.status = 'partial' and i.accepted_partial = 0)
-                    or (r.parse_status <> 'ok' and i.accepted_partial = 0)))
+    before update of schedule_id, raw_lesson_id on ScheduleLesson
+    when new.raw_lesson_id is not null and not exists(
+        select 1 from RAW_Lesson r
+                 join SchedulePageSource p on p.id = r.page_id
+                 join RAW_ScheduleImport i on i.id = r.import_id
+        where r.id = new.raw_lesson_id and p.schedule_id = new.schedule_id
+          and p.is_active = 1 and (i.status = 'ok' or i.accepted_partial = 1)
+          and (r.parse_status = 'ok' or (r.parse_status = 'partial' and i.accepted_partial = 1)))
 begin
-    select raise(abort, 'Частичный импорт требует подтверждения.');
+    select raise(abort, 'Проверьте источник занятия и подтверждение частичного импорта.');
 end;
 
 create trigger game_action_kind
@@ -265,13 +263,202 @@ begin
 end;
 
 create trigger protected_schedule
-    before update of semester_id,schedule_type_id,teacher_id,academic_unit_id
+    before update of semester_id,source,schedule_type_id,teacher_id,academic_unit_id
     on Schedule
-    when exists(select 1
-                from SchedulePageSource
-                where schedule_id = old.id)
-        and (new.semester_id <> old.semester_id or new.schedule_type_id <> old.schedule_type_id
+    when (exists(select 1 from SchedulePageSource where schedule_id = old.id)
+          or exists(select 1 from ScheduleLesson where schedule_id = old.id))
+        and (new.source <> old.source or new.semester_id <> old.semester_id or new.schedule_type_id <> old.schedule_type_id
             or new.teacher_id is not old.teacher_id or new.academic_unit_id is not old.academic_unit_id)
 begin
     select raise(abort, 'Создайте отдельное расписание для другого семестра или владельца.');
+end;
+
+create trigger Subject_history
+    before update of name on Subject
+    when old.name <> new.name
+begin
+    insert into SubjectHistory(semester_id, subject_id, name)
+    select id, old.id, old.name from PastSemester where true
+    on conflict do nothing;
+end;
+
+create trigger Teacher_history
+    before update of name on Teacher
+    when old.name <> new.name
+begin
+    insert into TeacherHistory(semester_id, teacher_id, name)
+    select id, old.id, old.name from PastSemester where true
+    on conflict do nothing;
+end;
+
+create trigger Classroom_history
+    before update of name on Classroom
+    when old.name <> new.name
+begin
+    insert into ClassroomHistory(semester_id, classroom_id, name)
+    select id, old.id, old.name from PastSemester where true
+    on conflict do nothing;
+end;
+
+create trigger AcademicUnit_history
+    before update of full_name on AcademicUnit
+    when old.full_name <> new.full_name
+begin
+    insert into AcademicUnitHistory(semester_id, academic_unit_id, name)
+    select id, old.id, old.full_name from PastSemester where true
+    on conflict do nothing;
+end;
+
+create trigger Teacher_delete
+    before delete on Teacher
+begin
+    select raise(abort, 'Сначала измените владельца в анкете.')
+    where exists(select 1 from Questionnaire where teacher_id = old.id);
+
+    delete from UserEvent
+    where id in (select x.lesson_id from LessonTeacher x
+                 where x.teacher_id = old.id
+                   and not exists(select 1 from LessonTeacher y
+                                  where y.lesson_id = x.lesson_id and y.teacher_id <> old.id)
+                   and not exists(select 1 from LessonAcademicUnit z where z.lesson_id = x.lesson_id));
+end;
+
+create trigger AcademicUnit_delete
+    before delete on AcademicUnit
+begin
+    select raise(abort, 'Сначала измените владельца в анкете.')
+    where exists(select 1 from Questionnaire where academic_unit_id = old.id);
+
+    delete from UserEvent
+    where id in (select x.lesson_id from LessonAcademicUnit x
+                 where x.academic_unit_id = old.id
+                   and not exists(select 1 from LessonAcademicUnit y
+                                  where y.lesson_id = x.lesson_id and y.academic_unit_id <> old.id)
+                   and not exists(select 1 from LessonTeacher z where z.lesson_id = x.lesson_id));
+end;
+
+create trigger Schedule_detach
+    before delete on Schedule
+begin
+    update SchedulePageSource set is_active = 0 where schedule_id = old.id;
+end;
+
+create trigger SchedulePageSource_required
+    before insert on SchedulePageSource when new.schedule_id is null
+begin
+    select raise(abort, 'Укажите расписание страницы.');
+end;
+
+create trigger Lesson_moved
+    after update of timeslot_id, week_day_id, week_number on Lesson
+    when old.timeslot_id <> new.timeslot_id or old.week_day_id <> new.week_day_id
+        or old.week_number <> new.week_number
+begin
+    update ScheduleLesson set starts_at = null, ends_at = null, row_span = 1, continuation = 0,
+        occurrence_date = case when old.week_day_id = new.week_day_id and old.week_number = new.week_number
+                               then occurrence_date end
+    where lesson_id = new.id;
+end;
+
+create trigger alarm_anchor_lost
+    before delete on UserEvent
+    when old.kind <> 'alarm'
+begin
+    update UserEvent set enabled = 0, updated_at = current_timestamp
+    where id in (select id from Alarm where anchor_event_id = old.id);
+    update Alarm set anchor_event_id = null, lost_anchor = 1 where anchor_event_id = old.id;
+end;
+
+create trigger alarm_anchor_required
+    before update of enabled on UserEvent
+    when new.enabled = 1 and exists(select 1 from Alarm where id = new.id and lost_anchor = 1)
+begin
+    select raise(abort, 'Выберите новый источник будильника.');
+end;
+
+create trigger alarm_new_anchor
+    before insert on Alarm when new.lost_anchor = 1
+begin
+    select raise(abort, 'Укажите источник будильника.');
+end;
+
+create trigger alarm_disabled_anchor
+    before update on Alarm when new.lost_anchor = 1 and exists(
+        select 1 from UserEvent where id = new.id and enabled = 1)
+begin
+    select raise(abort, 'Укажите источник будильника.');
+end;
+
+create trigger AcademicUnit_unlink
+    after delete on AcademicUnit
+    when old.sub_number is null
+begin
+    delete from ScheduleLesson
+    where schedule_id in (select s.id from Schedule s join AcademicUnit u on u.id = s.academic_unit_id
+                          where u.study_year = old.study_year and u.name = old.name and u.sub_number is not null)
+      and not exists(select 1 from Schedule s join LessonOwner o on o.academic_unit_id = s.academic_unit_id
+                     where s.id = ScheduleLesson.schedule_id and o.lesson_id = ScheduleLesson.lesson_id);
+end;
+
+create trigger fixed_raw_lesson
+    before update on RAW_Lesson
+    when exists(select 1 from RAW_ScheduleImport where id = old.import_id and status <> 'pending')
+begin
+    select raise(abort, 'Исходное занятие сохранённой загрузки изменять нельзя.');
+end;
+
+create trigger fixed_page_content
+    before update of import_id, page_key, selection_json, status, error on SchedulePageSource
+    when exists(select 1 from RAW_ScheduleImport where id = old.import_id and status <> 'pending')
+begin
+    select raise(abort, 'Содержимое сохранённой страницы изменять нельзя.');
+end;
+
+create trigger fixed_import_content
+    before update of source_url, target, fetched_at, study_year, parser_version, error on RAW_ScheduleImport
+    when old.status <> 'pending'
+begin
+    select raise(abort, 'Исходные данные загрузки изменять нельзя.');
+end;
+
+create trigger ScheduleLesson_context_insert
+    before insert on ScheduleLesson
+    when exists(select 1 from ScheduleLesson x
+                join Schedule s on s.id = x.schedule_id
+                join Schedule target on target.id = new.schedule_id
+                where x.lesson_id = new.lesson_id
+                  and (s.semester_id <> target.semester_id or s.source <> target.source
+                       or s.schedule_type_id <> target.schedule_type_id))
+begin
+    select raise(abort, 'Одно занятие должно относиться к одному семестру, источнику и виду расписания.');
+end;
+
+create trigger EventException_kind_insert
+    before insert on EventException
+    when new.action = 'replace' and
+         (select kind from UserEvent where id = new.event_id) <>
+         (select kind from UserEvent where id = new.replacement_event_id)
+begin
+    select raise(abort, 'Тип замены должен совпадать с типом события.');
+end;
+
+create trigger ScheduleLesson_context_update
+    before update on ScheduleLesson
+    when exists(select 1 from ScheduleLesson x
+                join Schedule s on s.id = x.schedule_id
+                join Schedule target on target.id = new.schedule_id
+                where x.lesson_id = new.lesson_id
+                  and (s.semester_id <> target.semester_id or s.source <> target.source
+                       or s.schedule_type_id <> target.schedule_type_id))
+begin
+    select raise(abort, 'Одно занятие должно относиться к одному семестру, источнику и виду расписания.');
+end;
+
+create trigger EventException_kind_update
+    before update on EventException
+    when new.action = 'replace' and
+         (select kind from UserEvent where id = new.event_id) <>
+         (select kind from UserEvent where id = new.replacement_event_id)
+begin
+    select raise(abort, 'Тип замены должен совпадать с типом события.');
 end;

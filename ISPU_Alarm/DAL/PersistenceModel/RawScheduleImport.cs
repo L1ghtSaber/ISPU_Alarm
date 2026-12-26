@@ -2,6 +2,7 @@ namespace ISPU_Alarm.DAL.PersistenceModel;
 
 internal sealed class RawScheduleImport
 {
+    public int? StudyYear { get; set; }
     public int Id { get; set; }
     public string SourceUrl { get; set; } = "";
     public int? SemesterId { get; set; }

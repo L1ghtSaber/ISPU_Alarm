@@ -2,8 +2,9 @@ using ISPU_Alarm.PL.ViewModels;
 using ISPU_Alarm.AppCore.Interfaces;
 using CanvasFont = Microsoft.Maui.Graphics.Font;
 using ISPU_Alarm.AppCore.Helpers;
+using ISPU_Alarm.PL.Helpers;
 
-namespace ISPU_Alarm.PL.Helpers;
+namespace ISPU_Alarm.PL.Controls;
 
 #if ANDROID
 using A = Android.Graphics;
@@ -56,13 +57,13 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
         Drawable = this;
         SizeChanged += (_, _) =>
         {
-            if (_layout != null && Math.Abs(_w - Math.Max(158, ((float)Width - Rail) / _model.Days)) > 0.001f)
+            if (_layout != null && Math.Abs(_w - Math.Max(_model.IsPreview ? 1 : 158, ((float)Width - Rail) / _model.Days)) > 0.001f)
                 _measure = true;
             ResetLabels();
             Invalidate();
         };
         AttachGestures();
-        Loaded += LoadIcons;
+        if (!model.IsPreview) Loaded += LoadIcons;
         Unloaded += ReleaseIcons;
 #if ANDROID
         Unloaded += (_, _) => ReleaseText();
@@ -74,15 +75,17 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
     {
         ResetLabels();
         _layout = new(_model.Days, _model.Calendar.Rows.Count, _model.Blocks);
+        PrepareMarks();
         _measure = true;
         _initial |= reset;
         _hits.Clear();
+        _alarmHits.Clear();
         Invalidate();
     }
 
     private void Clamp()
     {
-        _x = Math.Clamp(_x, 0, Math.Max(0, _model.Days * _w - Math.Max(0, (float)Width - Rail) / _zoom));
+        _x = _model.IsPreview ? 0 : Math.Clamp(_x, 0, Math.Max(0, _model.Days * _w - Math.Max(0, (float)Width - Rail) / _zoom));
         _y = Math.Clamp(_y, 0, Math.Max(0, _offsets[^1] - Math.Max(0, (float)Height - Header) / _zoom));
     }
 
@@ -90,6 +93,7 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
 
     private void ZoomAt(float factor, float x, float y)
     {
+        if (_model.IsPreview) return;
         float old = _zoom;
         x = Math.Max(0, x - Rail);
         y = Math.Max(0, y - Header);
@@ -100,6 +104,7 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
         Reflow(position, y / _zoom);
         Clamp();
         _hits.Clear();
+        _alarmHits.Clear();
         Invalidate();
     }
 
@@ -126,7 +131,7 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
         if (_layout == null) return;
         _measure = false;
         float oldWidth = _w;
-        _w = Math.Max(158, ((float)Width - Rail) / _model.Days);
+        _w = Math.Max(_model.IsPreview ? 1 : 158, ((float)Width - Rail) / _model.Days);
         _rowHeights = new float[_model.Calendar.Rows.Count];
         _textHeight = new float[_rowHeights.Length];
         _actions = new bool[_rowHeights.Length];
@@ -222,6 +227,9 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
                 }
 
                 Wrap(lesson.IsRecognized ? lesson.Subject : lesson.SourceText, 13, true);
+                if (_model.IsPreview && b.First == b.Last &&
+                    b.Item.End - b.Item.Start > _model.Calendar.Rows[b.First].End - _model.Calendar.Rows[b.First].Start)
+                    Wrap($"{b.Item.Start:HH:mm} - {b.Item.End:HH:mm}", 14, true);
                 if (lesson.IsRecognized)
                 {
                     Wrap(b.Item.IsTeacher ? ScheduleLayout.Groups(lesson.Groups) : string.Join(", ", lesson.Teachers),
@@ -237,10 +245,10 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
 
             var extent = _layout.Extents[b];
 
-            float buttons = extent.Top == extent.Bottom ? Button : 0;
+            float buttons = !_model.IsPreview && extent.Top == extent.Bottom ? Button : 0;
 
             float content = lines.Sum(l => l.Height) + 14;
-            _actions[extent.Bottom] = true;
+            _actions[extent.Bottom] = !_model.IsPreview;
             _textHeight[extent.Top] = Math.Max(_textHeight[extent.Top], content);
             float height = content + buttons;
 
@@ -258,7 +266,7 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
         if (_initial)
         {
             _initial = false;
-            _y = _offsets[Math.Min(4, _parts.Length - 1)];
+            _y = _model.IsPreview ? 0 : _offsets[Math.Min(4, _parts.Length - 1)];
             _x = 0;
         }
     }
@@ -270,6 +278,7 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
     private void DrawAt(ICanvas canvas, DateTime now)
     {
         _hits.Clear();
+        _alarmHits.Clear();
         if (_model.Busy || _layout == null || _model.Calendar.Rows.Count == 0 || Width <= 0 || Height <= 0) return;
         var resources = Application.Current?.Resources;
 
@@ -302,9 +311,8 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
         PrepareLabels();
         Clamp();
         canvas.SaveState();
-        float width = (float)Width, height = (float)Height;
-        Color accent = resources != null && resources.TryGetValue("UiStroke", out var stroke) &&
-                       stroke is SolidColorBrush brush
+        float width = (float) Width, height = (float) Height;
+        Color accent = resources != null && resources.TryGetValue("UiStroke", out var stroke) && stroke is SolidColorBrush brush
             ? brush.Color
             : _ink;
         var today = DateOnly.FromDateTime(now.AddHours(-4));
@@ -347,6 +355,8 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
             }
         }
 
+        PaintMarks(canvas, first, last, height, accent);
+
         // шапка и шкала времени рисуются в координатах экрана
         Box(0, 0, Rail, height, _field);
         int active = -1;
@@ -355,7 +365,8 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
             float top = Y(r), bottom = Y(r + 1);
             if (bottom <= Header || top >= height) continue;
             var row = _model.Calendar.Rows[r];
-            if (time >= row.Start && time < row.End) active = r;
+            var start = r == 0 ? row.Start : _model.Calendar.Rows[r - 1].End;
+            if (time >= start && time < row.End) active = r;
             float mid = (top + bottom) / 2;
             DrawLabel(canvas, _times[r], Rail / 2, mid);
             Box(0, bottom - 1, Rail, 1, _grid);
@@ -373,7 +384,7 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
         DrawLabel(canvas, _caption!, Rail / 2, Header / 2);
         Box(0, Header - 1, width, 1, _divider);
         Box(Rail - 1, 0, 1, height, _divider);
-        if (current >= 0 && current < _model.Days && width > Rail && height > Header)
+        if (!_model.IsPreview && current >= 0 && current < _model.Days && width > Rail && height > Header)
         {
             float left = X(current), right = X(current + 1);
             float end = Math.Min(height, Y(_parts.Length));
@@ -406,6 +417,18 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
         if (total > available)
             Box(width - 4, Header + available * _y * _zoom / total, 3, available * available / total,
                 _scroll);
+        
+        // const float border = 2;
+        // const float radius = 6;
+        // canvas.StrokeColor = accent;
+        // canvas.StrokeSize = border;
+        // canvas.DrawRoundedRectangle(
+        //     border / 2,
+        //     border / 2,
+        //     width - border,
+        //     height - border,
+        //     radius);
+        
         canvas.RestoreState();
     }
 
@@ -421,7 +444,7 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
         bool continues = Continues(day, row);
         if (cell.Empty)
         {
-            Icon(canvas, x + width - Target, y + rowHeight - Target, day, row, EditorMode.CREATE, null, _ink);
+            if (!_model.IsPreview) Icon(canvas, x + width - Target, y + rowHeight - Target, day, row, EditorMode.CREATE, null, _ink);
             return;
         }
 
@@ -494,7 +517,7 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
                             remaining += lines[k].Height;
 
                         t = Math.Max(t,
-                            (t + bottom - ActionsHeight - remaining * _zoom) / 2);
+                            (t + bottom - (_model.IsPreview ? 0 : ActionsHeight) - remaining * _zoom) / 2);
 
                         centered = true;
                     }
@@ -594,7 +617,7 @@ canvas.DrawString(line.Text, textX, fallbackBaseline,
                 }
             }
 
-            if (row == extent.Bottom)
+            if (!_model.IsPreview && row == extent.Bottom)
             {
                 float inset = (EmptyHeight - Target) / 2;
                 float buttonY = bottom - Target - 3;

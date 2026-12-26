@@ -3,6 +3,7 @@ namespace ISPU_Alarm.AppCore.Interfaces.DTO;
 public class QuestionnaireDto
 {
     public int Id { get; set; } = 1;
+    public string? Gender { get; set; }
     public string? Role { get; set; }
     public bool IsSaved { get; set; }
     public string? TargetText { get; set; }

@@ -8,8 +8,25 @@ namespace ISPU_Alarm.DAL.Repositories;
 
 internal sealed class ScheduleViewRepository(IspuAlarmContext context) : IScheduleViewRepository
 {
-    public Task<List<UserEvent>> GetPersonalEventsAsync()
-        => context.UserEvents.AsNoTracking().Where(e => e.Enabled && e.Kind == EventKind.PERSONAL)
+    public Task<List<AlarmRuleDto>> GetAlarmRulesAsync()
+        => context.Database.SqlQuery<AlarmRuleDto>($"""
+            select a.id as Id, a.mode as Mode, a.anchor_event_id as AnchorEventId,
+                   a.offset_minutes as OffsetMinutes, a.semester_id as SemesterId,
+                   a.use_questionnaire as UseQuestionnaire, a.days_of_week as DaysOfWeek,
+                   a.from_date as FromDate, a.through_date as ThroughDate,
+                   case a.mode when 'wake_up' then q.wake_up_time when 'homework' then q.start_homework_time
+                        when 'first_lesson' then -(q.travel_minutes+q.get_ready_minutes+q.extra_before_lesson_minutes)
+                   end as ProfileMinutes
+            from Alarm a join UserEvent e on e.id=a.id left join Questionnaire q on q.id=1
+            where e.enabled=1 and e.kind='alarm'
+            """).ToListAsync();
+
+    public Task<List<EventPause>> GetAlarmPausesAsync()
+        => context.Set<EventPause>().AsNoTracking().Where(p => p.Scope == "all_alarms").ToListAsync();
+
+    public Task<List<UserEvent>> GetCalendarEventsAsync()
+        => context.UserEvents.AsNoTracking().Where(e => e.Enabled &&
+            (e.Kind != EventKind.LESSON || e.Pauses.Any() || e.Exceptions.Any()))
             .Include(e => e.Timing).Include(e => e.Pauses).Include(e => e.Exceptions)
             .AsSplitQuery().ToListAsync();
 
@@ -54,10 +71,11 @@ internal sealed class ScheduleViewRepository(IspuAlarmContext context) : ISchedu
                    json_extract(p.selection_json,'$.id') as ExternalId,
                    json_extract(p.selection_json,'$.subgroup') as Subgroup,
                    i.status as Status, i.error as Error,
-                   (select count(*) from SchedulePageSource x where x.import_id=i.id) as PageCount
-            from RAW_ScheduleImport i left join ScheduleType t on t.id=i.schedule_type_id
-            join SchedulePageSource p on p.import_id=i.id and p.is_active=1
-            where (i.status='ok' or i.accepted_partial=1)
+                   i.page_count as PageCount, i.is_active as IsActive, i.study_year as StudyYear,
+                   i.lesson_count as LessonCount, i.full_count as FullCount, i.partial_count as PartialCount
+            from ScheduleHistory i left join ScheduleType t on t.id=i.schedule_type_id
+            left join SchedulePageSource p on p.id=(select x.id from SchedulePageSource x
+                where x.import_id=i.id order by x.is_active desc, x.id limit 1)
             order by i.fetched_at desc, i.id desc
             """).ToListAsync();
 }

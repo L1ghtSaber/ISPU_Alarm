@@ -1,4 +1,5 @@
 using System.Globalization;
+using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.AppCore.DomainModel;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 
@@ -9,21 +10,148 @@ internal static class PersonalCalendar
     private static DateOnly Date(string value) => DateOnly.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
     private static DateTime Time(string value) => DateTime.ParseExact(value, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 
-    internal static IEnumerable<PersonalOccurrenceDto> Read(UserEvent item, DateTime from, DateTime until)
+    private static bool Paused(IEnumerable<EventPause> pauses, DateTime start)
     {
-        if (!item.Enabled || item.Kind != EventKind.PERSONAL || item.Timing is not { } timing) yield break;
+        var day = DateOnly.FromDateTime(start);
+        return pauses.Any(p => Date(p.FromDate) <= day && day <= Date(p.ThroughDate));
+    }
+
+    private static string? ExceptionAt(UserEvent item, DateTime start)
+        => item.Exceptions.FirstOrDefault(e => Time(e.OriginalStart) == start)?.Action;
+
+    private static IEnumerable<(DateTime Start, DateTime End, bool Cancelled)> Read(
+        UserEvent item, DateTime from, DateTime until)
+    {
+        if (!item.Enabled || item.Timing is not { } timing) yield break;
         var zone = timing.TimeZone == "local" ? TimeZoneInfo.Local : TimeZoneInfo.FindSystemTimeZoneById(timing.TimeZone);
         DateTime Local(DateTime value) => zone.Equals(TimeZoneInfo.Local)
             ? value : TimeZoneInfo.ConvertTime(value, zone, TimeZoneInfo.Local);
         foreach (var (start, end) in Intervals(timing, from, until))
         {
-            var date = DateOnly.FromDateTime(start);
-            if (item.Pauses.Any(p => Date(p.FromDate) <= date && date <= Date(p.ThroughDate)) ||
-                item.Exceptions.Any(e => Time(e.OriginalStart) == start)) continue;
+            var action = ExceptionAt(item, start);
+            if (action == "replace") continue;
             var a = Local(start);
-            var b = Local(end);
-            if (a < until && b > from && b > a) yield return new(item.Id, item.Title, item.Description, a, b);
+            var b = item.Kind == EventKind.ALARM ? a : Local(end);
+            if (a < until && (item.Kind == EventKind.ALARM ? a >= from : b > from && b > a))
+                yield return (a, b, action == "skip" || Paused(item.Pauses, start));
         }
+    }
+
+    internal static CalendarDto Build(List<CalendarRowDto> rows, List<UserEvent> events,
+        List<AlarmRuleDto> rules, List<EventPause> pauses, DateTime from, DateTime until,
+        SemesterDto? semester, IReadOnlyList<ScheduleDownloadDto> sources, IReadOnlyList<ScheduleDownloadDto> mine)
+    {
+        var byId = events.ToDictionary(e => e.Id);
+        var personal = new List<PersonalOccurrenceDto>();
+        var alarms = new List<AlarmOccurrenceDto>();
+        var calendar = new CalendarDto(rows, personal) { Alarms = alarms };
+        foreach (var item in events.Where(e => e.Kind == EventKind.PERSONAL))
+            foreach (var occurrence in Read(item, from, until))
+                personal.Add(new(item.Id, item.Title, item.Description, occurrence.Start,
+                    occurrence.End, occurrence.Cancelled));
+
+        IEnumerable<(int Id, DateTime Start, bool Cancelled)> Lessons(
+            IReadOnlyList<ScheduleDownloadDto> schedules, DateTime lower, DateTime upper, bool changesOnly, int? anchorId = null)
+        {
+            if (semester == null) yield break;
+            var seen = new HashSet<(int, DateTime)>();
+            foreach (var source in schedules)
+            foreach (var page in source.Pages)
+            foreach (var slot in page.Slots ?? [])
+            foreach (var lesson in slot.Lessons)
+            {
+                if (lesson.LessonId is not int id || slot.Number is < 1 or > 7 || slot.IsContinuation ||
+                    anchorId.HasValue && anchorId != id) continue;
+                byId.TryGetValue(id, out var item);
+                if (changesOnly && item == null) continue;
+                for (var day = lower.Date; day < upper && day < DateTime.MaxValue.Date; day = day.AddDays(1))
+                {
+                    var start = day + slot.StartTime;
+                    if (start < lower || start >= upper ||
+                        !AcademicCalendar.Includes(semester, page.Period, slot, DateOnly.FromDateTime(day)) ||
+                        !seen.Add((id, start))) continue;
+                    var action = item == null ? null : ExceptionAt(item, start);
+                    if (action == "replace")
+                    {
+                        if (changesOnly) calendar.Replaced.Add((id, start));
+                        continue;
+                    }
+                    yield return (id, start, action == "skip" || item != null && Paused(item.Pauses, start));
+                }
+            }
+        }
+
+        if (events.Any(e => e.Kind == EventKind.LESSON))
+            foreach (var lesson in Lessons(sources, from, until, true))
+                if (lesson.Cancelled) calendar.Cancelled.Add((lesson.Id, lesson.Start));
+
+        var seenAlarms = new HashSet<(int, DateTime)>();
+        foreach (var rule in rules)
+        {
+            if (!byId.TryGetValue(rule.Id, out var alarm) || alarm.Kind != EventKind.ALARM) continue;
+            void Add(DateTime start, bool cancelled)
+            {
+                if (start < from || start >= until || !seenAlarms.Add((alarm.Id, start))) return;
+                if (rule.Mode != "standalone")
+                {
+                    var action = ExceptionAt(alarm, start);
+                    if (action == "replace") return;
+                    cancelled |= action == "skip" || Paused(alarm.Pauses, start);
+                }
+                alarms.Add(new(alarm.Id, alarm.Title, start, cancelled || Paused(pauses, start)));
+            }
+
+            if (rule.Mode == "standalone")
+            {
+                foreach (var occurrence in Read(alarm, from, until)) Add(occurrence.Start, occurrence.Cancelled);
+                continue;
+            }
+
+            bool Allowed(DateTime day)
+                => (rule.FromDate == null || DateOnly.FromDateTime(day) >= Date(rule.FromDate))
+                   && (rule.ThroughDate == null || DateOnly.FromDateTime(day) <= Date(rule.ThroughDate))
+                   && ((rule.DaysOfWeek ?? 127) & (1 << (((int)day.DayOfWeek + 6) % 7))) != 0;
+
+            if (rule.Mode == "first_lesson" && (semester == null || semester.Id != rule.SemesterId ||
+                !semester.CanDownload || rule.UseQuestionnaire && rule.ProfileMinutes == null)) continue;
+
+            // сдвигаем окно поиска основания, чтобы не потерять звонок на границе периода
+            var offset = TimeSpan.FromMinutes(rule.UseQuestionnaire ? rule.ProfileMinutes.GetValueOrDefault() : rule.OffsetMinutes);
+            if (from.Ticks - offset.Ticks < 0 || until.Ticks - offset.Ticks > DateTime.MaxValue.Ticks) continue;
+            var lower = from - offset;
+            var upper = until - offset;
+            if (rule.Mode is "wake_up" or "homework")
+            {
+                if (rule.ProfileMinutes is not int minutes) continue;
+                for (var day = lower.Date; day < upper && day < DateTime.MaxValue.Date; day = day.AddDays(1))
+                {
+                    var time = day.AddMinutes(minutes);
+                    if (time >= lower && time < upper && Allowed(day)) Add(time + offset, false);
+                }
+            }
+            else if (rule.Mode == "event" && rule.AnchorEventId is int id)
+            {
+                if (byId.TryGetValue(id, out var anchor) && anchor.Kind == EventKind.PERSONAL)
+                {
+                    foreach (var occurrence in Read(anchor, lower, upper))
+                        if (occurrence.Start >= lower && Allowed(occurrence.Start)) Add(occurrence.Start + offset, occurrence.Cancelled);
+                }
+                else
+                    foreach (var lesson in Lessons(sources, lower, upper, false, id))
+                        if (Allowed(lesson.Start)) Add(lesson.Start + offset, lesson.Cancelled);
+            }
+            else if (rule.Mode == "first_lesson")
+            {
+                // выбираем первую пару за весь день до фильтрации по времени звонка
+                foreach (var group in Lessons(mine, lower.Date, upper, false).Where(l => !l.Cancelled && Allowed(l.Start)).GroupBy(l => l.Start.Date))
+                {
+                    var first = group.OrderBy(l => l.Start).First();
+                    if (first.Start >= lower) Add(first.Start + offset, first.Cancelled);
+                }
+            }
+        }
+        alarms.Sort((a, b) => a.Start.CompareTo(b.Start));
+        return calendar;
     }
 
     private static IEnumerable<(DateTime, DateTime)> Intervals(EventTiming timing, DateTime from, DateTime until)

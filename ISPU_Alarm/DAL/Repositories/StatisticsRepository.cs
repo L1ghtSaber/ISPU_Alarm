@@ -10,6 +10,7 @@ internal sealed class StatisticsRepository(IspuAlarmContext context) : IStatisti
         => context.Database.SqlQuery<GameStatisticsDto>($"""
             select game_id as GameId, name as Name, enabled as Enabled, plays as Plays,
                    alarm_plays as AlarmPlays, free_plays as FreePlays,
+                   result_type as ResultType, higher_is_better as HigherIsBetter, best_score as BestScore,
                    min_score as MinScore, max_score as MaxScore
             from GameStatistics order by plays desc, game_id
             """).ToListAsync();

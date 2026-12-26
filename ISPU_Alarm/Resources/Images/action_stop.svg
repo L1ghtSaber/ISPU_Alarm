@@ -1,0 +1,6 @@
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="stroke0_1088_10429" fill="white">
+<path d="M1 5C1 2.79086 2.79086 1 5 1H23C25.2091 1 27 2.79086 27 5V23C27 25.2091 25.2091 27 23 27H5C2.79086 27 1 25.2091 1 23V5Z"/>
+</mask>
+<rect x="1" y="1" width="26" height="26" rx="4" stroke-width="10" stroke="black" mask="url(#stroke0_1088_10429)"/>
+</svg>

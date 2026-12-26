@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ISPU_Alarm.PL.Views.EditorPage"
+             BackgroundColor="{DynamicResource UiBackground}">
+    <Grid x:Name="Body" RowDefinitions="*,Auto" RowSpacing="6" Padding="8,12,8,6"
+          MaximumWidthRequest="960" HorizontalOptions="Center">
+        <AbsoluteLayout x:Name="Viewport" IsClippedToBounds="True">
+            <ScrollView x:Name="Scroll" AbsoluteLayout.LayoutBounds="0,0,1,1"
+                        AbsoluteLayout.LayoutFlags="All" VerticalScrollBarVisibility="Default">
+                <VerticalStackLayout Spacing="6">
+                    <VerticalStackLayout.Padding>
+                        <OnPlatform x:TypeArguments="Thickness" Default="0">
+                            <On Platform="WinUI" Value="0,0,20,0" />
+                        </OnPlatform>
+                    </VerticalStackLayout.Padding>
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnDismiss" />
+                    </VerticalStackLayout.GestureRecognizers>
+                    <Grid x:Name="Selectors" ColumnDefinitions="*,*" ColumnSpacing="16" />
+                    <BoxView HeightRequest="4" CornerRadius="2" BackgroundColor="{DynamicResource UiForeground}"
+                             InputTransparent="True" />
+                    <VerticalStackLayout x:Name="Parameters" Spacing="6" />
+                    <BoxView HeightRequest="4" CornerRadius="2" BackgroundColor="{DynamicResource UiForeground}"
+                             InputTransparent="True" />
+                    <Label x:Name="CountLabel" FontSize="16" FontFamily="{DynamicResource UiFont}"
+                           TextColor="{DynamicResource UiForeground}" />
+                    <VerticalStackLayout x:Name="PreviewPanel" Spacing="6" />
+                    <Grid x:Name="ListSpace" IsVisible="False" InputTransparent="True" />
+                </VerticalStackLayout>
+            </ScrollView>
+            <Border x:Name="Popup" IsVisible="False" ZIndex="5" Stroke="{DynamicResource UiStroke}" StrokeThickness="2" StrokeShape="RoundRectangle 6"
+                    BackgroundColor="{DynamicResource UiField}" Padding="0">
+                <ScrollView x:Name="OptionsScroll">
+                    <VerticalStackLayout x:Name="Options" />
+                </ScrollView>
+            </Border>
+        </AbsoluteLayout>
+        <Grid x:Name="Confirmation" Grid.Row="1" ColumnDefinitions="44,*,44" MinimumHeightRequest="44">
+            <Grid.Padding>
+                <OnPlatform x:TypeArguments="Thickness" Default="0">
+                    <On Platform="WinUI" Value="0,0,20,0" />
+                </OnPlatform>
+            </Grid.Padding>
+            <ImageButton Source="action_decline_small.png" Padding="7" Aspect="AspectFit" BackgroundColor="Transparent"
+                         SemanticProperties.Description="Отменить ввод" Clicked="OnCancel" />
+            <Label x:Name="Operation" Grid.Column="1" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
+                   FontSize="16" FontFamily="{DynamicResource UiFont}" TextColor="{DynamicResource UiForeground}" />
+            <ImageButton x:Name="Accept" Grid.Column="2" Padding="7" Aspect="AspectFit" BackgroundColor="Transparent"
+                         Clicked="OnConfirm" />
+        </Grid>
+    </Grid>
+</ContentView>

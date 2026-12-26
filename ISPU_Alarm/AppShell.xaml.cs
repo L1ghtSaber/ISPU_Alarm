@@ -18,7 +18,7 @@ public partial class AppShell : ContentPage
     private readonly QuestionnaireViewModel _profile;
     private readonly SchedulePage _schedule;
     private readonly ScheduleViewModel _calendar;
-    private readonly EditorPage _editor = new() { IsVisible = false };
+    private readonly EditorPage _editor;
     private bool _dirty = true;
     private bool _landscape = false;
     private readonly Label _placeholder;
@@ -28,12 +28,28 @@ public partial class AppShell : ContentPage
     private bool _saved;
 
     public AppShell(QuestionnaireViewModel questionnaire, IScheduleDownloadService downloads,
-        IDownloadEnvironment environment, ScheduleViewModel calendar)
+        IDownloadEnvironment environment, ScheduleViewModel calendar, IEditorService editor)
     {
         InitializeComponent();
         _questionnaire = new QuestionnairePage(questionnaire, this);
         _calendar = calendar;
         _schedule = new SchedulePage(calendar, OpenEditor) { IsVisible = false };
+        _editor = new EditorPage(this, calendar, editor) { IsVisible = false };
+        _editor.Saved += RefreshEditorDataAsync;
+        _editor.ActionChanged += index =>
+        {
+            ActionTitle.Text = EditorViewModel.Titles[index];
+            ActionLines.SelectedIndex = index;
+        };
+        for (int i = 0; i < EditorViewModel.Titles.Length; i++)
+        {
+            int index = i;
+            var icon = DrawableElement.Icon(EditorViewModel.Icons[i], EditorViewModel.Titles[i], 44, 7);
+            icon.HorizontalOptions = icon.VerticalOptions = LayoutOptions.Fill;
+            icon.WidthRequest = icon.HeightRequest = -1;
+            icon.Clicked += (_, _) => _editor.SelectAction(index);
+            DrawableElement.Add(ActionTabs, icon, 0, i);
+        }
         PageHost.Children.Add(_editor);
         _profile = questionnaire;
         _downloadModel = new DownloadViewModel(downloads, environment,
@@ -59,6 +75,11 @@ public partial class AppShell : ContentPage
         _placeholder.IsVisible = false;
         PageHost.Children.Add(_questionnaire);
         PageHost.Children.Add(_placeholder);
+        _calendar.PropertyChanged += (_, _) =>
+        {
+            if (_schedule.IsVisible && !_calendar.Busy)
+                UpdateScheduleVisibility();
+        };
         for (int i = 0; i < Titles.Length; i++)
         {
             int index = i;
@@ -77,6 +98,16 @@ public partial class AppShell : ContentPage
             DrawableElement.Add(TabBar, icon, 0, i);
         }
         Loaded += OnLoaded;
+    }
+
+    private async Task RefreshEditorDataAsync(string entity)
+    {
+        _dirty = true;
+        if (entity is not (AppCore.Interfaces.DTO.EditorState.Lesson or AppCore.Interfaces.DTO.EditorState.Download
+            or AppCore.Interfaces.DTO.EditorState.Group or AppCore.Interfaces.DTO.EditorState.Teacher
+            or AppCore.Interfaces.DTO.EditorState.Subject or AppCore.Interfaces.DTO.EditorState.Room)) return;
+        await RefreshDownloadReferencesAsync();
+        await _downloadModel.LoadLocalAsync();
     }
 
     private async Task RefreshDownloadReferencesAsync()
@@ -196,8 +227,7 @@ public partial class AppShell : ContentPage
     private void OpenEditor(EditorRequest request)
     {
         if (!_saved || !_schedule.IsVisible || DialogOverlay.IsVisible) return;
-        SwitchPage(4);
-        _editor.Open(request);
+        SwitchPage(4, request);
     }
 
     private async Task NavigateAsync(int index)
@@ -211,23 +241,57 @@ public partial class AppShell : ContentPage
         }
     }
 
-    private void SwitchPage(int index)
+    private void SwitchPage(int index, EditorRequest? request = null)
     {
-        if (_landscape || (index == 3 && _saved && !_schedule.IsVisible)) SetOrientation(false);
-        if (_schedule.IsVisible && index != 3) _schedule.Leave();
+        if (_landscape || (index == 3 && _saved && !_schedule.IsVisible))
+            SetOrientation(false);
+        if (_schedule.IsVisible && index != 3)
+            _schedule.Leave();
+        if (_editor.IsVisible && index != 4) _editor.Leave();
         _editor.IsVisible = index == 4 && _saved;
-        _editor.Open(null);
-        if (index != 1 && _questionnaire.IsVisible) _questionnaire.EndEditing();
-        if (index != 2 && _download.IsVisible) _download.EndEditing();
+        ActionBar.IsVisible = ActionTitle.IsVisible = _editor.IsVisible;
+        // вертикали верхнего ряда заканчиваются на оси общей горизонтали
+        CommonBar.Margin = new Thickness(0, _editor.IsVisible ? 58 : 0, 0, 0);
+        if (_editor.IsVisible) _editor.Open(request);
+        if (index != 1 && _questionnaire.IsVisible)
+            _questionnaire.EndEditing();
+        if (index != 2 && _download.IsVisible)
+            _download.EndEditing();
         _download.IsVisible = index == 2 && _saved;
         _schedule.IsVisible = index == 3 && _saved;
-        RotateButton.IsVisible = _schedule.IsVisible && CanRotate;
-        RefreshButton.IsVisible = _schedule.IsVisible;
-        PageTitle.Margin = new Thickness(_schedule.IsVisible ? 46 : 8, 0);
+
         PageTitle.Text = Titles[index];
         FooterLines.SelectedIndex = index;
+
         _questionnaire.IsVisible = index == 1;
-        _placeholder.IsVisible = index != 1 && !_saved && index is not (0 or 7);
+
+        _placeholder.Text = "Заполните, пожалуйста, анкету";
+        _placeholder.IsVisible = index != 1 && !_saved &&
+                                 index is not (0 or 7);
+
+        UpdateScheduleVisibility();
+    }
+
+    private void UpdateScheduleVisibility()
+    {
+        bool empty = _schedule.IsVisible && _calendar.IsEmpty;
+        bool showControls = _schedule.IsVisible && !empty &&
+                            (_calendar.Calendar.Rows.Count > 0 || _calendar.Message.Length > 0);
+
+        if (empty && _landscape)
+            SetOrientation(false);
+
+        RotateButton.IsVisible = showControls && CanRotate;
+        RefreshButton.IsVisible = showControls;
+        WideZoom.IsVisible = showControls && _landscape;
+
+        PageTitle.Margin = new Thickness(showControls ? 46 : 8, 0);
+
+        if (_schedule.IsVisible)
+        {
+            _placeholder.Text = "Загрузите, пожалуйста, расписание с сайта";
+            _placeholder.IsVisible = empty;
+        }
     }
 
     internal Task<bool> ShowDialogAsync(string title, string message, string accept, string? cancel = null)
@@ -248,11 +312,42 @@ public partial class AppShell : ContentPage
         return _dialogCompletion.Task;
     }
 
+    internal bool DialogVisible => DialogOverlay.IsVisible;
+    private CancellationTokenSource? _progress;
+
+    internal async Task RunWithProgressAsync(string title, Func<CancellationToken, Action<string>, Task> run)
+    {
+        using var cancel = new CancellationTokenSource();
+        _ = ShowDialogAsync(title, "Подготовка...", "Остановить");
+        _progress = cancel;
+        try
+        {
+            await run(cancel.Token, message =>
+            {
+                if (!cancel.IsCancellationRequested) DialogMessage.Text = message;
+            });
+            cancel.Token.ThrowIfCancellationRequested();
+        }
+        finally
+        {
+            _progress = null;
+            DialogAccept.IsEnabled = true;
+            CloseDialog(false);
+        }
+    }
+
     private void OnDialogAccept(object? sender, EventArgs e) => CloseDialog(true);
     private void OnDialogCancel(object? sender, EventArgs e) => CloseDialog(false);
 
     private void CloseDialog(bool accepted)
     {
+        if (_progress != null)
+        {
+            DialogAccept.IsEnabled = false;
+            DialogMessage.Text = "Остановка...";
+            _progress.Cancel();
+            return;
+        }
         var completion = _dialogCompletion;
         if (completion is null) return;
         _dialogCompletion = null;
@@ -270,6 +365,11 @@ public partial class AppShell : ContentPage
         }
         if (_schedule.IsVisible && _schedule.CloseChoices()) return true;
         if (_landscape) { Rotate(); return true; }
+        if (_editor.IsVisible && _editor.ListVisible)
+        {
+            _editor.CloseList();
+            return true;
+        }
         if (_editor.IsVisible && _editor.Request != null)
         {
             SwitchPage(3);

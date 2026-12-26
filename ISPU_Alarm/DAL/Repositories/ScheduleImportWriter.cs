@@ -26,7 +26,13 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
     private long Sql(string text, params object?[] args)
     {
         using var command = Command(text, args);
-        return Convert.ToInt64(command.ExecuteScalar());
+        return command.ExecuteScalar() is long value ? value : 0;
+    }
+
+    private long? OwnerId(string sql, long schedule)
+    {
+        long id = Sql(sql, schedule);
+        return id == 0 ? null : id;
     }
 
     private static string? Iso(DateOnly? date) => date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -55,78 +61,93 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
             period?.FirstAcademicWeek, period?.Header);
         if (!_written.Add((semester, type, unit, teacher))) throw new InvalidDataException("Повтор одной страницы в загрузке.");
         long batch = Sql("""
-            insert into RAW_ScheduleImport(source_url,semester_id,schedule_type_id,requested_role,target,
+            insert into RAW_ScheduleImport(source_url,semester_id,schedule_type_id,requested_role,target,study_year,
               status,parser_version,accepted_partial)
-            values($p0,$p1,$p2,$p3,$p4,$p5,'4',$p6) returning id
+            values($p0,$p1,$p2,$p3,$p4,(select study_year from AcademicUnit where id=$p7),$p5,'4',$p6) returning id
             """, ScheduleSite.Url, semester, type, import.IsTeacher ? "teacher" : "student",
-            owner.Name, import.AcceptedPartial ? "partial" : "ok", import.AcceptedPartial);
+            owner.Name, import.AcceptedPartial ? "partial" : "ok", import.AcceptedPartial, unit);
 
-        var previousPages = new List<long>();
-        using (var find = Command("""
-            select p.id from SchedulePageSource p join Schedule s on s.id=p.schedule_id
-            where p.is_active=1 and p.page_key='main' and s.semester_id=$p0 and s.source=$p1
-              and s.schedule_type_id=$p2 and s.academic_unit_id is $p3 and s.teacher_id is $p4
-            order by p.import_id desc
-            """, semester, ScheduleSite.Url, type, unit, teacher))
-        using (var rows = find.ExecuteReader())
-            while (rows.Read()) previousPages.Add(rows.GetInt64(0));
-        long previous = previousPages.FirstOrDefault();
-        foreach (long old in previousPages)
-            Sql("update SchedulePageSource set is_active=0 where id=$p0", old);
+        BeginReplacement(schedule);
         long pageId = Sql("""
             insert into SchedulePageSource(import_id,schedule_id,page_key,selection_json,status,is_active)
-            values($p0,$p1,'main',json_object('id',$p2,'faculty',$p3,'subgroup',$p4),$p5,1) returning id
+            select $p0,$p1,'main',json_object('id',$p2,'faculty',$p3,'subgroup',$p4,
+              'start',s.start_date,'end',s.end_date,'header',s.source_header,'week',s.first_academic_week),$p5,1 from Schedule s where s.id=$p1 returning id
             """, batch, schedule, owner.ExternalId, owner.Faculty, owner.Subgroup,
             import.AcceptedPartial ? "partial" : "ok");
+        Activate(pageId, schedule);
         foreach (var slot in page.Slots)
         {
             for (int part = 0; part < slot.Lessons.Count; part++)
-                WriteLesson(batch, pageId, previous, unit, teacher, slot, part);
+                WriteLesson(batch, pageId, unit, teacher, slot, part);
         }
-        foreach (long old in previousPages)
-        {
-            Retire(old, disableObsolete);
-            RemoveReplacedPage(old);
-        }
+        Retire(disableObsolete);
     }
 
-    private void RemoveReplacedPage(long page)
+    private void BeginReplacement(long schedule)
     {
-        long schedule = Sql("select schedule_id from SchedulePageSource where id=$p0", page);
-        long batch = Sql("select import_id from SchedulePageSource where id=$p0", page);
-        // сохраняем происхождение исчезнувших пар с действующими привязками
-        if (Sql("""
-            select 1 from RAW_Lesson r join ScheduleLesson sl on sl.raw_lesson_id=r.id
-            join Alarm a on a.anchor_event_id=sl.lesson_id where r.page_id=$p0
-            and not exists(select 1 from ActiveScheduleLesson v where v.lesson_id=sl.lesson_id) limit 1
-            """, page) != 0) return;
-        Sql("delete from ScheduleLesson where raw_lesson_id in (select id from RAW_Lesson where page_id=$p0)", page);
-        Sql("delete from RAW_Lesson where page_id=$p0", page);
-        Sql("delete from SchedulePageSource where id=$p0", page);
-        Sql("delete from Schedule where id=$p0 and not exists(select 1 from SchedulePageSource where schedule_id=$p0)", schedule);
+        // период мог измениться, область замены определяется владельцем и видом
+        Sql("drop table if exists temp.PreviousLesson");
         Sql("""
-            delete from RAW_ScheduleImport where id=$p0
-              and not exists(select 1 from SchedulePageSource where import_id=$p0)
-              and not exists(select 1 from RAW_Lesson where import_id=$p0)
-            """, batch);
+            create temp table PreviousLesson as
+            select sl.id, sl.lesson_id, sl.raw_lesson_id, l.week_number, l.week_day_id,
+                   l.timeslot_id, sl.occurrence_date, sl.part, l.source_text
+            from Schedule s join Schedule target on target.id=$p0
+            join ScheduleLesson sl on sl.schedule_id=s.id join Lesson l on l.id=sl.lesson_id
+            where s.semester_id=target.semester_id and s.source=target.source
+              and s.schedule_type_id=target.schedule_type_id
+              and s.academic_unit_id is target.academic_unit_id and s.teacher_id is target.teacher_id
+            """, schedule);
+        Sql("create index temp.ix_previous_raw on PreviousLesson(raw_lesson_id)");
+        Sql("create index temp.ix_previous_slot on PreviousLesson(week_number,week_day_id,timeslot_id,part)");
+        Sql("""
+            delete from ScheduleLesson where id in (select id from PreviousLesson)
+            """);
+        Sql("""
+            update SchedulePageSource set is_active=0 where is_active=1 and schedule_id in (
+                select s.id from Schedule s join Schedule target on target.id=$p0
+                where s.semester_id=target.semester_id and s.source=target.source
+                  and s.schedule_type_id=target.schedule_type_id
+                  and s.academic_unit_id is target.academic_unit_id and s.teacher_id is target.teacher_id)
+            """, schedule);
     }
 
-    private void WriteLesson(long batch, long page, long previous, long? unit, long? teacher,
-        ScheduleSlotDto slot, int part)
+    private void Activate(long page, long schedule)
+    {
+        Sql("update SchedulePageSource set is_active=1 where id=$p0", page);
+        Sql("""
+            update Schedule set selection_json=(select selection_json from SchedulePageSource where id=$p0)
+            where id=$p1
+            """, page, schedule);
+    }
+
+    private long Previous(int week, int day, int number, int part, string? date, string text, long? raw = null)
+    {
+        // общая запись остаётся в других расписаниях без изменений
+        return Sql("""
+            select p.lesson_id from PreviousLesson p
+            where (p.raw_lesson_id=$p6 or (p.week_number=$p0 and p.week_day_id=$p1 and p.timeslot_id=$p2
+                   and p.part=$p3 and p.occurrence_date is $p4 and p.source_text=$p5))
+              and not exists(select 1 from ScheduleLesson x where x.lesson_id=p.lesson_id)
+            order by (p.raw_lesson_id=$p6) desc, p.id limit 1
+            """, week, day, number, part, date, text, raw);
+    }
+
+    private void Attach(long raw, long id)
+    {
+        Sql("""
+            insert into ScheduleLesson(schedule_id,lesson_id,raw_lesson_id,occurrence_date,
+                starts_at,ends_at,row_span,continuation,part)
+            select p.schedule_id,$p1,r.id,r.lesson_date,r.starts_at,r.ends_at,r.row_span,
+                   coalesce(json_extract(r.parsed_json,'$.continuation'),0),r.part
+            from RAW_Lesson r join SchedulePageSource p on p.id=r.page_id where r.id=$p0
+            """, raw, id);
+    }
+
+    private void WriteLesson(long batch, long page, long? unit, long? teacher, ScheduleSlotDto slot, int part)
     {
         var item = slot.Lessons[part];
         string? date = Iso(slot.Date);
-        long id = previous == 0 ? 0 : Sql("""
-            select sl.lesson_id from RAW_Lesson r join ScheduleLesson sl on sl.raw_lesson_id=r.id
-            where r.page_id=$p0 and r.week_number=$p1 and r.week_day_id=$p2 and r.slot_number=$p3
-              and r.part=$p4 and r.lesson_date is $p5
-            """, previous, slot.Week, slot.Day, slot.Number, part, date);
-        // не переносим будильник или скрытие на другой предмет в той же позиции
-        if (id != 0 && Sql("""
-            select 1 from UserEvent e join Lesson l on l.id=e.id
-            where e.id=$p0 and (e.enabled=0 or exists(select 1 from Alarm where anchor_event_id=e.id))
-              and coalesce(l.source_text,'')<>$p1
-            """, id, item.SourceText) != 0) id = 0;
+        long id = Previous(slot.Week, slot.Day, slot.Number, part, date, item.SourceText);
         id = Apply(id, unit, teacher, slot.Week, slot.Day, slot.Number, item);
         long raw = Sql("""
             insert into RAW_Lesson(import_id,page_id,week_number,week_day_id,slot_number,lesson_date,
@@ -138,7 +159,7 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
             slot.EndTime == default ? null : (int)slot.EndTime.TotalMinutes,
             slot.RowSpan, part, slot.Text, slot.IsContinuation, item.Kind,
             JsonSerializer.Serialize(item, ImportJson.Default.ScheduleLessonDto), item.IsRecognized ? "ok" : "partial");
-        Sql("insert into ScheduleLesson(raw_lesson_id,lesson_id,occurrence_date) values($p0,$p1,$p2)", raw, id, date);
+        Attach(raw, id);
     }
 
     private long Apply(long id, long? unit, long? teacher, int week, int day, int number, ScheduleLessonDto item)
@@ -177,69 +198,104 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
         return id;
     }
 
-    internal void Restore(int semester, int batch)
+    internal void Restore(int semester, int batch, ShouldDisableObsoleteLesson disable)
     {
-        using var cmd = Command("""
-            select r.id, sl.lesson_id, s.academic_unit_id, s.teacher_id, r.week_number, r.week_day_id,
-                   r.slot_number, r.lesson_date, json_extract(r.parsed_json,'$.original'),
-                   r.raw_text, i.target, json_extract(r.parsed_json,'$.kind'), r.part, i.parser_version
-            from RAW_ScheduleImport i join SchedulePageSource p on p.import_id=i.id
-            join Schedule s on s.id=p.schedule_id join RAW_Lesson r on r.page_id=p.id
-            left join ScheduleLesson sl on sl.raw_lesson_id=r.id
-            where i.id=$p0 and s.semester_id=$p1 and p.is_active=1
-              and (i.status='ok' or i.accepted_partial=1)
-            """, batch, semester);
-        var changes = new List<Action>();
+        var pages = new List<long>();
+        using (var cmd = Command("""
+            select p.id from SchedulePageSource p join RAW_ScheduleImport i on i.id=p.import_id
+            where i.id=$p0 and i.semester_id=$p1 and (i.status='ok' or i.accepted_partial=1)
+              and p.status in ('ok','partial')
+            """, batch, semester))
         using (var rows = cmd.ExecuteReader())
+            while (rows.Read()) pages.Add(rows.GetInt64(0));
+        if (pages.Count == 0) throw new InvalidOperationException("Загрузка недоступна.");
+        foreach (long page in pages)
         {
-            long? Id(int i) => rows.IsDBNull(i) ? null : rows.GetInt64(i);
-            while (rows.Read())
+            long schedule = Sql("select schedule_id from SchedulePageSource where id=$p0", page);
+            if (schedule == 0) schedule = RestoreOwner(page);
+            long? unit = OwnerId("select academic_unit_id from Schedule where id=$p0", schedule);
+            long? teacher = OwnerId("select teacher_id from Schedule where id=$p0", schedule);
+            BeginReplacement(schedule);
+            Activate(page, schedule);
+            Sql("""
+                update Schedule set source_header=json_extract(selection_json,'$.header'),
+                    first_academic_week=json_extract(selection_json,'$.week') where id=$p0
+                """, schedule);
+            var changes = new List<Action>();
+            using (var cmd = Command("""
+                select id,week_number,week_day_id,slot_number,lesson_date,part,json_extract(parsed_json,'$.original')
+                from RAW_Lesson where page_id=$p0 and parse_status <> 'failed' order by id
+                """, page))
+            using (var rows = cmd.ExecuteReader())
             {
-                token.ThrowIfCancellationRequested();
-                long raw = rows.GetInt64(0), old = Id(1) ?? 0;
-                long? unit = Id(2), teacher = Id(3);
-                int week = rows.GetInt32(4), day = rows.GetInt32(5), number = rows.GetInt32(6);
-                string? date = rows.IsDBNull(7) ? null : rows.GetString(7);
-                ScheduleLessonDto? item = null;
-                if (!rows.IsDBNull(8))
-                    item = JsonSerializer.Deserialize(rows.GetString(8), ImportJson.Default.ScheduleLessonDto);
-                else if (rows.GetString(13) == "3")
+                while (rows.Read())
                 {
-                    var parts = LessonParser.ParseSlot(rows.GetString(9), teacher.HasValue,
-                        rows.GetString(10), rows.IsDBNull(11) ? "" : rows.GetString(11));
-                    item = parts.Where(x => x.IsRecognized).ElementAtOrDefault(rows.GetInt32(12));
+                    token.ThrowIfCancellationRequested();
+                    long raw = rows.GetInt64(0);
+                    int week = rows.GetInt32(1), day = rows.GetInt32(2), number = rows.GetInt32(3);
+                    string? date = rows.IsDBNull(4) ? null : rows.GetString(4);
+                    int part = rows.GetInt32(5);
+                    var item = JsonSerializer.Deserialize(rows.GetString(6), ImportJson.Default.ScheduleLessonDto)
+                        ?? throw new InvalidDataException("Недостаточно исходных данных.");
+                    changes.Add(() =>
+                    {
+                        long old = Previous(week, day, number, part, date, item.SourceText, raw);
+                        long id = Apply(old, unit, teacher, week, day, number, item);
+                        Sql("update UserEvent set enabled=1 where id=$p0", id);
+                        Attach(raw, id);
+                    });
                 }
-                if (item == null) throw new InvalidDataException("Недостаточно исходных данных для восстановления. Изменения отменены.");
-                changes.Add(() =>
-                {
-                    long id = Apply(old, unit, teacher, week, day, number, item);
-                    Sql("update UserEvent set enabled=1 where id=$p0 and kind='lesson'", id);
-                    if (old == 0)
-                        Sql("insert into ScheduleLesson(raw_lesson_id,lesson_id,occurrence_date) values($p0,$p1,$p2)", raw, id, date);
-                    else
-                        Sql("update ScheduleLesson set occurrence_date=$p2 where raw_lesson_id=$p0 and lesson_id=$p1", raw, id, date);
-                });
             }
+            if (changes.Count == 0) throw new InvalidOperationException("В загрузке нет занятий.");
+            foreach (var change in changes) change();
+            Retire(disable);
         }
-        if (changes.Count == 0) throw new InvalidOperationException("Данные истории изменились. Повторите выбор.");
-        foreach (var change in changes) change();
     }
 
-    private void Retire(long previous, ShouldDisableObsoleteLesson disable)
+    private long RestoreOwner(long page)
     {
-        using var cmd = Command("""
-            select e.id, exists(select 1 from Alarm a where a.anchor_event_id=e.id)
-            from UserEvent e where e.kind='lesson' and e.id in (
-                select sl.lesson_id from ScheduleLesson sl join RAW_Lesson r on r.id=sl.raw_lesson_id
-                where r.page_id=$p0)
-            and not exists(select 1 from ActiveScheduleLesson a where a.lesson_id=e.id)
-            """, previous);
+        string name, external;
+        string? subgroup;
+        bool isTeacher;
+        using (var cmd = Command("""
+            select i.target,i.requested_role,json_extract(p.selection_json,'$.id'),
+                   json_extract(p.selection_json,'$.subgroup')
+            from SchedulePageSource p join RAW_ScheduleImport i on i.id=p.import_id where p.id=$p0
+            """, page))
+        using (var row = cmd.ExecuteReader())
+        {
+            if (!row.Read()) throw new InvalidOperationException("Страница недоступна.");
+            name = row.GetString(0);
+            isTeacher = row.GetString(1) == "teacher";
+            external = row.IsDBNull(2) ? "" : row.GetString(2);
+            subgroup = row.IsDBNull(3) ? null : row.GetString(3);
+        }
+        long? teacher = isTeacher ? Teacher(name, external) : null;
+        long? unit = isTeacher ? null : Unit(name, external, subgroup);
+        long schedule = Sql("""
+            insert into Schedule(semester_id,source,schedule_type_id,academic_unit_id,teacher_id,start_date,end_date)
+            select i.semester_id,i.source_url,i.schedule_type_id,$p1,$p2,
+                   json_extract(p.selection_json,'$.start'),json_extract(p.selection_json,'$.end')
+            from SchedulePageSource p join RAW_ScheduleImport i on i.id=p.import_id where p.id=$p0
+            on conflict do update set source=excluded.source returning id
+            """, page, unit, teacher);
+        Sql("update SchedulePageSource set schedule_id=$p1 where id=$p0", page, schedule);
+        return schedule;
+    }
+
+    private void Retire(ShouldDisableObsoleteLesson disable)
+    {
         var ids = new List<long>();
+        using (var cmd = Command("""
+            select distinct p.lesson_id, exists(select 1 from Alarm a where a.anchor_event_id=p.lesson_id)
+            from PreviousLesson p where not exists(select 1 from ScheduleLesson sl where sl.lesson_id=p.lesson_id)
+            """))
         using (var rows = cmd.ExecuteReader())
             while (rows.Read())
                 if (disable(rows.GetBoolean(1))) ids.Add(rows.GetInt64(0));
         foreach (long id in ids)
             Sql("update UserEvent set enabled=0,updated_at=current_timestamp where id=$p0", id);
+        Sql("drop table temp.PreviousLesson");
     }
 
     private long LessonType(string kind)
@@ -252,7 +308,7 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
         };
         long id = Sql("select id from LessonType where name=$p0", name);
         if (id != 0) return id;
-        long free = Enumerable.Range(1, 16).FirstOrDefault(i =>
+        long free = Enumerable.Range(1, 32).FirstOrDefault(i =>
             Sql("select count(*) from LessonType where id=$p0", i) == 0);
         if (free != 0 && name.Length != 0)
             return Sql("insert into LessonType(id,name) values($p0,$p1) returning id", free, name);
@@ -263,8 +319,8 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
     {
         long id = Sql("""
             select t.id from Teacher t where t.name=$p0 and ($p1 is null or not exists(
-              select 1 from Schedule s join SchedulePageSource p on p.schedule_id=s.id
-              where s.teacher_id=t.id and json_extract(p.selection_json,'$.id')<>$p1))
+              select 1 from Schedule s
+              where s.teacher_id=t.id and json_extract(s.selection_json,'$.id')<>$p1))
             order by t.id limit 1
             """, name, external);
         return id != 0 ? id : Sql("insert into Teacher(name) values($p0) returning id", name);
@@ -289,8 +345,8 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
                 return Sql("insert into AcademicUnit(study_year,name,sub_number,full_name) values($p0,$p1,$p2,$p3) returning id",
                     year, group, subgroup, name);
             if (external == null || Sql("""
-                select 1 from Schedule s join SchedulePageSource p on p.schedule_id=s.id
-                where s.academic_unit_id=$p0 and json_extract(p.selection_json,'$.id')<>$p1 limit 1
+                select 1 from Schedule s
+                where s.academic_unit_id=$p0 and json_extract(s.selection_json,'$.id')<>$p1 limit 1
                 """, id, external) == 0) return id;
             name = $"{fullName} ({suffix + 1})";
         }

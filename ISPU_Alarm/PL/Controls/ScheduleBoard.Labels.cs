@@ -3,7 +3,7 @@ using BoardImage = Microsoft.Maui.Graphics.IImage;
 using A = Android.Graphics;
 #endif
 
-namespace ISPU_Alarm.PL.Helpers;
+namespace ISPU_Alarm.PL.Controls;
 
 internal sealed partial class ScheduleBoard
 {
