@@ -1,5 +1,5 @@
-using ISPU_Alarm.AppCore.Interfaces;
-using ISPU_Alarm.AppCore.Helpers;
+using ISPU_Alarm.Resources.Strings;
+using ISPU_Alarm.AppCore.Enums;
 using ISPU_Alarm.PL.Helpers;
 using ISPU_Alarm.PL.ViewModels;
 using ISPU_Alarm.PL.Controls;
@@ -9,6 +9,9 @@ namespace ISPU_Alarm.PL.Views;
 public partial class SchedulePage : ContentView
 {
     private sealed record LayerField(Border Border, Entry Text, ImageButton Arrow);
+    private readonly string _search = Common.SearchPlaceholder;
+    private readonly string _choose = Schedule.ChooseSchedule;
+    private readonly string _remove = Schedule.RemoveSchedule;
     private readonly List<LayerField> _fields = [];
     private readonly ScheduleViewModel _model;
     private readonly ScheduleBoard _board;
@@ -30,7 +33,7 @@ public partial class SchedulePage : ContentView
         Loaded += (_, _) => { if (IsVisible) _clock.Start(); };
         foreach (var kind in Enum.GetValues<NormLessonType>())
         {
-            var text = DrawableElement.Text(LessonTypeLocalizer.ToAbbreviation(kind), 11);
+            var text = DrawableElement.Text(_board.Abbreviation(kind), 11);
             text.FontAttributes = FontAttributes.Bold;
             text.TextColor = kind == NormLessonType.EXAM ? Colors.White : Colors.Black;
             text.HorizontalTextAlignment = TextAlignment.Center;
@@ -129,7 +132,7 @@ public partial class SchedulePage : ContentView
         if (_adding) AddField(_model.Layers.Count, "");
         else if (_fields.Count < 3 && _model.Choices.Count > _fields.Count)
         {
-            var add = DrawableElement.Icon("action_add.png", "Добавить расписание", 44, 11);
+            var add = DrawableElement.Icon("action_add.png", Schedule.AddSchedule, 44, 11);
             add.VerticalOptions = LayoutOptions.Start;
             add.Clicked += AddLayer;
             LayerBar.Children.Add(add);
@@ -148,10 +151,10 @@ public partial class SchedulePage : ContentView
 
     private void AddField(int index, string value)
     {
-        var entry = DrawableElement.Input("поиск...", 16);
+        var entry = DrawableElement.Input(_search, 16);
         entry.Text = value;
         entry.IsSpellCheckEnabled = entry.IsTextPredictionEnabled = false;
-        var arrow = DrawableElement.Icon("action_dropdown.png", "Выбрать расписание", 36, 8);
+        var arrow = DrawableElement.Icon("action_dropdown.png", _choose, 36, 8);
         var border = DrawableElement.Field(DrawableElement.TextFieldGrid(entry, arrow, 3), 3);
         _fields.Add(new(border, entry, arrow));
         var field = new Grid
@@ -164,7 +167,7 @@ public partial class SchedulePage : ContentView
         DrawableElement.Add(field, border, 0, 1);
         if (_model.Layers.Count > 1 || index == _model.Layers.Count)
         {
-            var remove = DrawableElement.Icon("action_delete.png", "Убрать расписание", 34, 8);
+            var remove = DrawableElement.Icon("action_delete.png", _remove, 34, 8);
             remove.HorizontalOptions = LayoutOptions.End;
             remove.Clicked += (_, _) =>
             {
@@ -194,9 +197,15 @@ public partial class SchedulePage : ContentView
         entry.Completed += (_, _) =>
         {
             if (_index != index || !Popup.IsVisible) return;
-            if (Results.ItemsSource is List<ScheduleOption> { Count: > 0 } list)
-                ApplyLayer(list.FirstOrDefault(o => o.Text == entry.Text) ?? list[0]);
-            else CloseChoices();
+            if (Results.ItemsSource is not List<ScheduleOption> { Count: > 0 } list)
+            {
+                CloseChoices();
+                return;
+            }
+            var match = list.FirstOrDefault(o => o.Text == entry.Text) ?? list[0];
+            // при одинаковых подписях оставляем выбор пользователю
+            if (list.Any(o => o != match && o.Text == match.Text)) return;
+            ApplyLayer(match);
         };
     }
 

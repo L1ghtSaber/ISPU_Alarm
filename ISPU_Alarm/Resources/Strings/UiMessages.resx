@@ -1,0 +1,717 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="InvalidProfileTime" xml:space="preserve">
+        <value>Проверьте формат времени: длительности от 0 до 1440 минут, время суток ЧЧ:ММ</value>
+    </data>
+    <data name="ProfileSaved" xml:space="preserve">
+        <value>Анкета успешно сохранена!</value>
+    </data>
+    <data name="ResetProfileChanges" xml:space="preserve">
+        <value>Вы точно хотите сбросить изменения?</value>
+    </data>
+    <data name="CompleteProfile" xml:space="preserve">
+        <value>Заполните, пожалуйста, анкету</value>
+    </data>
+    <data name="LocalSchedulesReadFailed" xml:space="preserve">
+        <value>Не удалось прочитать локальные расписания. {0}</value>
+    </data>
+    <data name="Welcome" xml:space="preserve">
+        <value>Приветствуем! Заполните, пожалуйста, анкету о себе, для дальнейшей корректной работы приложения</value>
+    </data>
+    <data name="DownloadSchedulePrompt" xml:space="preserve">
+        <value>Загрузите, пожалуйста, расписание с сайта</value>
+    </data>
+    <data name="Preparing" xml:space="preserve">
+        <value>Подготовка...</value>
+    </data>
+    <data name="Stopping" xml:space="preserve">
+        <value>Остановка...</value>
+    </data>
+    <data name="ScheduleReadFailed" xml:space="preserve">
+        <value>Не удалось прочитать расписание. {0}</value>
+    </data>
+    <data name="MultipleSchedules" xml:space="preserve">
+        <value>Найдено несколько совпадений. Выберите расписание по факультету и номеру</value>
+    </data>
+    <data name="ProfileScheduleMissing" xml:space="preserve">
+        <value>Для вашего профиля нет расписания. Выберите другое в списке или загрузите своё</value>
+    </data>
+    <data name="NoDownloads" xml:space="preserve">
+        <value>Нет загрузок</value>
+    </data>
+    <data name="SemesterOpenFailed" xml:space="preserve">
+        <value>Не удалось открыть семестр.
+{0}</value>
+    </data>
+    <data name="ScheduleTypeRequired" xml:space="preserve">
+        <value>Укажите тип расписания</value>
+    </data>
+    <data name="NoDownloadHistory" xml:space="preserve">
+        <value>Для выбранных параметров нет прошлых загрузок</value>
+    </data>
+    <data name="AllTeachers" xml:space="preserve">
+        <value>все преподаватели</value>
+    </data>
+    <data name="AllGroups" xml:space="preserve">
+        <value>все группы</value>
+    </data>
+    <data name="RestoreTitle" xml:space="preserve">
+        <value>Восстановить из истории?</value>
+    </data>
+    <data name="Restoring" xml:space="preserve">
+        <value>Восстановление...</value>
+    </data>
+    <data name="RestoredRefreshFailed" xml:space="preserve">
+        <value>Восстановлено, но не удалось обновить экран.
+{0}</value>
+    </data>
+    <data name="RestoreSuccess" xml:space="preserve">
+        <value>Расписание успешно восстановлено из истории! Страниц: {0}</value>
+    </data>
+    <data name="RestoreFailed" xml:space="preserve">
+        <value>Не удалось восстановить расписание.
+{0}</value>
+    </data>
+    <data name="NoLessonsToSave" xml:space="preserve">
+        <value>Нет занятий с пригодными данными для сохранения</value>
+    </data>
+    <data name="RecordsReceived" xml:space="preserve">
+        <value>Получено записей: {0}</value>
+    </data>
+    <data name="PartialScheduleTitle" xml:space="preserve">
+        <value>Неполное расписание</value>
+    </data>
+    <data name="ConfirmPartialSchedule" xml:space="preserve">
+        <value>Сохранить неполное расписание? Нераспознанные занятия будут показаны исходным текстом. Полученные страницы заменят прежние, включая локальные правки</value>
+    </data>
+    <data name="DownloadStoppedUnchanged" xml:space="preserve">
+        <value>Загрузка остановлена. Сохранённые данные не изменены</value>
+    </data>
+    <data name="UpdateScheduleTitle" xml:space="preserve">
+        <value>Обновить расписание?</value>
+    </data>
+    <data name="ConfirmScheduleUpdate" xml:space="preserve">
+        <value>Совпадающие страницы того же семестра будут перезаписаны вместе с локальными правками. Продолжить?</value>
+    </data>
+    <data name="Saving" xml:space="preserve">
+        <value>Сохранение...</value>
+    </data>
+    <data name="SavedOpenFailed" xml:space="preserve">
+        <value>Сохранено, но не удалось открыть расписание.
+{0}</value>
+    </data>
+    <data name="PartialSave" xml:space="preserve">
+        <value>Сохранено частично. Записей: {0}</value>
+    </data>
+    <data name="DownloadSuccess" xml:space="preserve">
+        <value>Загрузка прошла успешно!</value>
+    </data>
+    <data name="DownloadCancelled" xml:space="preserve">
+        <value>Загрузка отменена</value>
+    </data>
+    <data name="DownloadFailed" xml:space="preserve">
+        <value>Не удалось завершить загрузку.
+{0}</value>
+    </data>
+    <data name="Cancelling" xml:space="preserve">
+        <value>Отмена...</value>
+    </data>
+    <data name="Offline" xml:space="preserve">
+        <value>Подключение к сети отсутствует. Проверьте соединение</value>
+    </data>
+    <data name="Downloading" xml:space="preserve">
+        <value>Идёт загрузка</value>
+    </data>
+    <data name="ScheduleHttpError" xml:space="preserve">
+        <value>Сайт расписания вернул ошибку HTTP 
+{0}.</value>
+    </data>
+    <data name="ScheduleTimeout" xml:space="preserve">
+        <value>Сайт расписания не ответил вовремя</value>
+    </data>
+    <data name="ConnectionError" xml:space="preserve">
+        <value>Ошибка подключения к сайту</value>
+    </data>
+    <data name="DownloadStopped" xml:space="preserve">
+        <value>Загрузка остановлена</value>
+    </data>
+    <data name="TeachersSource" xml:space="preserve">
+        <value>преподавателей</value>
+    </data>
+    <data name="GroupsSource" xml:space="preserve">
+        <value>групп</value>
+    </data>
+    <data name="ConfirmRestore" xml:space="preserve">
+        <value>Семестр: {0}, 
+тип: {1}, 
+для: {2}.
+
+Локальные правки на этих страницах будут перезаписаны</value>
+    </data>
+    <data name="ConfirmIndirectRestore" xml:space="preserve">
+        <value>Семестр: {0}, 
+тип: {1}, 
+для: {2}.
+
+Прямых загрузок нет. Восстановить все страницы {3} этого типа за выбранный семестр ({4})? В них могут быть не все занятия.
+
+Локальные правки на этих страницах будут перезаписаны</value>
+    </data>
+    <data name="SelectSemesterToView" xml:space="preserve">
+        <value>{0} Для просмотра выберите {1}</value>
+    </data>
+    <data name="TypesSaveFailed" xml:space="preserve">
+        <value>{0} Не удалось сохранить список типов для следующего запуска</value>
+    </data>
+    <data name="RetryPrompt" xml:space="preserve">
+        <value>{0} Повторить?</value>
+    </data>
+    <data name="EditorOpenFailed" xml:space="preserve">
+        <value>Не удалось открыть редактор</value>
+    </data>
+    <data name="DraftSaveFailed" xml:space="preserve">
+        <value>Не удалось сохранить черновик</value>
+    </data>
+    <data name="AddToDirectory" xml:space="preserve">
+        <value>Добавить в справочник?</value>
+    </data>
+    <data name="ConfirmAction" xml:space="preserve">
+        <value>Подтвердить действие?</value>
+    </data>
+    <data name="ChooseAudioAgain" xml:space="preserve">
+        <value>Выберите поддерживаемый аудиофайл заново</value>
+    </data>
+    <data name="SavedRefreshListsFailed" xml:space="preserve">
+        <value>Сохранено. Не удалось обновить списки</value>
+    </data>
+    <data name="RefreshFailed" xml:space="preserve">
+        <value>Не удалось обновить данные</value>
+    </data>
+    <data name="CheckDate" xml:space="preserve">
+        <value>Проверьте дату</value>
+    </data>
+    <data name="DeleteAllRecords" xml:space="preserve">
+        <value>Удалить все записи?</value>
+    </data>
+    <data name="DeleteFoundRecords" xml:space="preserve">
+        <value>Удалить найденные записи?</value>
+    </data>
+    <data name="DeleteAll" xml:space="preserve">
+        <value>Удалить все?</value>
+    </data>
+    <data name="DeleteRecord" xml:space="preserve">
+        <value>Удалить запись?</value>
+    </data>
+    <data name="DeleteOwnerWarning" xml:space="preserve">
+        <value>Занятия без других владельцев будут удалены. Владельца анкеты удалить нельзя</value>
+    </data>
+    <data name="DeleteDownloadWarning" xml:space="preserve">
+        <value>Восстановить расписание из удалённых загрузок будет нельзя. Занятия и правки сохранятся</value>
+    </data>
+    <data name="DeleteTuneWarning" xml:space="preserve">
+        <value>У связанных будильников будет стандартный сигнал. Исходные файлы сохранятся</value>
+    </data>
+    <data name="DeleteSeriesWarning" xml:space="preserve">
+        <value>Будет удалена вся серия, включая повторения. Отменить удаление будет нельзя</value>
+    </data>
+    <data name="DeleteRecordWarning" xml:space="preserve">
+        <value>Выбранная запись будет удалена. Отменить удаление будет нельзя</value>
+    </data>
+    <data name="DeleteFilteredWarning" xml:space="preserve">
+        <value>Будут удалены записи, подходящие под фильтр. Отменить удаление будет нельзя</value>
+    </data>
+    <data name="DeleteAllWarning" xml:space="preserve">
+        <value>Все записи этого вида будут удалены. Отменить удаление будет нельзя</value>
+    </data>
+    <data name="DeleteGameWarning" xml:space="preserve">
+        <value>С будильниками связано {0} из {1} результатов. История срабатываний сохранится</value>
+    </data>
+    <data name="ConfirmDeletion" xml:space="preserve">
+        <value>{0}. {1}
+{2}</value>
+    </data>
+    <data name="ConfirmAudioCheck" xml:space="preserve">
+        <value>Подтвердите ввод для проверки аудиофайлов</value>
+    </data>
+    <data name="NothingFound" xml:space="preserve">
+        <value>По заданным параметрам ничего не найдено</value>
+    </data>
+    <data name="CreateCount" xml:space="preserve">
+        <value>Будет создано: {0}</value>
+    </data>
+    <data name="ChangeCount" xml:space="preserve">
+        <value>Найдено: {0} / Изменится: {1}</value>
+    </data>
+    <data name="FoundCount" xml:space="preserve">
+        <value>Найдено: {0}</value>
+    </data>
+    <data name="CheckRepeatDate" xml:space="preserve">
+        <value>Проверьте дату повторения</value>
+    </data>
+    <data name="ChooseWeekdays" xml:space="preserve">
+        <value>Выберите дни недели</value>
+    </data>
+    <data name="NoMatchingDates" xml:space="preserve">
+        <value>В выбранном периоде нет подходящих дат</value>
+    </data>
+    <data name="WithSkippedCount" xml:space="preserve">
+        <value>{0} / Пропущено: {1}</value>
+    </data>
+    <data name="PlaybackFailed" xml:space="preserve">
+        <value>Не удалось воспроизвести мелодию</value>
+    </data>
+    <data name="CleanupTitle" xml:space="preserve">
+        <value>Очистить Melodies?</value>
+    </data>
+    <data name="CleaningMelodies" xml:space="preserve">
+        <value>Очистка Melodies</value>
+    </data>
+    <data name="RemovingCopies" xml:space="preserve">
+        <value>Удаление подтверждённых копий...</value>
+    </data>
+    <data name="Cleanup" xml:space="preserve">
+        <value>Очистка</value>
+    </data>
+    <data name="CleanupResult" xml:space="preserve">
+        <value>Удалено: {0} из {1}. Остальные файлы изменились, заняты или используются</value>
+    </data>
+    <data name="SelectingMelodies" xml:space="preserve">
+        <value>Выбор мелодий</value>
+    </data>
+    <data name="CheckingFolder" xml:space="preserve">
+        <value>Проверка списка файлов в папке...</value>
+    </data>
+    <data name="GettingFiles" xml:space="preserve">
+        <value>Получение списка файлов...</value>
+    </data>
+    <data name="Import" xml:space="preserve">
+        <value>Импорт</value>
+    </data>
+    <data name="NoAudioFiles" xml:space="preserve">
+        <value>Нет доступных файлов с аудиорасширением. Пропущено: {0}</value>
+    </data>
+    <data name="ImportFolder" xml:space="preserve">
+        <value>Загрузить мелодии из папки?</value>
+    </data>
+    <data name="ImportSelected" xml:space="preserve">
+        <value>Загрузить выбранные мелодии?</value>
+    </data>
+    <data name="CheckingMelodies" xml:space="preserve">
+        <value>Проверка мелодий</value>
+    </data>
+    <data name="AudioProgress" xml:space="preserve">
+        <value>{0} из {1}
+{2}</value>
+    </data>
+    <data name="AudioResult" xml:space="preserve">
+        <value>Подготовлено: {0}. Отклонено при проверке: {1}. Пропущено при отборе: {2}</value>
+    </data>
+    <data name="AudioOpenFailed" xml:space="preserve">
+        <value>Не удалось открыть аудиофайл</value>
+    </data>
+    <data name="ConfirmCleanup" xml:space="preserve">
+        <value>Неиспользуемые копии: {0} ({1:N2} МБ).
+Типы: {2}.
+Удалить эти копии из каталога приложения? Исходные файлы останутся на месте</value>
+    </data>
+    <data name="ConfirmAudioImport" xml:space="preserve">
+        <value>{0}
+Проверить воспроизведение и подготовить копии?</value>
+    </data>
+    <data name="AudioSize" xml:space="preserve">
+        <value>{0:N2} МБ</value>
+    </data>
+    <data name="AudioSizeWithUnknown" xml:space="preserve">
+        <value>{0:N2} МБ + файлов неизвестного размера: {1}</value>
+    </data>
+    <data name="AudioSummary" xml:space="preserve">
+        <value>Кандидатов: {0}. Пропущено: {1}.
+Объём: {2}</value>
+    </data>
+    <data name="AudioFileRequired" xml:space="preserve">
+        <value>Укажите файл мелодии</value>
+    </data>
+    <data name="FullPathRequired" xml:space="preserve">
+        <value>Укажите полный путь или выберите файл системной кнопкой</value>
+    </data>
+    <data name="PickAudioFiles" xml:space="preserve">
+        <value>Выберите аудиофайлы</value>
+    </data>
+    <data name="UnsupportedExtension" xml:space="preserve">
+        <value>Неподдерживаемое расширение</value>
+    </data>
+    <data name="InvalidAudioContent" xml:space="preserve">
+        <value>Содержимое файла не похоже на аудио</value>
+    </data>
+    <data name="AudioSizeChanged" xml:space="preserve">
+        <value>Размер файла изменился при чтении</value>
+    </data>
+    <data name="AudioUnavailable" xml:space="preserve">
+        <value>Файл мелодии недоступен</value>
+    </data>
+    <data name="UnsupportedAudio" xml:space="preserve">
+        <value>Плеер не поддерживает этот аудиофайл.</value>
+    </data>
+    <data name="NoLessonsToday" xml:space="preserve">
+        <value>Сегодня нет занятий</value>
+    </data>
+    <data name="NoSignal" xml:space="preserve">
+        <value>Нет сигнала</value>
+    </data>
+    <data name="StorageFailed" xml:space="preserve">
+        <value>Не удалось выполнить операцию с базой данных.</value>
+    </data>
+    <data name="AccessDenied" xml:space="preserve">
+        <value>Нет доступа к файлу или папке.</value>
+    </data>
+    <data name="OperationFailed" xml:space="preserve">
+        <value>Не удалось выполнить операцию.</value>
+    </data>
+    <data name="DirectoryItem" xml:space="preserve">
+        <value>{0} / {1}</value>
+    </data>
+    <data name="InvalidGroup" xml:space="preserve">
+        <value>Введите группу в формате, например, 2-45 или 1-ТЭ-5ЭМ(х).</value>
+    </data>
+    <data name="InvalidSubgroup" xml:space="preserve">
+        <value>Укажите подгруппу, например 1-41х, или выберите «–».</value>
+    </data>
+    <data name="InvalidTeacher" xml:space="preserve">
+        <value>Введите фамилию и инициалы или полные имя и отчество.</value>
+    </data>
+    <data name="InvalidInitials" xml:space="preserve">
+        <value>Укажите имя и отчество или два инициала.</value>
+    </data>
+    <data name="InvalidDate" xml:space="preserve">
+        <value>Проверьте дату.</value>
+    </data>
+    <data name="InvalidTimeOrDuration" xml:space="preserve">
+        <value>Проверьте время или длительность.</value>
+    </data>
+    <data name="RequiredField" xml:space="preserve">
+        <value>Заполните поле «{0}».</value>
+    </data>
+    <data name="InvalidPeriodBounds" xml:space="preserve">
+        <value>Проверьте границы периода.</value>
+    </data>
+    <data name="InvalidInterval" xml:space="preserve">
+        <value>Проверьте интервал.</value>
+    </data>
+    <data name="LinkedAlarmShiftRequired" xml:space="preserve">
+        <value>Для связанных сигналов выберите сдвиг времени.</value>
+    </data>
+    <data name="InvalidAlarmOffset" xml:space="preserve">
+        <value>Проверьте смещение сигнала.</value>
+    </data>
+    <data name="InvalidPeriod" xml:space="preserve">
+        <value>Проверьте период.</value>
+    </data>
+    <data name="NoRecordsToSave" xml:space="preserve">
+        <value>Нет записей для сохранения.</value>
+    </data>
+    <data name="SelectSemester" xml:space="preserve">
+        <value>Выберите семестр.</value>
+    </data>
+    <data name="NoCurrentSemester" xml:space="preserve">
+        <value>Нет текущего учебного семестра.</value>
+    </data>
+    <data name="OwnScheduleMissing" xml:space="preserve">
+        <value>Нет своего расписания на текущий семестр.</value>
+    </data>
+    <data name="AlarmEventRequired" xml:space="preserve">
+        <value>Выберите событие для сигнала.</value>
+    </data>
+    <data name="MelodyRequired" xml:space="preserve">
+        <value>Выберите доступную мелодию.</value>
+    </data>
+    <data name="InconsistentTimes" xml:space="preserve">
+        <value>Согласуйте время начала, окончания и длительность.</value>
+    </data>
+    <data name="InvalidGroupName" xml:space="preserve">
+        <value>Проверьте название группы.</value>
+    </data>
+    <data name="LessonOwnerRequired" xml:space="preserve">
+        <value>У занятия должен остаться владелец.</value>
+    </data>
+    <data name="RoleRequired" xml:space="preserve">
+        <value>Выберите роль.</value>
+    </data>
+    <data name="InvalidProfileDurations" xml:space="preserve">
+        <value>Укажите все длительности от 0 до 1440 минут.</value>
+    </data>
+    <data name="InvalidProfileTimes" xml:space="preserve">
+        <value>Укажите всё время в формате ЧЧ:ММ.</value>
+    </data>
+    <data name="InconsistentProfileTimes" xml:space="preserve">
+        <value>Проверьте согласованность времени анкеты.</value>
+    </data>
+    <data name="SemesterNotFound" xml:space="preserve">
+        <value>Семестр не найден.</value>
+    </data>
+    <data name="CurrentSemesterRequired" xml:space="preserve">
+        <value>Для загрузки выберите текущий семестр.</value>
+    </data>
+    <data name="AmbiguousScheduleHistory" xml:space="preserve">
+        <value>Найдено несколько одноимённых расписаний. Уточните подгруппу или выберите «–» для всех.</value>
+    </data>
+    <data name="PartialConfirmationRequired" xml:space="preserve">
+        <value>Подтвердите сохранение неполного расписания.</value>
+    </data>
+    <data name="DuplicateSchedulePosition" xml:space="preserve">
+        <value>Повтор позиции в расписании. Данные не изменены.</value>
+    </data>
+    <data name="InvalidSchedulePeriod" xml:space="preserve">
+        <value>Недопустимый период расписания.</value>
+    </data>
+    <data name="InvalidLessonTimes" xml:space="preserve">
+        <value>Проверьте время учебных пар.</value>
+    </data>
+    <data name="SelectSubgroup" xml:space="preserve">
+        <value>Выберите подгруппу.</value>
+    </data>
+    <data name="LessonIdNotFound" xml:space="preserve">
+        <value>Занятие с id={0} не найдено.</value>
+    </data>
+    <data name="EventNotLesson" xml:space="preserve">
+        <value>Событие не является занятием.</value>
+    </data>
+    <data name="SemesterRequired" xml:space="preserve">
+        <value>Укажите семестр.</value>
+    </data>
+    <data name="LessonNotFound" xml:space="preserve">
+        <value>Занятие не найдено.</value>
+    </data>
+    <data name="GroupOrTeacherRequired" xml:space="preserve">
+        <value>Укажите группу или преподавателя.</value>
+    </data>
+    <data name="LessonTimeRequired" xml:space="preserve">
+        <value>Укажите день недели, время и номер недели.</value>
+    </data>
+    <data name="TeacherIdNotFound" xml:space="preserve">
+        <value>Преподаватель с id={0} не найден.</value>
+    </data>
+    <data name="ClassroomIdNotFound" xml:space="preserve">
+        <value>Аудитория с id={0} не найдена.</value>
+    </data>
+    <data name="GroupIdNotFound" xml:space="preserve">
+        <value>Учебная группа с id={0} не найдена.</value>
+    </data>
+    <data name="SummerDate" xml:space="preserve">
+        <value>Нельзя определить учебный семестр по летней дате.</value>
+    </data>
+    <data name="UnexpectedSemester" xml:space="preserve">
+        <value>Сайт вернул расписание вне текущего или следующего семестра.</value>
+    </data>
+    <data name="InvalidSemesterNumber" xml:space="preserve">
+        <value>Неверный номер семестра.</value>
+    </data>
+    <data name="BulkOptionsMissing" xml:space="preserve">
+        <value>Нет вариантов для {0}</value>
+    </data>
+    <data name="SiteKeyMissing" xml:space="preserve">
+        <value>Сайт не вернул {0}</value>
+    </data>
+    <data name="PermanentScheduleMissing" xml:space="preserve">
+        <value>На сайте нет постоянного расписания</value>
+    </data>
+    <data name="BulkSelectionRejected" xml:space="preserve">
+        <value>Сайт не подтвердил выбор {0}</value>
+    </data>
+    <data name="UnexpectedRowCount" xml:space="preserve">
+        <value>Ожидалось 14 строк, получено {0}</value>
+    </data>
+    <data name="BulkRowIncomplete" xml:space="preserve">
+        <value>Неполная строка расписания</value>
+    </data>
+    <data name="InvalidRowSpan" xml:space="preserve">
+        <value>Некорректный rowspan</value>
+    </data>
+    <data name="InvalidWeekHeader" xml:space="preserve">
+        <value>Некорректный заголовок недели.</value>
+    </data>
+    <data name="InvalidWeekdayOrder" xml:space="preserve">
+        <value>Нарушен порядок дней недели.</value>
+    </data>
+    <data name="InvalidHeaderDate" xml:space="preserve">
+        <value>Некорректная дата: {0}</value>
+    </data>
+    <data name="WeekdayMismatch" xml:space="preserve">
+        <value>Дата не соответствует дню недели: {0}</value>
+    </data>
+    <data name="MissingWeekDates" xml:space="preserve">
+        <value>Не все дни недели содержат даты.</value>
+    </data>
+    <data name="InvalidDateOrder" xml:space="preserve">
+        <value>Даты недели идут не по порядку.</value>
+    </data>
+    <data name="TimeRangeMissing" xml:space="preserve">
+        <value>Не найден интервал времени.</value>
+    </data>
+    <data name="WeekHeaderMissing" xml:space="preserve">
+        <value>Не найден заголовок дней недели.</value>
+    </data>
+    <data name="SpanCrossesWeeks" xml:space="preserve">
+        <value>Объединение ячеек пересекает недели.</value>
+    </data>
+    <data name="WeekDatesRequired" xml:space="preserve">
+        <value>Для новой недели не указан заголовок с датами.</value>
+    </data>
+    <data name="WeekNumberMissing" xml:space="preserve">
+        <value>Не найден номер недели.</value>
+    </data>
+    <data name="InvalidLessonEnd" xml:space="preserve">
+        <value>Некорректное время окончания пары.</value>
+    </data>
+    <data name="IncompleteRow" xml:space="preserve">
+        <value>Неполная строка расписания.</value>
+    </data>
+    <data name="UnsupportedColumnSpan" xml:space="preserve">
+        <value>Объединение ячеек по дням пока не поддерживается.</value>
+    </data>
+    <data name="ExtraCells" xml:space="preserve">
+        <value>Лишние ячейки в строке расписания.</value>
+    </data>
+    <data name="IncompleteTable" xml:space="preserve">
+        <value>Таблица расписания не завершена или не содержит строк времени.</value>
+    </data>
+    <data name="InvalidSpan" xml:space="preserve">
+        <value>Некорректный {0}</value>
+    </data>
+    <data name="InvalidTime" xml:space="preserve">
+        <value>Некорректное время.</value>
+    </data>
+    <data name="ScheduleTypeChanged" xml:space="preserve">
+        <value>При выборе режима сайт изменил тип расписания. Требуется проверка формы.</value>
+    </data>
+    <data name="NoRoleSchedules" xml:space="preserve">
+        <value>Для типа «{0}» нет доступных расписаний выбранной роли.</value>
+    </data>
+    <data name="TargetNotFound" xml:space="preserve">
+        <value>Не найдено расписание «{0}» для «{1}».</value>
+    </data>
+    <data name="AmbiguousTarget" xml:space="preserve">
+        <value>Найдено несколько совпадений для «{0}». Нужен однозначный выбор подразделения или объекта на сайте.</value>
+    </data>
+    <data name="ObjectListMissing" xml:space="preserve">
+        <value>Не найден список групп или преподавателей в режиме {0}</value>
+    </data>
+    <data name="SiteValueRejected" xml:space="preserve">
+        <value>Сайт не подтвердил выбранное значение {0}: {1}</value>
+    </data>
+    <data name="SiteOptionsMissing" xml:space="preserve">
+        <value>Нет вариантов для {0}</value>
+    </data>
+    <data name="SiteChoiceRejected" xml:space="preserve">
+        <value>Сайт не подтвердил выбор {0}: {1}</value>
+    </data>
+    <data name="SiteFormMissing" xml:space="preserve">
+        <value>Сайт не вернул ожидаемую форму расписания.</value>
+    </data>
+    <data name="DatabaseResourceMissing" xml:space="preserve">
+        <value>Не найден ресурс {0}.</value>
+    </data>
+    <data name="NewDatabaseRequired" xml:space="preserve">
+        <value>Для редактора требуется новая база данных. Существующая база не изменена.</value>
+    </data>
+    <data name="SchemaUpdateBusy" xml:space="preserve">
+        <value>Схема уже обновляется. Повторите запуск.</value>
+    </data>
+    <data name="SchemaVersionMissing" xml:space="preserve">
+        <value>Обнаружена непустая база данных без версии схемы.</value>
+    </data>
+    <data name="ForeignKeyViolation" xml:space="preserve">
+        <value>Нарушена связь в таблице {0}. Обновление отменено.</value>
+    </data>
+    <data name="UnknownEventKind" xml:space="preserve">
+        <value>Неизвестный тип события {0}.</value>
+    </data>
+    <data name="EditorDataChanged" xml:space="preserve">
+        <value>Данные изменились. Проверьте обновлённый список и повторите действие.</value>
+    </data>
+    <data name="LessonScheduleRequired" xml:space="preserve">
+        <value>Укажите расписание занятия.</value>
+    </data>
+    <data name="HistoryChanged" xml:space="preserve">
+        <value>История изменилась.</value>
+    </data>
+    <data name="EmptyImport" xml:space="preserve">
+        <value>Пустая загрузка.</value>
+    </data>
+    <data name="DuplicateImportPage" xml:space="preserve">
+        <value>Повтор одной страницы в загрузке.</value>
+    </data>
+    <data name="ImportUnavailable" xml:space="preserve">
+        <value>Загрузка недоступна.</value>
+    </data>
+    <data name="SourceDataMissing" xml:space="preserve">
+        <value>Недостаточно исходных данных.</value>
+    </data>
+    <data name="ImportHasNoLessons" xml:space="preserve">
+        <value>В загрузке нет занятий.</value>
+    </data>
+    <data name="PageUnavailable" xml:space="preserve">
+        <value>Страница недоступна.</value>
+    </data>
+    <data name="TypeMatchCount" xml:space="preserve">
+        <value>Тип расписания «{0}»: найдено совпадений {1}. Доступные варианты расписания: {2}</value>
+    </data>
+    <data name="RoleMatchCount" xml:space="preserve">
+        <value>Режим {0}: найдено совпадений {1}. Доступные варианты роли: {2}</value>
+    </data>
+    <data name="TableMissing" xml:space="preserve">
+        <value>Таблица расписания не найдена.</value>
+    </data>
+    <data name="TableFormat" xml:space="preserve">
+        <value>Формат таблицы отличается от ожидаемого: {0}</value>
+    </data>
+    <data name="SiteFieldType" xml:space="preserve">
+        <value>расписания</value>
+    </data>
+    <data name="SiteFieldRole" xml:space="preserve">
+        <value>роли</value>
+    </data>
+    <data name="SiteFieldFaculty" xml:space="preserve">
+        <value>подразделения</value>
+    </data>
+    <data name="SiteFieldCourse" xml:space="preserve">
+        <value>курса</value>
+    </data>
+    <data name="SiteFieldObject" xml:space="preserve">
+        <value>группы или преподавателя</value>
+    </data>
+    <data name="SiteFieldSubgroup" xml:space="preserve">
+        <value>подгруппы</value>
+    </data>
+    <data name="SiteFieldOther" xml:space="preserve">
+        <value>поля</value>
+    </data>
+    <data name="TeacherModeName" xml:space="preserve">
+        <value>преподавателя</value>
+    </data>
+    <data name="GroupModeName" xml:space="preserve">
+        <value>группы</value>
+    </data>
+</root>

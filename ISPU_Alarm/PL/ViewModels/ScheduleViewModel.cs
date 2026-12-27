@@ -1,10 +1,14 @@
+using ISPU_Alarm.PL.Helpers;
+using Opt = ISPU_Alarm.AppCore.Interfaces.DTO.EditorOptionCodes;
+using ScheduleText = ISPU_Alarm.Resources.Strings.Schedule;
+using ISPU_Alarm.Resources.Strings;
 using ISPU_Alarm.PL.Interfaces;
 using System.ComponentModel;
 using System.Text.RegularExpressions;
-using ISPU_Alarm.AppCore.DomainModel;
 using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Services;
+using ISPU_Alarm.AppCore.Enums;
 
 namespace ISPU_Alarm.PL.ViewModels;
 
@@ -123,7 +127,7 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
             Blocks.Clear();
             Alarms.Clear();
             Calendar = new([], []);
-            Message = $"Не удалось прочитать расписание. {ex.Message}";
+            Message = string.Format(UiMessages.ScheduleReadFailed, ErrorMessages.Describe(ex));
         }
         finally
         {
@@ -134,12 +138,6 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
             }
         }
     }
-
-    private static string Short(string type) => Regex.Replace(type,
-        @"\b(лекционн|постоянн|зач[её]т|экзамен)\p{L}*", m => m.Groups[1].Value.ToLowerInvariant() switch
-        {
-            "лекционн" => "лек.", "постоянн" => "пост.", "экзамен" => "экз.", _ => "зач."
-        }, RegexOptions.IgnoreCase);
 
     private bool MatchesProfile(ScheduleDownloadDto source) => source.IsTeacher == _teacher &&
         _name != QuestionnaireTargetNormalizer.EmptyTarget &&
@@ -153,40 +151,69 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
         => _sources.Where(d => (choice.Mine ? Mine(d) : d.IsTeacher == choice.Teacher && d.Pages[0].Owner == choice.Owner)
             && (choice.Type == null || d.ScheduleType == choice.Type));
 
+    private static bool SameLayer(ScheduleChoice a, ScheduleChoice b) =>
+        a.Mine == b.Mine && a.Owner == b.Owner && a.Type == b.Type && (a.Mine || a.Teacher == b.Teacher);
+
+    private int LayerIndex(ScheduleChoice choice)
+    {
+        for (int i = 0; i < _layers.Count; i++)
+            if (SameLayer(_layers[i], choice)) return i;
+        return -1;
+    }
+
     private void BuildChoices()
     {
         Choices.Clear();
+        string all = ScheduleText.AllTypesFormat, layer = ScheduleText.LayerFormat;
+        string details = ScheduleText.OwnerDetailsFormat;
+        string lecture = ScheduleText.LectureScheduleShort, regular = ScheduleText.RegularScheduleShort;
+        string exam = ScheduleText.ExamScheduleShort, credit = ScheduleText.CreditScheduleShort;
+        MatchEvaluator abbreviation = m => m.Groups[1].Value.ToLowerInvariant() switch
+        {
+            "лекционн" => lecture, "постоянн" => regular, "экзамен" => exam, _ => credit
+        };
+        string Short(string type) => Regex.Replace(type,
+            @"\b(лекционн|постоянн|зач[её]т|экзамен)\p{L}*", abbreviation, RegexOptions.IgnoreCase);
+
         _ambiguous = _sources.Where(MatchesProfile).Select(d => d.Pages[0].Owner).Distinct().Skip(1).Any();
         void Add(bool mine, bool teacher, ScheduleOwnerDto? owner, string name, IEnumerable<ScheduleDownloadDto> items)
         {
-            Choices.Add(new(mine, teacher, owner, null, name + " (всё)"));
+            Choices.Add(new(mine, teacher, owner, null, string.Format(all, name)));
             foreach (var type in items.Select(d => d.ScheduleType).Distinct().Order())
-                Choices.Add(new(mine, teacher, owner, type, $"{name} ({Short(type)})"));
+                Choices.Add(new(mine, teacher, owner, type, string.Format(layer, name, Short(type))));
         }
-        Add(true, _teacher, null, "моё", _sources.Where(Mine));
+        Add(true, _teacher, null, ScheduleText.Mine, _sources.Where(Mine));
         var owners = _sources.GroupBy(d => (d.IsTeacher, d.Pages[0].Owner)).OrderBy(g => g.Key.Owner.Name).ToList();
         var duplicates = owners.GroupBy(g => g.Key.Owner.Name).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
         foreach (var group in owners)
         {
             var owner = group.Key.Owner;
             string name = owner.Name;
-            if (duplicates.Contains(name)) name += $" {owner.Faculty} № {owner.ExternalId} {owner.Subgroup}".TrimEnd();
+            if (duplicates.Contains(name)) name += string.Format(details, owner.Faculty, owner.ExternalId, owner.Subgroup).TrimEnd();
             Add(false, group.Key.IsTeacher, owner, name, group);
         }
         var previous = _layers.ToArray();
         _layers.Clear();
         foreach (var old in previous)
         {
-            var found = Choices.FirstOrDefault(c => c.Mine == old.Mine && c.Owner == old.Owner && c.Type == old.Type &&
-                (c.Mine || c.Teacher == old.Teacher));
-            if (found != null && !_layers.Contains(found)) _layers.Add(found);
+            var found = Choices.FirstOrDefault(c => SameLayer(c, old));
+            if (found != null && LayerIndex(found) < 0) _layers.Add(found);
         }
         if (_layers.Count == 0) _layers.Add(Choices[0]);
     }
 
+    private readonly string _twoWeeks = ScheduleText.TwoWeeks;
+    private readonly string _oneWeek = ScheduleText.OneWeek;
+    private readonly string _threeDays = ScheduleText.ThreeDays;
+
     public string PeriodName => PeriodText(Days);
 
-    private static string PeriodText(int days) => days switch { 14 => "2 нед.", 7 => "1 нед.", _ => "3 дня" };
+    private string PeriodText(int days) => days switch
+    {
+        14 => _twoWeeks,
+        7 => _oneWeek,
+        _ => _threeDays
+    };
 
     internal List<ScheduleOption> PeriodOptions() => new[] { 14, 7, 3 }
         .Select(days => new ScheduleOption(PeriodText(days), Days == days, Days: days)).ToList();
@@ -195,10 +222,10 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
     {
         string query = value?.Trim() ?? "";
         var current = _layers.ElementAtOrDefault(index);
-        return Choices.Where(c => (current != null || !_layers.Contains(c)) &&
+        return Choices.Where(c => (current != null || LayerIndex(c) < 0) &&
                 (c.Caption.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                  c.Type?.Contains(query, StringComparison.OrdinalIgnoreCase) == true))
-            .Select(c => new ScheduleOption(c.Caption, c == current, c)).ToList();
+            .Select(c => new ScheduleOption(c.Caption, current != null && SameLayer(c, current), c)).ToList();
     }
 
     internal void Select(int index, ScheduleChoice? choice)
@@ -211,17 +238,18 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
         }
         else
         {
-            if (!Choices.Contains(choice)) return;
-            int previous = _layers.IndexOf(choice);
+            var selected = Choices.FirstOrDefault(c => SameLayer(c, choice));
+            if (selected == null) return;
+            int previous = LayerIndex(selected);
             if (index == _layers.Count)
             {
                 if (previous >= 0) return;
-                _layers.Add(choice);
+                _layers.Add(selected);
             }
             else
             {
                 if (previous >= 0) _layers[previous] = _layers[index];
-                _layers[index] = choice;
+                _layers[index] = selected;
             }
         }
         Project();
@@ -307,12 +335,12 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
         }
         if (_ambiguous && Layers.Any(c => c.Mine) && Blocks.Count == 0 && Alarms.Count == 0)
         {
-            Message = "Найдено несколько совпадений. Выберите расписание по факультету и номеру.";
+            Message = UiMessages.MultipleSchedules;
             return;
         }
         if (_sources.Count > 0 && Blocks.Count == 0 && Alarms.Count == 0 && selected.All(group => group.Count == 0))
         {
-            Message = "Для вашего профиля нет расписания. Выберите другое в списке или загрузите своё.";
+            Message = UiMessages.ProfileScheduleMissing;
             return;
         }
         Message = "";
@@ -322,15 +350,14 @@ public sealed class ScheduleViewModel(IScheduleService service, IScheduleDownloa
 
     internal string EditorWeek(EditorRequest request)
     {
-        if (_semester == null || _semester.Id != request.SemesterId) return "I";
+        if (_semester == null || _semester.Id != request.SemesterId) return Opt.FirstWeek;
         var period = _sources.SelectMany(s => s.Pages).FirstOrDefault(p => p.Owner == request.Owner)?.Period;
         return AcademicCalendar.Week(DateOnly.FromDateTime(request.Start), period?.Start ?? _semester.StartsOn,
-            period?.FirstAcademicWeek ?? 1) == 2 ? "II" : "I";
+            period?.FirstAcademicWeek ?? 1) == 2 ? Opt.SecondWeek : Opt.FirstWeek;
     }
 
     internal string EditorTerm(int? id) => _semester is { } term && term.Id == id
-        ? $"{(term.Term == 1 ? "I" : "II")} сем. {term.StartYear % 100:00}-{(term.StartYear + 1) % 100:00} гг."
-        : "Текущий";
+        ? EditorFormats.TermCode(term) : Opt.Current;
 
     internal ScheduleViewModel LessonPreview(IReadOnlyList<EditorRequest> drafts, EditorRequest? source)
     {

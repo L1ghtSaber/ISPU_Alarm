@@ -1,3 +1,5 @@
+using ISPU_Alarm.AppCore.Enums;
+
 namespace ISPU_Alarm.AppCore.Interfaces.DTO;
 
 public class LessonDto

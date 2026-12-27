@@ -1,3 +1,5 @@
+using ISPU_Alarm.Resources.Strings;
+
 namespace ISPU_Alarm.PL.Helpers;
 
 internal static class TimeSelection
@@ -42,8 +44,8 @@ internal static class TimeSelection
         
         var completion = new TaskCompletionSource<TimeSpan?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var picker = new TimePicker { Format = "HH:mm", Time = initial, HorizontalOptions = LayoutOptions.Center };
-        var accept = new Button { Text = "ОК" };
-        var cancel = new Button { Text = "Отмена" };
+        var accept = new Button { Text = Common.Ok };
+        var cancel = new Button { Text = Common.Cancel };
         var modal = new ContentPage
         {
             Content = new VerticalStackLayout

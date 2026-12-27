@@ -1,3 +1,6 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
+using ISPU_Alarm.AppCore.Enums;
+
 namespace ISPU_Alarm.AppCore.Interfaces.DTO;
 
 public record ScheduleDownloadDto(string ScheduleType, bool IsTeacher, string Target,
@@ -5,7 +8,7 @@ public record ScheduleDownloadDto(string ScheduleType, bool IsTeacher, string Ta
 
 public sealed record ScheduleOwnerDto(string Name, string ExternalId, string? Faculty, string? Subgroup);
 
-public record ScheduleDownloadPageDto(ScheduleOwnerDto Owner, List<ScheduleSlotDto>? Slots, string? ParseWarning)
+public record ScheduleDownloadPageDto(ScheduleOwnerDto Owner, List<ScheduleSlotDto>? Slots, AppError? ParseWarning)
 {
     public SchedulePeriodDto? Period { get; init; }
 }

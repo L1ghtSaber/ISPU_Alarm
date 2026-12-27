@@ -1,4 +1,4 @@
-using ISPU_Alarm.AppCore.Interfaces;
+using ISPU_Alarm.AppCore.Enums;
 using ISPU_Alarm.PL.ViewModels;
 
 namespace ISPU_Alarm.PL.Helpers;

@@ -38,8 +38,3 @@ values ('лекционное', 'лекционное'),
        ('постоянное', 'постоянное'),
        ('зачетов', 'зачетов'),
        ('экзаменов', 'экзаменов');
-
-insert into Semester(start_year, term)
-select cast(strftime('%Y', 'now', 'localtime') as integer) -
-       (strftime('%m', 'now', 'localtime') < '09'), term
-from (select 1 as term union all select 2);

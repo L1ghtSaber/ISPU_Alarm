@@ -1,3 +1,4 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Repository;
 using Microsoft.Data.Sqlite;
@@ -26,7 +27,7 @@ internal sealed class ScheduleImportRepository(string connectionString) : ISched
         {
             token.ThrowIfCancellationRequested();
             id.Value = batch;
-            if (command.ExecuteNonQuery() != 1) throw new InvalidOperationException("История изменилась.");
+            if (command.ExecuteNonQuery() != 1) throw new AppErrorException(AppErrorCode.HISTORY_CHANGED);
         }
         token.ThrowIfCancellationRequested();
         transaction.Commit();
@@ -46,7 +47,7 @@ internal sealed class ScheduleImportRepository(string connectionString) : ISched
     public Task SaveAsync(ScheduleImportDto import, ShouldDisableObsoleteLesson disableObsolete,
         CancellationToken cancellationToken) => Task.Run(() =>
     {
-        if (import.Pages.Count == 0) throw new ArgumentException("Пустая загрузка.");
+        if (import.Pages.Count == 0) throw new AppInputException(AppErrorCode.EMPTY_IMPORT);
         using var db = new SqliteConnection(connectionString);
         db.Open();
         using var transaction = db.BeginTransaction();

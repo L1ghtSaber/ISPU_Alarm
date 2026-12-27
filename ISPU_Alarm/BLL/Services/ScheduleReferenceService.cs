@@ -66,7 +66,7 @@ public class ScheduleReferenceService : IScheduleReferenceService
             {
                 Id = l.Id,
                 Name = l.Name,
-                DisplayName = LessonTypeLocalizer.ToDisplay(LessonTypeNormalizer.Parse(l.Name))
+                NormalizedType = LessonTypeNormalizer.Parse(l.Name)
             })
             .ToList();
     }

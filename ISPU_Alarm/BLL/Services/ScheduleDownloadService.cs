@@ -1,3 +1,4 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Repository;
@@ -40,7 +41,7 @@ public class ScheduleDownloadService : IScheduleDownloadService
     {
         await using var db = _dbFactory.Create();
         if (id.HasValue && !(await db.ScheduleView.GetSemestersAsync()).Any(s => s.Id == id))
-            throw new ArgumentException("Семестр не найден.");
+            throw new AppInputException(AppErrorCode.SEMESTER_NOT_FOUND);
         await db.ScheduleView.SetSemesterAsync(id);
         await db.SaveAsync();
     }
@@ -49,7 +50,7 @@ public class ScheduleDownloadService : IScheduleDownloadService
     {
         var state = await GetDownloadSemestersAsync();
         if (state.SelectedId.HasValue && state.SelectedId != state.CurrentId)
-            throw new InvalidOperationException("Для загрузки выберите текущий семестр.");
+            throw new AppErrorException(AppErrorCode.CURRENT_SEMESTER_REQUIRED);
     }
 
     public Task RestoreImportAsync(int semesterId, int importId, CancellationToken token = default)
@@ -62,7 +63,7 @@ public class ScheduleDownloadService : IScheduleDownloadService
         CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
-        if (string.IsNullOrWhiteSpace(scheduleType)) throw new ArgumentException("Укажите тип расписания.");
+        if (string.IsNullOrWhiteSpace(scheduleType)) throw new AppInputException(AppErrorCode.SCHEDULE_TYPE_REQUIRED);
         var name = QuestionnaireTargetNormalizer.Normalize(target, !isTeacher);
         var state = await GetDownloadSemestersAsync();
         if ((state.SelectedId ?? state.CurrentId) is not int semester) return 0;
@@ -75,7 +76,7 @@ public class ScheduleDownloadService : IScheduleDownloadService
             (isTeacher || string.IsNullOrEmpty(matches[0].ExternalId) ||
              matches.Any(h => h.ExternalId != matches[0].ExternalId) ||
              matches.Select(h => h.Target).Distinct().Count() != matches.Count))
-            throw new InvalidOperationException("Найдено несколько одноимённых расписаний. Уточните подгруппу или выберите «–» для всех.");
+            throw new AppErrorException(AppErrorCode.AMBIGUOUS_SCHEDULE_HISTORY);
         await _imports.RestoreAsync(semester, matches.Select(x => x.Id).ToList(), ScheduleImportPolicy.DisableObsolete, token);
         return matches.Count;
     }
@@ -95,9 +96,9 @@ public class ScheduleDownloadService : IScheduleDownloadService
         cancellationToken.ThrowIfCancellationRequested();
         var (summary, pages) = ScheduleImportPolicy.Prepare(download, DateOnly.FromDateTime(DateTime.Today));
         if (summary.LessonCount == 0)
-            throw new InvalidOperationException("Нет занятий с пригодными данными для сохранения.");
+            throw new AppErrorException(AppErrorCode.NO_LESSONS_TO_SAVE);
         if (summary.IsPartial && !acceptPartial)
-            throw new InvalidOperationException("Подтвердите сохранение неполного расписания.");
+            throw new AppErrorException(AppErrorCode.PARTIAL_CONFIRMATION_REQUIRED);
         await CheckSelectedSemesterAsync();
         var plan = new ScheduleImportDto(download.ScheduleType.Trim(), download.IsTeacher, summary.IsPartial, pages);
         await _imports.SaveAsync(plan, ScheduleImportPolicy.DisableObsolete, cancellationToken);
@@ -115,7 +116,7 @@ public class ScheduleDownloadService : IScheduleDownloadService
         Action<IReadOnlyList<string>>? onTypesRead = null)
     {
         if (string.IsNullOrWhiteSpace(scheduleType))
-            throw new ArgumentException("Укажите тип расписания.", nameof(scheduleType));
+            throw new AppInputException(AppErrorCode.SCHEDULE_TYPE_REQUIRED);
         var normalized = QuestionnaireTargetNormalizer.Normalize(target, !isTeacher);
         cancellationToken.ThrowIfCancellationRequested();
         await CheckSelectedSemesterAsync();

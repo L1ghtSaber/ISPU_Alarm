@@ -1,4 +1,4 @@
-namespace ISPU_Alarm.AppCore.DomainModel;
+namespace ISPU_Alarm.AppCore.Enums;
 
 public enum EventKind
 {

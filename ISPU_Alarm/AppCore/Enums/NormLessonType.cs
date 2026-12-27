@@ -1,4 +1,4 @@
-﻿namespace ISPU_Alarm.AppCore.Interfaces;
+﻿namespace ISPU_Alarm.AppCore.Enums;
 
 public enum NormLessonType
 {

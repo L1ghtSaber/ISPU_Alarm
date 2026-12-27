@@ -1,3 +1,4 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using ISPU_Alarm.AppCore.DomainModel;
 using ISPU_Alarm.AppCore.Interfaces.Repository;
 using Microsoft.EntityFrameworkCore;
@@ -59,7 +60,7 @@ public class LessonRepository : Repository<Lesson>, ILessonRepository
                 """);
             if (!await Context.Database.SqlQuery<int>($"""
                 select 1 as Value from ScheduleLesson where lesson_id={lesson.Id}
-                """).AnyAsync()) throw new InvalidOperationException("Укажите расписание занятия.");
+                """).AnyAsync()) throw new AppErrorException(AppErrorCode.LESSON_SCHEDULE_REQUIRED);
             await Context.Database.ExecuteSqlRawAsync("drop table temp.NewOwner");
             await Context.Database.ExecuteSqlRawAsync("drop table temp.PreviousOwner");
             await transaction.CommitAsync();

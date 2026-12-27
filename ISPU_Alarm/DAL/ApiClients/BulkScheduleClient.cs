@@ -1,3 +1,4 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using static ISPU_Alarm.DAL.ApiClients.ScheduleSite;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
@@ -25,7 +26,7 @@ internal static class BulkScheduleClient
                 if (label != null) values[label.TextContent.Trim()] = node.GetAttribute("value")!;
             }
         }
-        if (values.Count == 0) throw new InvalidDataException($"Нет вариантов для {field}");
+        if (values.Count == 0) throw new SourceDataException(AppErrorCode.BULK_OPTIONS_MISSING, field);
         return values;
     }
 
@@ -34,7 +35,7 @@ internal static class BulkScheduleClient
         var form = new Dictionary<string,string>();
         foreach (var key in new[] { "__VIEWSTATE", "__VIEWSTATEGENERATOR", "__EVENTVALIDATION" })
             form[key] = page.GetElementById(key)?.GetAttribute("value")
-                ?? throw new InvalidDataException($"Сайт не вернул {key}");
+                ?? throw new SourceDataException(AppErrorCode.SITE_KEY_MISSING, key);
         foreach (var node in page.QuerySelectorAll("select[name],input[checked][name]"))
         {
             var choice = node.LocalName == "select"
@@ -73,7 +74,7 @@ internal static class BulkScheduleClient
             string field = Fields[level], key = Prefix + field;
             var options = Options(page, field);
             if (level == 0 && !options.ContainsKey("постоянное"))
-                throw new InvalidDataException("На сайте нет постоянного расписания");
+                throw new SourceDataException(AppErrorCode.PERMANENT_SCHEDULE_MISSING);
             foreach (var (label, value) in options)
             {
                 if (level == 0 && label != "постоянное") continue;
@@ -91,7 +92,7 @@ internal static class BulkScheduleClient
                 response.EnsureSuccessStatusCode();
                 using var updated = parser.ParseDocument(await response.Content.ReadAsStringAsync());
                 if (!Form(updated).TryGetValue(key, out var selected) || selected != value)
-                    throw new InvalidDataException("Сайт не подтвердил выбор " + string.Join(" / ", next));
+                    throw new SourceDataException(AppErrorCode.BULK_SELECTION_REJECTED, (object)next);
                 await Visit(updated, level + 1, next);
             }
         }
@@ -106,7 +107,7 @@ internal static class BulkScheduleClient
     internal static List<Slot> ReadTable(AngleSharp.Dom.IDocument page)
     {
         var rows = page.QuerySelectorAll("#sheduleTable tr[height='30']");
-        if (rows.Length != 14) throw new InvalidDataException($"Ожидалось 14 строк, получено {rows.Length}");
+        if (rows.Length != 14) throw new SourceDataException(AppErrorCode.UNEXPECTED_ROW_COUNT, rows.Length);
         var occupied = new bool[14,6];
         var result = new List<Slot>();
         for (int row = 0; row < 14; row++)
@@ -116,7 +117,7 @@ internal static class BulkScheduleClient
             for (int day = 0; day < 6; day++)
             {
                 if (occupied[row, day]) continue;
-                if (column >= cells.Length - 1) throw new InvalidDataException("Неполная строка расписания");
+                if (column >= cells.Length - 1) throw new SourceDataException(AppErrorCode.BULK_ROW_INCOMPLETE);
                 var cell = cells[column++];
                 var text = SingleText(cell);
                 if (text == null) continue;
@@ -127,7 +128,7 @@ internal static class BulkScheduleClient
                     _ => "lab"
                 };
                 int span = int.Parse(cell.GetAttribute("rowspan") ?? "1");
-                if (span < 1 || row % 7 + span > 7) throw new InvalidDataException("Некорректный rowspan");
+                if (span < 1 || row % 7 + span > 7) throw new SourceDataException(AppErrorCode.INVALID_ROW_SPAN);
                 for (int i = 0; i < span; i++)
                 {
                     occupied[row+i,day] = true;

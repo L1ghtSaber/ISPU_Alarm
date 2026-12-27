@@ -1,5 +1,5 @@
-using ISPU_Alarm.AppCore.DomainModel;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
+using ISPU_Alarm.AppCore.Enums;
 
 namespace ISPU_Alarm.PL.ViewModels;
 

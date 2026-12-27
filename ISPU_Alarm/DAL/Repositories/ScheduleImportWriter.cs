@@ -1,8 +1,9 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using System.Globalization;
 using System.Text.Json;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
-using ISPU_Alarm.AppCore.Interfaces.Repository;
 using ISPU_Alarm.AppCore.Helpers;
+using ISPU_Alarm.AppCore.Interfaces.Repository;
 using ISPU_Alarm.DAL.ApiClients;
 using Microsoft.Data.Sqlite;
 
@@ -59,7 +60,7 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
               first_academic_week=excluded.first_academic_week returning id
             """, semester, ScheduleSite.Url, type, unit, teacher, Iso(period?.Start), Iso(period?.End),
             period?.FirstAcademicWeek, period?.Header);
-        if (!_written.Add((semester, type, unit, teacher))) throw new InvalidDataException("Повтор одной страницы в загрузке.");
+        if (!_written.Add((semester, type, unit, teacher))) throw new AppErrorException(AppErrorCode.DUPLICATE_IMPORT_PAGE);
         long batch = Sql("""
             insert into RAW_ScheduleImport(source_url,semester_id,schedule_type_id,requested_role,target,study_year,
               status,parser_version,accepted_partial)
@@ -208,7 +209,7 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
             """, batch, semester))
         using (var rows = cmd.ExecuteReader())
             while (rows.Read()) pages.Add(rows.GetInt64(0));
-        if (pages.Count == 0) throw new InvalidOperationException("Загрузка недоступна.");
+        if (pages.Count == 0) throw new AppErrorException(AppErrorCode.IMPORT_UNAVAILABLE);
         foreach (long page in pages)
         {
             long schedule = Sql("select schedule_id from SchedulePageSource where id=$p0", page);
@@ -236,7 +237,7 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
                     string? date = rows.IsDBNull(4) ? null : rows.GetString(4);
                     int part = rows.GetInt32(5);
                     var item = JsonSerializer.Deserialize(rows.GetString(6), ImportJson.Default.ScheduleLessonDto)
-                        ?? throw new InvalidDataException("Недостаточно исходных данных.");
+                        ?? throw new AppErrorException(AppErrorCode.SOURCE_DATA_MISSING);
                     changes.Add(() =>
                     {
                         long old = Previous(week, day, number, part, date, item.SourceText, raw);
@@ -246,7 +247,7 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
                     });
                 }
             }
-            if (changes.Count == 0) throw new InvalidOperationException("В загрузке нет занятий.");
+            if (changes.Count == 0) throw new AppErrorException(AppErrorCode.IMPORT_HAS_NO_LESSONS);
             foreach (var change in changes) change();
             Retire(disable);
         }
@@ -264,7 +265,7 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
             """, page))
         using (var row = cmd.ExecuteReader())
         {
-            if (!row.Read()) throw new InvalidOperationException("Страница недоступна.");
+            if (!row.Read()) throw new AppErrorException(AppErrorCode.PAGE_UNAVAILABLE);
             name = row.GetString(0);
             isTeacher = row.GetString(1) == "teacher";
             external = row.IsDBNull(2) ? "" : row.GetString(2);
@@ -332,7 +333,7 @@ internal sealed class ScheduleImportWriter(SqliteConnection db, SqliteTransactio
         int year = name[0] - '0';
         string group = name[2..];
         try { (_, group, subgroup) = QuestionnaireTargetNormalizer.ParseSubgroup(name); }
-        catch (ArgumentException)
+        catch (AppInputException)
         {
             if (string.IsNullOrWhiteSpace(subgroup)) subgroup = null;
             else if (group.EndsWith(subgroup, StringComparison.OrdinalIgnoreCase) && group.Length > subgroup.Length)

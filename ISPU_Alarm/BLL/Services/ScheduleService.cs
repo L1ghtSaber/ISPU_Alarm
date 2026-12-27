@@ -1,8 +1,10 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using ISPU_Alarm.AppCore.DomainModel;
 using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Repository;
 using ISPU_Alarm.AppCore.Interfaces.Services;
+using ISPU_Alarm.AppCore.Enums;
 
 namespace ISPU_Alarm.BLL.Services;
 
@@ -20,12 +22,12 @@ public class ScheduleService : IScheduleService
         IReadOnlyList<ScheduleDownloadDto>? mine = null)
     {
         if (days is not (3 or 7 or 14) || start.Year is < 2 or > 9998)
-            throw new ArgumentOutOfRangeException(nameof(days), "Недопустимый период расписания.");
+            throw new AppInputException(AppErrorCode.INVALID_SCHEDULE_PERIOD);
         await using var db = _dbFactory.Create();
         var slots = (await db.Timeslots.GetListAsync()).OrderBy(s => s.Id).ToList();
         if (slots.Count != 7 || slots.Where((s, i) => s.Id != i + 1 || s.EndTime <= s.StartTime ||
             (i > 0 && s.StartTime < slots[i - 1].EndTime)).Any())
-            throw new InvalidDataException("Проверьте время учебных пар.");
+            throw new AppErrorException(AppErrorCode.INVALID_LESSON_TIMES);
         var rows = new List<CalendarRowDto>();
         void Hour(int hour) => rows.Add(new(null, TimeSpan.FromHours(hour), TimeSpan.FromHours(hour + 1)));
         for (int hour = 4; hour < 8; hour++) Hour(hour);
@@ -54,7 +56,7 @@ public class ScheduleService : IScheduleService
         {
             var unit = await db.AcademicUnits.GetItemAsync(id);
             if (string.IsNullOrWhiteSpace(unit?.SubNumber))
-                throw new ArgumentException("Выберите подгруппу.");
+                throw new AppInputException(AppErrorCode.SELECT_SUBGROUP);
         }
         await db.ScheduleView.SetLastOwnerAsync(academicUnitId, teacherId);
         await db.SaveAsync();
@@ -156,12 +158,12 @@ public class ScheduleService : IScheduleService
         ValidateLesson(lesson);
         await using var db = _dbFactory.Create();
         var existing = await db.Lessons.GetItemAsync(lesson.Id)
-                       ?? throw new InvalidOperationException($"Lesson with id={lesson.Id} not found");
+                       ?? throw new AppErrorException(AppErrorCode.LESSON_ID_NOT_FOUND, lesson.Id);
 
         await ApplyAsync(db, lesson, existing);
 
         var ue = await db.UserEvents.GetItemAsync(lesson.Id);
-        if (ue?.Kind != EventKind.LESSON) throw new InvalidOperationException("Событие не является занятием.");
+        if (ue?.Kind != EventKind.LESSON) throw new AppErrorException(AppErrorCode.EVENT_NOT_LESSON);
         var subject = lesson.SubjectId.HasValue
             ? await db.Subjects.GetItemAsync(lesson.SubjectId.Value)
             : null;
@@ -174,7 +176,7 @@ public class ScheduleService : IScheduleService
     private static async Task SavePlacementAsync(IDbRepository db, LessonDto dto, Lesson entity)
     {
         int semester = dto.SemesterId ?? await SemesterCalendar.SelectedAsync(db.ScheduleView)
-            ?? throw new ArgumentException("Укажите семестр.");
+            ?? throw new AppInputException(AppErrorCode.SEMESTER_REQUIRED);
         await db.Lessons.SavePlacementAsync(entity, semester, dto.ScheduleType?.Trim());
     }
 
@@ -182,10 +184,10 @@ public class ScheduleService : IScheduleService
     {
         await using var db = _dbFactory.Create();
         var lesson = await db.Lessons.GetItemAsync(lessonId);
-        if (lesson == null) throw new InvalidOperationException("Занятие не найдено.");
+        if (lesson == null) throw new AppErrorException(AppErrorCode.LESSON_NOT_FOUND);
         var ue = await db.UserEvents.GetItemAsync(lessonId);
         if (ue?.Kind != EventKind.LESSON)
-            throw new InvalidOperationException("Событие не является занятием.");
+            throw new AppErrorException(AppErrorCode.EVENT_NOT_LESSON);
 
         if (await db.Lessons.IsImportedAsync(lessonId))
         {
@@ -203,10 +205,10 @@ public class ScheduleService : IScheduleService
         if (lesson.AcademicUnitIds == null || lesson.TeacherIds == null ||
             lesson.AcademicUnitIds.Count + lesson.TeacherIds.Count == 0 ||
             lesson.AcademicUnitIds.Any(id => id <= 0) || lesson.TeacherIds.Any(id => id <= 0))
-            throw new ArgumentException("Укажите группу или преподавателя.");
+            throw new AppInputException(AppErrorCode.GROUP_OR_TEACHER_REQUIRED);
         if (lesson.WeekDayId is not (>= 1 and <= 7) || lesson.TimeslotId is not (>= 1 and <= 7)
             || lesson.WeekNumber is not (1 or 2))
-            throw new ArgumentException("Укажите день недели, время и номер недели.");
+            throw new AppInputException(AppErrorCode.LESSON_TIME_REQUIRED);
     }
 
     private async Task ApplyAsync(IDbRepository db, LessonDto dto, Lesson entity)
@@ -214,12 +216,12 @@ public class ScheduleService : IScheduleService
         var teachers = new List<Teacher>();
         foreach (var id in dto.TeacherIds.Distinct())
             teachers.Add(await db.Teachers.GetItemAsync(id)
-                         ?? throw new InvalidOperationException($"Teacher with id={id} not found"));
+                         ?? throw new AppErrorException(AppErrorCode.TEACHER_ID_NOT_FOUND, id));
 
         var classrooms = new List<Classroom>();
         foreach (var id in dto.ClassroomIds.Distinct())
             classrooms.Add(await db.Classrooms.GetItemAsync(id)
-                           ?? throw new InvalidOperationException($"Classroom with id={id} not found"));
+                           ?? throw new AppErrorException(AppErrorCode.CLASSROOM_ID_NOT_FOUND, id));
 
         entity.TimeslotId = dto.TimeslotId!.Value;
         entity.WeekDayId = dto.WeekDayId!.Value;
@@ -228,7 +230,7 @@ public class ScheduleService : IScheduleService
         var units = new List<AcademicUnit>();
         foreach (var id in dto.AcademicUnitIds.Distinct())
             units.Add(await db.AcademicUnits.GetItemAsync(id)
-                      ?? throw new InvalidOperationException($"Учебная группа с id={id} не найдена."));
+                      ?? throw new AppErrorException(AppErrorCode.GROUP_ID_NOT_FOUND, id));
 
         foreach (var unit in entity.AcademicUnits.Where(u => !dto.AcademicUnitIds.Contains(u.Id)).ToList())
             entity.AcademicUnits.Remove(unit);

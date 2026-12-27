@@ -1,3 +1,4 @@
+using ISPU_Alarm.Resources.Strings;
 using Microsoft.Maui.Dispatching;
 using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.PL.Helpers;
@@ -96,33 +97,55 @@ public partial class DownloadPage : ContentView
             TypeInput.Unfocus();
             TargetInput.Unfocus();
         }
-        var results = _vm.Choices(field, query);
-        bool empty = _vm.HasNoDownloads(field);
-        if (results.Count == 0 && !empty) return;
-        _open = field;
-        string current = ((field == 1 ? OwnerInput.Text : field == 3 ? SemesterInput.Text : _inputs[field]?.Text) ?? "").Trim();
-        string? selected = results.FirstOrDefault(value =>
-            value.Equals(current, StringComparison.CurrentCultureIgnoreCase))
-            ?? results.FirstOrDefault(value => value != QuestionnaireTargetNormalizer.EmptyTarget &&
-                value.Contains(current, StringComparison.CurrentCultureIgnoreCase));
         Choices.Children.Clear();
-        if (empty)
-            AddChoice(Choices, "Нет загрузок", null, false);
+        if (field == 1)
+        {
+            AddChoice(Choices, ScheduleDownload.Group, () => PickOwner(false), !_vm.IsTeacher);
+            AddChoice(Choices, ScheduleDownload.Teacher, () => PickOwner(true), _vm.IsTeacher);
+        }
+        else if (field == 3)
+        {
+            foreach (var item in _vm.SemesterOptions())
+                AddChoice(Choices, item.Text, () => PickSemester(item.Id), item.Selected);
+        }
+        else if (_vm.HasNoDownloads(field))
+            AddChoice(Choices, UiMessages.NoDownloads, null, false);
         else
+        {
+            var results = _vm.Choices(field, query);
+            if (results.Count == 0) return;
+            string current = (_inputs[field]?.Text ?? "").Trim();
+            string? selected = results.FirstOrDefault(value =>
+                value.Equals(current, StringComparison.CurrentCultureIgnoreCase))
+                ?? results.FirstOrDefault(value => value != QuestionnaireTargetNormalizer.EmptyTarget &&
+                    value.Contains(current, StringComparison.CurrentCultureIgnoreCase));
             foreach (string value in results)
                 AddChoice(Choices, value, () => Pick(field, value), value == selected);
+        }
+        _open = field;
         _arrows[field].Rotation = 180;
         ChoicePanel.IsVisible = true;
         PositionChoices();
         if (ChoiceScroll.ScrollY > 0) _ = ChoiceScroll.ScrollToAsync(0, 0, false);
     }
 
-    private async void Pick(int field, string value)
+    private void Pick(int field, string value)
     {
         CloseList();
         _inputs[field]?.Unfocus();
-        if (field == 3) await _vm.ChooseSemesterAsync(value);
-        else _vm.Choose(field, value);
+        _vm.Choose(field, value);
+    }
+
+    private void PickOwner(bool teacher)
+    {
+        CloseList();
+        _vm.ChooseOwner(teacher);
+    }
+
+    private async void PickSemester(int? id)
+    {
+        CloseList();
+        await _vm.ChooseSemesterAsync(id);
     }
 
     private void CloseList()

@@ -1,3 +1,4 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using ISPU_Alarm.AppCore.DomainModel;
 using ISPU_Alarm.AppCore.Interfaces.Repository;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
@@ -17,14 +18,14 @@ internal static class SemesterCalendar
     internal static (int Year, int Term) ForDownload(DateOnly basis, DateOnly today)
     {
         if (basis.Month is 7 or 8)
-            throw new InvalidOperationException("Нельзя определить учебный семестр по летней дате.");
+            throw new AppErrorException(AppErrorCode.SUMMER_DATE);
         var (year, term) = Identify(basis);
         var period = Describe(new Semester { StartYear = year, Term = term }, today);
         var next = today.Month is >= 2 and <= 8
             ? new DateOnly(today.Year, 9, 1)
             : new DateOnly(today.Month == 1 ? today.Year : today.Year + 1, 2, 1);
         if (!period.CanDownload && period.StartsOn != next)
-            throw new InvalidOperationException("Сайт вернул расписание вне текущего или следующего семестра.");
+            throw new AppErrorException(AppErrorCode.UNEXPECTED_SEMESTER);
         return (year, term);
     }
 
@@ -44,7 +45,7 @@ internal static class SemesterCalendar
         {
             1 => (new DateOnly(year, 9, 1), february),
             2 => (february, new DateOnly(year + 1, 7, 1)),
-            _ => throw new ArgumentException("Неверный номер семестра.")
+            _ => throw new AppInputException(AppErrorCode.INVALID_SEMESTER_NUMBER)
         };
         return new(semester.Id, year, semester.Term, start, end, today >= start && today < end);
     }

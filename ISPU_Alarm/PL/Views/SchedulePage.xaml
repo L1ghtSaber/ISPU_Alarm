@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:strings="clr-namespace:ISPU_Alarm.Resources.Strings"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:ISPU_Alarm.PL.ViewModels"
              x:DataType="vm:ScheduleViewModel"
@@ -51,19 +52,19 @@
             <Grid ColumnDefinitions="*,Auto,Auto,Auto" x:Name="PeriodBar">
                 <Label Text="{Binding Range}" FontSize="14" HorizontalTextAlignment="Start" Margin="0,0,2,0" />
                 <ImageButton Grid.Column="1" Style="{StaticResource Action}" Source="action_zoom_out.png"
-                             SemanticProperties.Description="Отдалить" Clicked="Smaller" />
+                             SemanticProperties.Description="{x:Static strings:Schedule.ZoomOut}" Clicked="Smaller" />
                 <ImageButton Grid.Column="2" Style="{StaticResource Action}" Source="action_zoom_in.png"
-                             SemanticProperties.Description="Приблизить" Clicked="Larger" />
+                             SemanticProperties.Description="{x:Static strings:Schedule.ZoomIn}" Clicked="Larger" />
                 <Border Grid.Column="3" x:Name="ModeField" Style="{StaticResource Field}" WidthRequest="106">
                     <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="42">
-                        <Label x:Name="ModeValue" FontSize="16" Margin="8,0,0,0" Text="1 нед.">
+                        <Label x:Name="ModeValue" FontSize="16" Margin="8,0,0,0" Text="{x:Static strings:Schedule.OneWeek}">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="ToggleModes" />
                             </Label.GestureRecognizers>
                         </Label>
                         <ImageButton Grid.Column="1" x:Name="ModeArrow" Style="{StaticResource Action}"
                                      WidthRequest="36" HeightRequest="36" Padding="8" Source="action_dropdown.png"
-                                     SemanticProperties.Description="Выбрать длительность периода" Clicked="ToggleModes" />
+                                     SemanticProperties.Description="{x:Static strings:Schedule.ChoosePeriod}" Clicked="ToggleModes" />
                     </Grid>
                 </Border>
             </Grid>
@@ -79,15 +80,15 @@
             <!-- <ActivityIndicator x:Name="Spinner" IsRunning="{Binding Busy}" IsVisible="{Binding Busy}" -->
             <!--                    Color="{DynamicResource UiForeground}" VerticalOptions="Center" /> -->
             <ImageButton Style="{StaticResource PageArrow}" HorizontalOptions="Start" Margin="-5, 0, 0, 0" Rotation="180"
-                         SemanticProperties.Description="Предыдущий период" Clicked="Previous" />
+                         SemanticProperties.Description="{x:Static strings:Schedule.PreviousPeriod}" Clicked="Previous" />
             <ImageButton Style="{StaticResource PageArrow}" HorizontalOptions="End"  Margin="0,0, -5, 0"
-                         SemanticProperties.Description="Следующий период" Clicked="Next" />
+                         SemanticProperties.Description="{x:Static strings:Schedule.NextPeriod}" Clicked="Next" />
         </Grid>
         <AbsoluteLayout Grid.RowSpan="2" ZIndex="10" InputTransparent="True" CascadeInputTransparent="False">
             <Border x:Name="Popup" Style="{StaticResource Field}" IsVisible="False">
                 <CollectionView x:Name="Results" SelectionMode="Single" SelectionChanged="Choose">
                     <CollectionView.EmptyView>
-                        <Label Text="Нет совпадений" FontSize="14" Padding="8,4" />
+                        <Label Text="{x:Static strings:Common.NoMatches}" FontSize="14" Padding="8,4" />
                     </CollectionView.EmptyView>
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="vm:ScheduleOption">

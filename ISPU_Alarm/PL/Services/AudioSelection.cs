@@ -1,3 +1,5 @@
+using ISPU_Alarm.Resources.Strings;
+
 namespace ISPU_Alarm.PL.Services;
 
 internal sealed record AudioSource(string Name, Func<Task<Stream>> Open, string DirectoryName, long? Length);
@@ -18,8 +20,9 @@ internal sealed class AudioSelection
         {
             int unknown = Files.Count(f => f.Length == null);
             double size = Files.Sum(f => (double)(f.Length ?? 0)) / (1024 * 1024);
-            string total = unknown == 0 ? $"{size:N2} МБ" : $"{size:N2} МБ + файлов неизвестного размера: {unknown}";
-            return $"Кандидатов: {Files.Count}. Пропущено: {Skipped}.\nОбъём: {total}.";
+            string total = unknown == 0 ? string.Format(UiMessages.AudioSize, size) :
+                string.Format(UiMessages.AudioSizeWithUnknown, size, unknown);
+            return string.Format(UiMessages.AudioSummary, Files.Count, Skipped, total);
         }
     }
 

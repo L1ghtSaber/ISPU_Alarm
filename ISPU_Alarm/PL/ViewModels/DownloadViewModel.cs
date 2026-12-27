@@ -1,3 +1,6 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
+using ISPU_Alarm.PL.Helpers;
+using ISPU_Alarm.Resources.Strings;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -10,8 +13,11 @@ namespace ISPU_Alarm.PL.ViewModels;
 
 public sealed class DownloadViewModel : INotifyPropertyChanged
 {
-    private const string Student = "группа";
-    private const string Current = "текущий";
+    internal readonly record struct SemesterOption(int? Id, string Text, bool Selected);
+
+    private readonly string _semesterFormat = ScheduleDownload.SemesterFormat;
+    private readonly string _firstTerm = ScheduleDownload.FirstTerm;
+    private readonly string _secondTerm = ScheduleDownload.SecondTerm;
     private readonly ActionCommand _restore;
     private DownloadSemestersDto _semesters = new(null, null, []);
     private List<ScheduleHistoryDto> _history = [];
@@ -24,13 +30,22 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
     private readonly Func<Task> _refreshReferences;
     public bool CanDownload => _semesters.SelectedId == null || _semesters.SelectedId == _semesters.CurrentId;
     public string Semester => !CanDownload && _semesters.Items.FirstOrDefault(x => x.Id == _semesters.SelectedId) is { } item
-        ? Caption(item) : Current;
+        ? Caption(item) : ScheduleDownload.CurrentSemester;
     public ICommand RestoreCommand => _restore;
 
-    private static string Caption(SemesterDto item)
-        => $"{(item.Term == 1 ? "I" : "II")} сем. {item.StartYear % 100:00}-{(item.StartYear + 1) % 100:00} гг.";
+    private string Caption(SemesterDto item)
+        => string.Format(_semesterFormat, item.Term == 1 ? _firstTerm : _secondTerm,
+            item.StartYear % 100, (item.StartYear + 1) % 100);
 
-    private const string Teacher = "преподаватель";
+    internal IEnumerable<SemesterOption> SemesterOptions()
+    {
+        yield return new(null, ScheduleDownload.CurrentSemester, CanDownload);
+        foreach (var item in _semesters.Items)
+            if (!item.CanDownload)
+                yield return new(item.Id, Caption(item), !CanDownload && item.Id == _semesters.SelectedId);
+    }
+
+    // значения для запроса к сайту
     private static readonly string[] Defaults = ["лекционное", "постоянное", "зачетов", "экзаменов"];
     private readonly IScheduleDownloadService _service;
     private readonly IDownloadEnvironment _environment;
@@ -59,9 +74,10 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
     public bool CanCancel { get; private set; }
     public string Status { get; private set; } = "";
     public bool HasStatus => !CanCancel && Status.Length > 0;
-    public string ButtonText { get; private set; } = "Загрузить";
-    public string Owner => _teacher ? Teacher : Student;
-    public string Placeholder => _teacher ? "Фамилия И.О." : "напр., 2-41х";
+    public string ButtonText { get; private set; } = Common.Download;
+    internal bool IsTeacher => _teacher;
+    public string Owner => _teacher ? ScheduleDownload.Teacher : ScheduleDownload.Group;
+    public string Placeholder => _teacher ? Common.TeacherPlaceholder : Common.DownloadGroupExample;
     public string ScheduleType { get => _type; set => SetText(ref _type, value); }
     public string Target { get => _target; set => SetText(ref _target, value); }
 
@@ -118,15 +134,17 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
         if (Busy) return;
         if (field == 0) ScheduleType = value;
         else if (field == 2) Target = value;
-        else if (field == 1 && _teacher != (value == Teacher))
-        {
-            _teacher = value == Teacher;
-            Changed(nameof(Owner));
-            Changed(nameof(Placeholder));
-            if (Target != QuestionnaireTargetNormalizer.EmptyTarget)
-                Target = _teacher == _ownTeacher ? _ownTarget : "";
-            ShowStatus("");
-        }
+    }
+
+    internal void ChooseOwner(bool teacher)
+    {
+        if (Busy || _teacher == teacher) return;
+        _teacher = teacher;
+        Changed(nameof(Owner));
+        Changed(nameof(Placeholder));
+        if (Target != QuestionnaireTargetNormalizer.EmptyTarget)
+            Target = _teacher == _ownTeacher ? _ownTarget : "";
+        ShowStatus("");
     }
 
     public bool HasNoDownloads(int field) => !CanDownload && (field switch
@@ -153,9 +171,7 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
         {
             0 => CanDownload ? _types : SemesterHistory.Select(h => h.ScheduleType ?? "")
                 .Where(s => s.Length > 0).Distinct(StringComparer.CurrentCultureIgnoreCase),
-            1 => new[] { Student, Teacher },
             2 => TargetChoices(),
-            3 => new[] { Current }.Concat(_semesters.Items.Where(x => !x.CanDownload).Select(Caption)),
             _ => Array.Empty<string>()
         };
         var result = items.Where(s => s.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
@@ -175,11 +191,9 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
         DownloadsChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public async Task ChooseSemesterAsync(string value)
+    internal async Task ChooseSemesterAsync(int? id)
     {
-        if (Busy) return;
-        int? id = value == Current ? null : _semesters.Items.FirstOrDefault(x => Caption(x) == value)?.Id;
-        if (value != Current && id == null) return;
+        if (Busy || (id.HasValue && !_semesters.Items.Any(x => x.Id == id && !x.CanDownload))) return;
         using var operation = new CancellationTokenSource();
         _operation = operation;
         try
@@ -192,7 +206,7 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
             DownloadsChanged?.Invoke(this, EventArgs.Empty);
             await LoadLocalAsync();
         }
-        catch (Exception ex) { ShowStatus($"Не удалось открыть семестр.\n{ex.Message}"); }
+        catch (Exception ex) { ShowStatus(string.Format(UiMessages.SemesterOpenFailed, ErrorMessages.Describe(ex))); }
         finally
         {
             _operation = null;
@@ -209,7 +223,7 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
         {
             BusyChanged();
             ShowStatus("");
-            if (string.IsNullOrWhiteSpace(ScheduleType)) throw new ArgumentException("Укажите тип расписания.");
+            if (string.IsNullOrWhiteSpace(ScheduleType)) throw new AppInputException(AppErrorCode.SCHEDULE_TYPE_REQUIRED);
             Target = QuestionnaireTargetNormalizer.Normalize(Target, !_teacher);
             bool all = Target == QuestionnaireTargetNormalizer.EmptyTarget;
             bool sourceTeacher = _teacher;
@@ -221,24 +235,20 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
             }
             if (pages == 0)
             {
-                ShowStatus("Для выбранных параметров нет прошлых загрузок.");
+                ShowStatus(UiMessages.NoDownloadHistory);
                 return;
             }
-            string who = all ? (_teacher ? "все преподаватели" : "все группы") : Target;
-            string message = $"Семестр: {Semester}\n, тип: {ScheduleType.Trim()}\n, для: {who}.";
-            if (sourceTeacher != _teacher)
-            {
-                string source = sourceTeacher ? "преподавателей" : "групп";
-                message += $"\n\nПрямых загрузок нет. Восстановить все страницы {source} этого типа " +
-                    $"за выбранный семестр ({pages})? В них могут быть не все занятия.";
-            }
-            message += "\n\nЛокальные правки на этих страницах будут перезаписаны.";
-            if (!await _confirm("Восстановить из истории?", message)) return;
-            ShowStatus("Восстановление...");
+            string who = all ? (_teacher ? UiMessages.AllTeachers : UiMessages.AllGroups) : Target;
+            string message = sourceTeacher == _teacher
+                ? string.Format(UiMessages.ConfirmRestore, Semester, ScheduleType.Trim(), who)
+                : string.Format(UiMessages.ConfirmIndirectRestore, Semester, ScheduleType.Trim(), who,
+                    sourceTeacher ? UiMessages.TeachersSource : UiMessages.GroupsSource, pages);
+            if (!await _confirm(UiMessages.RestoreTitle, message)) return;
+            ShowStatus(UiMessages.Restoring);
             int count = await _service.RestoreAsync(ScheduleType, sourceTeacher, Target, operation.Token);
             if (count == 0)
             {
-                ShowStatus("Для выбранных параметров нет прошлых загрузок.");
+                ShowStatus(UiMessages.NoDownloadHistory);
                 return;
             }
             try
@@ -249,12 +259,12 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
             }
             catch (Exception ex)
             {
-                ShowStatus($"Восстановлено, но не удалось обновить экран.\n{ex.Message}");
+                ShowStatus(string.Format(UiMessages.RestoredRefreshFailed, ErrorMessages.Describe(ex)));
                 return;
             }
-            ShowStatus($"Расписание успешно восстановлено из истории! Страниц: {count}.");
+            ShowStatus(string.Format(UiMessages.RestoreSuccess, count));
         }
-        catch (Exception ex) { ShowStatus($"Не удалось восстановить расписание.\n{ex.Message}"); }
+        catch (Exception ex) { ShowStatus(string.Format(UiMessages.RestoreFailed, ErrorMessages.Describe(ex))); }
         finally
         {
             _operation = null;
@@ -288,7 +298,7 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
     private void ShowStatus(string message, bool retry = false, bool loading = false)
     {
         Status = message;
-        ButtonText = retry ? "Повторить" : "Загрузить";
+        ButtonText = retry ? Common.Retry : Common.Download;
         CanCancel = loading;
         Changed(nameof(Status));
         Changed(nameof(HasStatus));
@@ -314,7 +324,7 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
         try
         {
             BusyChanged();
-            if (string.IsNullOrWhiteSpace(ScheduleType)) throw new ArgumentException("Укажите тип расписания.");
+            if (string.IsNullOrWhiteSpace(ScheduleType)) throw new AppInputException(AppErrorCode.SCHEDULE_TYPE_REQUIRED);
             Target = QuestionnaireTargetNormalizer.Normalize(Target, !_teacher);
             var selection = new DownloadSelection(ScheduleType.Trim(), _teacher, Target);
             _environment.Remember(_ownTeacher, _ownTarget, selection);
@@ -324,18 +334,18 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
             var summary = _service.InspectDownload(result);
             if (summary.LessonCount == 0)
             {
-                ShowStatus("Нет занятий с пригодными данными для сохранения.", true);
+                ShowStatus(UiMessages.NoLessonsToSave, true);
                 return;
             }
             bool accepted = false;
             if (summary.IsPartial)
             {
-                ShowStatus($"Получено записей: {summary.LessonCount}");
-                accepted = await _confirm("Неполное расписание",
-                    "Сохранить неполное расписание? Нераспознанные занятия будут показаны исходным текстом. Полученные страницы заменят прежние, включая локальные правки.");
+                ShowStatus(string.Format(UiMessages.RecordsReceived, summary.LessonCount));
+                accepted = await _confirm(UiMessages.PartialScheduleTitle,
+                    UiMessages.ConfirmPartialSchedule);
                 if (!accepted)
                 {
-                    ShowStatus("Загрузка остановлена. Сохранённые данные не изменены.", true);
+                    ShowStatus(UiMessages.DownloadStoppedUnchanged, true);
                     return;
                 }
             }
@@ -349,11 +359,11 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
                            ? date >= s.StartsOn && date < s.EndsBefore : s.CanDownload)))))
             {
                 ShowStatus("");
-                if (!await _confirm("Обновить расписание?",
-                    "Совпадающие страницы того же семестра будут перезаписаны вместе с локальными правками. Продолжить?")) return;
+                if (!await _confirm(UiMessages.UpdateScheduleTitle,
+                    UiMessages.ConfirmScheduleUpdate)) return;
             }
             operation.Token.ThrowIfCancellationRequested();
-            ShowStatus("Сохранение...");
+            ShowStatus(UiMessages.Saving);
             await _service.SaveDownloadAsync(result, accepted, operation.Token);
             try
             {
@@ -362,28 +372,28 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
             }
             catch (Exception ex)
             {
-                ShowStatus($"Сохранено, но не удалось открыть расписание.\n{ex.Message}");
+                ShowStatus(string.Format(UiMessages.SavedOpenFailed, ErrorMessages.Describe(ex)));
                 return;
             }
-            string message = summary.IsPartial ? $"Сохранено частично. Записей: {summary.LessonCount}" : "Загрузка прошла успешно!";
+            string message = summary.IsPartial ? string.Format(UiMessages.PartialSave, summary.LessonCount) : UiMessages.DownloadSuccess;
             var other = _semesters.Items.FirstOrDefault(s => !s.CanDownload && result.Pages.Any(p =>
                 (p.Period?.Start ?? p.Slots?.FirstOrDefault()?.Date) is DateOnly d && d >= s.StartsOn && d < s.EndsBefore));
-            if (other != null) message += $" Для просмотра выберите {Caption(other)}";
+            if (other != null) message = string.Format(UiMessages.SelectSemesterToView, message, Caption(other));
             ShowStatus(message);
         }
         catch (OperationCanceledException) when (operation.IsCancellationRequested)
         {
-            ShowStatus("Загрузка отменена.", true);
+            ShowStatus(UiMessages.DownloadCancelled, true);
         }
-        catch (ArgumentException ex) { ShowStatus(ex.Message); }
-        catch (Exception ex) { ShowStatus($"Не удалось завершить загрузку.\n{ex.Message}", true); }
+        catch (AppInputException ex) { ShowStatus(ErrorMessages.Describe(ex)); }
+        catch (Exception ex) { ShowStatus(string.Format(UiMessages.DownloadFailed, ErrorMessages.Describe(ex)), true); }
         finally
         {
             _operation = null;
             BusyChanged();
             if (_typesSaveFailed)
             {
-                Status = (Status + " Не удалось сохранить список типов для следующего запуска.").Trim();
+                Status = string.Format(UiMessages.TypesSaveFailed, Status).Trim();
                 Changed(nameof(Status));
                 Changed(nameof(HasStatus));
             }
@@ -393,7 +403,7 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
     public void Cancel()
     {
         if (!CanCancel) return;
-        ShowStatus("Отмена...");
+        ShowStatus(UiMessages.Cancelling);
         _operation?.Cancel();
     }
 
@@ -404,41 +414,42 @@ public sealed class DownloadViewModel : INotifyPropertyChanged
             token.ThrowIfCancellationRequested();
             if (_environment.Offline)
             {
-                ShowStatus("Подключение к сети отсутствует. Проверьте соединение", true);
+                ShowStatus(UiMessages.Offline, true);
                 return null;
             }
-            ShowStatus("Идёт загрузка", loading: true);
+            ShowStatus(UiMessages.Downloading, loading: true);
             try
             {
                 return await _service.DownloadScheduleAsync(selection.Type, selection.IsTeacher, selection.Target,
                     cancellationToken: token, onTypesRead: UpdateTypes);
             }
             catch (Exception ex) when (token.IsCancellationRequested &&
-                ex is IOException or HttpRequestException or TimeoutException)
+                ex is SourceDataException or IOException or InvalidDataException or HttpRequestException or TimeoutException)
             {
-                throw new OperationCanceledException(token);
+                throw new OperationCanceledException(null, ex, token);
             }
-            catch (InvalidDataException ex)
+            catch (Exception ex) when (ex is SourceDataException or InvalidDataException)
             {
-                ShowStatus(ex.Message, true);
+                ShowStatus(ErrorMessages.Describe(ex), true);
                 return null;
             }
             catch (Exception ex) when (!token.IsCancellationRequested &&
                 ex is HttpRequestException or OperationCanceledException or IOException or TimeoutException)
             {
+                System.Diagnostics.Debug.WriteLine(ex);
                 token.ThrowIfCancellationRequested();
                 if (_environment.Offline) continue;
                 string message = ex switch
                 {
-                    HttpRequestException { StatusCode: { } code } => $"Сайт расписания вернул ошибку HTTP {(int)code}.",
-                    OperationCanceledException or TimeoutException => "Сайт расписания не ответил вовремя.",
-                    _ => "Ошибка подключения к сайту."
+                    HttpRequestException { StatusCode: { } code } => string.Format(UiMessages.ScheduleHttpError, (int)code),
+                    OperationCanceledException or TimeoutException => UiMessages.ScheduleTimeout,
+                    _ => UiMessages.ConnectionError
                 };
                 ShowStatus(message);
-                bool retry = await _confirm("", message + " Повторить?");
+                bool retry = await _confirm("", string.Format(UiMessages.RetryPrompt, message));
                 if (!retry)
                 {
-                    ShowStatus("Загрузка остановлена.", true);
+                    ShowStatus(UiMessages.DownloadStopped, true);
                     return null;
                 }
             }

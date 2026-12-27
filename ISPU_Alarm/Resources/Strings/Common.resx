@@ -1,0 +1,210 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="Cancel" xml:space="preserve">
+        <value>Отмена</value>
+    </data>
+    <data name="Ok" xml:space="preserve">
+        <value>ОК</value>
+    </data>
+    <data name="Yes" xml:space="preserve">
+        <value>Да</value>
+    </data>
+    <data name="No" xml:space="preserve">
+        <value>Нет</value>
+    </data>
+    <data name="Error" xml:space="preserve">
+        <value>Ошибка</value>
+    </data>
+    <data name="Stop" xml:space="preserve">
+        <value>Остановить</value>
+    </data>
+    <data name="ChooseTime" xml:space="preserve">
+        <value>Выбрать время</value>
+    </data>
+    <data name="TimePlaceholder" xml:space="preserve">
+        <value>ЧЧ:ММ</value>
+    </data>
+    <data name="MinutesExample" xml:space="preserve">
+        <value>напр., 60</value>
+    </data>
+    <data name="ChooseTarget" xml:space="preserve">
+        <value>Выбрать группу или преподавателя</value>
+    </data>
+    <data name="GroupExample" xml:space="preserve">
+        <value>напр., 2-45х</value>
+    </data>
+    <data name="TeacherPlaceholder" xml:space="preserve">
+        <value>Фамилия И.О.</value>
+    </data>
+    <data name="CancelChanges" xml:space="preserve">
+        <value>Отменить изменения</value>
+    </data>
+    <data name="Close" xml:space="preserve">
+        <value>Закрыть</value>
+    </data>
+    <data name="CancelInput" xml:space="preserve">
+        <value>Отменить ввод</value>
+    </data>
+    <data name="Confirm" xml:space="preserve">
+        <value>Подтвердить</value>
+    </data>
+    <data name="Delete" xml:space="preserve">
+        <value>Удалить</value>
+    </data>
+    <data name="Add" xml:space="preserve">
+        <value>Добавить</value>
+    </data>
+    <data name="Keep" xml:space="preserve">
+        <value>Оставить</value>
+    </data>
+    <data name="Continue" xml:space="preserve">
+        <value>Продолжить</value>
+    </data>
+    <data name="Retry" xml:space="preserve">
+        <value>Повторить</value>
+    </data>
+    <data name="Decrease" xml:space="preserve">
+        <value>Уменьшить</value>
+    </data>
+    <data name="Increase" xml:space="preserve">
+        <value>Увеличить</value>
+    </data>
+    <data name="ShowMore" xml:space="preserve">
+        <value>Показать ещё</value>
+    </data>
+    <data name="SelectFolder" xml:space="preserve">
+        <value>Выбрать папку</value>
+    </data>
+    <data name="SelectFiles" xml:space="preserve">
+        <value>Выбрать файлы</value>
+    </data>
+    <data name="SelectFile" xml:space="preserve">
+        <value>Выбрать файл</value>
+    </data>
+    <data name="RemoveFile" xml:space="preserve">
+        <value>Убрать файл</value>
+    </data>
+    <data name="SearchPlaceholder" xml:space="preserve">
+        <value>поиск...</value>
+    </data>
+    <data name="AboutTitle" xml:space="preserve">
+        <value>О программе</value>
+    </data>
+    <data name="ProfileTitle" xml:space="preserve">
+        <value>Анкета</value>
+    </data>
+    <data name="DownloadTitle" xml:space="preserve">
+        <value>Загрузка</value>
+    </data>
+    <data name="ScheduleTitle" xml:space="preserve">
+        <value>Расписание</value>
+    </data>
+    <data name="EditorTitle" xml:space="preserve">
+        <value>Редактор</value>
+    </data>
+    <data name="GamesTitle" xml:space="preserve">
+        <value>Игры</value>
+    </data>
+    <data name="ReportsTitle" xml:space="preserve">
+        <value>Отчёты</value>
+    </data>
+    <data name="SettingsTitle" xml:space="preserve">
+        <value>Настройки</value>
+    </data>
+    <data name="RotateScreen" xml:space="preserve">
+        <value>Повернуть экран</value>
+    </data>
+    <data name="ZoomOut" xml:space="preserve">
+        <value>Отдалить</value>
+    </data>
+    <data name="ZoomIn" xml:space="preserve">
+        <value>Приблизить</value>
+    </data>
+    <data name="RefreshSchedule" xml:space="preserve">
+        <value>Обновить расписание</value>
+    </data>
+    <data name="NoMatches" xml:space="preserve">
+        <value>Нет совпадений</value>
+    </data>
+    <data name="Edit" xml:space="preserve">
+        <value>Изменить</value>
+    </data>
+    <data name="None" xml:space="preserve">
+        <value>Нет</value>
+    </data>
+    <data name="DateHint" xml:space="preserve">
+        <value>дд.мм.гггг</value>
+    </data>
+    <data name="MinutesSecondsHint" xml:space="preserve">
+        <value>мм:сс</value>
+    </data>
+    <data name="HoursMinutesHint" xml:space="preserve">
+        <value>чч:мм</value>
+    </data>
+    <data name="SelectMinutesSeconds" xml:space="preserve">
+        <value>Выбрать минуты и секунды</value>
+    </data>
+    <data name="Download" xml:space="preserve">
+        <value>Загрузить</value>
+    </data>
+    <data name="DownloadGroupExample" xml:space="preserve">
+        <value>напр., 2-41х</value>
+    </data>
+    <data name="TeacherExample" xml:space="preserve">
+        <value>напр., Иванов И.И.</value>
+    </data>
+    <data name="SelectValueHint" xml:space="preserve">
+        <value>Выберите значение</value>
+    </data>
+    <data name="SelectRecordHint" xml:space="preserve">
+        <value>Выберите запись</value>
+    </data>
+    <data name="Listen" xml:space="preserve">
+        <value>Прослушать</value>
+    </data>
+    <data name="ChooseField" xml:space="preserve">
+        <value>Выбрать. {0}</value>
+    </data>
+    <data name="ChooseOption" xml:space="preserve">
+        <value>Выберите вариант. {0}</value>
+    </data>
+    <data name="RemoveListItem" xml:space="preserve">
+        <value>Удалить из списка {0}</value>
+    </data>
+    <data name="SelectedItem" xml:space="preserve">
+        <value>{0}, выбрано</value>
+    </data>
+    <data name="CollapseSection" xml:space="preserve">
+        <value>Свернуть {0}</value>
+    </data>
+    <data name="ExpandSection" xml:space="preserve">
+        <value>Раскрыть {0}</value>
+    </data>
+    <data name="ExpandedSection" xml:space="preserve">
+        <value>{0}, раскрыто</value>
+    </data>
+    <data name="CollapsedSection" xml:space="preserve">
+        <value>{0}, свёрнуто</value>
+    </data>
+    <data name="CheckFiles" xml:space="preserve">
+        <value>Проверить файлы</value>
+    </data>
+</root>

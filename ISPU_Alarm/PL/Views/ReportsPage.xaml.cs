@@ -1,3 +1,4 @@
+using ISPU_Alarm.Resources.Strings;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Services;
 using ISPU_Alarm.PL.ViewModels;
@@ -33,7 +34,7 @@ public partial class ReportsPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", ex.Message, "OK");
+            await DisplayAlert(Common.Error, ex.Message, Common.Ok);
         }
     }
 
@@ -47,8 +48,8 @@ public partial class ReportsPage : ContentPage
     {
         RoleLabel.Text = r.Role switch
         {
-            "student" => "Студент",
-            "teacher" => "Преподаватель",
+            "student" => Profile.StudentTitle,
+            "teacher" => Profile.TeacherTitle,
             _ => "—"
         };
         TargetLabel.Text = r.TargetDisplay ?? "—";

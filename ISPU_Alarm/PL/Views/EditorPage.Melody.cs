@@ -1,6 +1,10 @@
-using static ISPU_Alarm.AppCore.Interfaces.DTO.EditorState;
+using ISPU_Alarm.PL.Helpers;
+using Key = ISPU_Alarm.AppCore.Interfaces.DTO.EditorFieldKeys;
+using Col = ISPU_Alarm.AppCore.Interfaces.DTO.EditorRowKeys;
+using Ui = ISPU_Alarm.Resources.Strings.Editor;
+using ISPU_Alarm.AppCore.Enums;
+using ISPU_Alarm.Resources.Strings;
 using ISPU_Alarm.PL.Services;
-using static ISPU_Alarm.PL.ViewModels.EditorViewModel;
 using static ISPU_Alarm.PL.Controls.EditorFields;
 using static ISPU_Alarm.PL.Helpers.DrawableElement;
 
@@ -18,13 +22,13 @@ public partial class EditorPage
         audio?.Dispose();
         if (_playing == null) return;
         _playing.Source = "action_play.png";
-        SemanticProperties.SetDescription(_playing, "Прослушать");
+        SemanticProperties.SetDescription(_playing, Common.Listen);
         _playing = null;
     }
 
-    private ImageButton PlayButton(string? path)
+    private ImageButton PlayButton(string? path, string? listen = null)
     {
-        var play = Icon("action_play.png", "Прослушать", 44);
+        var play = Icon("action_play.png", listen ?? Common.Listen, 44);
         play.Clicked += async (_, _) =>
         {
             bool stop = _playing == play;
@@ -34,43 +38,50 @@ public partial class EditorPage
             audio.Finished += () => Dispatcher.Dispatch(() => { if (_audio == audio) StopAudio(); });
             _playing = play;
             play.Source = "action_stop.png";
-            SemanticProperties.SetDescription(play, "Остановить");
+            SemanticProperties.SetDescription(play, Common.Stop);
             try { await audio.Play(path); }
             catch (Exception e)
             {
                 if (_audio != audio) return;
                 StopAudio();
-                await _page.ShowDialogAsync("Не удалось воспроизвести мелодию", e.Message, "ОК");
+                await _page.ShowDialogAsync(UiMessages.PlaybackFailed, ErrorMessages.Describe(e), Common.Ok);
             }
         };
         return play;
     }
 
+    private string TuneLabel(bool summary) => _vm.SelectedTune ??
+        (_vm.State.Get(Col.MelodyId) == "" ? (summary ? Ui.StandardSummary : Ui.Standard) :
+            (summary ? Ui.DeletedSummary : Ui.DeletedTune));
+
     private void MelodyPicker()
     {
         var grid = Columns(1, 0, 0, 0, 0);
-        var label = Text(_vm.Data.TuneLabel, 16);
+        var label = Text(TuneLabel(false), 16);
         label.Margin = new Thickness(8, 0);
         Add(grid, label, 0, 0);
         Add(grid, Line(2, true), 0, 1);
-        var selected = _vm.Data.Rows(Tune).FirstOrDefault(m => m["id"] == _vm.State.Get("melody_id"));
-        var play = PlayButton(selected?.Get("path"));
-        play.IsEnabled = selected != null || _vm.State.Get("melody_id") == "";
+        var selected = _vm.Tunes.FirstOrDefault(m => m[Col.Id] == _vm.State.Get(Col.MelodyId));
+        var play = PlayButton(selected?.Get(Col.Path));
+        play.IsEnabled = selected != null || _vm.State.Get(Col.MelodyId) == "";
         Add(grid, play, 0, 2);
         Add(grid, Line(2, true), 0, 3);
-        var choose = Icon("action_dropdown.png", "Выбрать мелодию", 44, 12);
+        var choose = Icon("action_dropdown.png", Ui.ChooseTune, 44, 12);
         var field = Field(grid);
-        choose.Clicked += (_, _) => ShowList(field, _vm.Data.Tunes, name =>
-            Change("melody_id", _vm.Data.Rows(Tune).FirstOrDefault(m => m["label"] == name)?.Get("id") ?? ""),
-            _vm.Data.TuneLabel, literal: true, arrow: choose);
+        choose.Clicked += (_, _) =>
+        {
+            var tunes = _vm.Tunes;
+            ShowList(field, ["", .. tunes.Select(m => m[Col.Id])], id => Change(Col.MelodyId, id),
+                _vm.State.Get(Col.MelodyId), labels: [Ui.Standard, .. tunes.Select(m => m[Col.Label])], arrow: choose);
+        };
         Add(grid, choose, 0, 4);
-        Put(Row(Tune, field, wide: true));
+        Put(Row(Ui.FieldTune, field, wide: true));
     }
 
-    private bool AudioFormActive => _vm.State.Entity == Tune &&
-        (_vm.State.Adding || _vm.State.Changing && _vm.State.Single && _vm.State.Get("id") != "");
+    private bool AudioFormActive => _vm.State.Entity == EditorEntity.TUNE &&
+        (_vm.State.Adding || _vm.State.Changing && _vm.State.Single && _vm.State.Get(Col.Id) != "");
 
-    private bool PendingAudio => AudioFormActive && _vm.State.Get("audio/pending") == "1";
+    private bool PendingAudio => AudioFormActive && _vm.State.Get(Key.AudioPending) == "1";
 
     private bool _checkedOldCopies;
 
@@ -80,7 +91,7 @@ public partial class EditorPage
         _checkedOldCopies = true;
         try
         {
-            var references = _vm.Data.ReferencedMelodyPaths();
+            var references = _vm.ReferencedMelodyPaths();
             var copies = await Task.Run(() => MelodyAudio.UnusedCopies(references));
             if (copies.Count == 0) return;
             if (_busy || !IsVisible || !AudioFormActive || _page.DialogVisible)
@@ -90,18 +101,17 @@ public partial class EditorPage
             }
             string types = string.Join(", ", copies.Select(f => f.Extension).Distinct(StringComparer.OrdinalIgnoreCase).Take(6));
             double total = copies.Sum(f => (double)f.Length) / (1024 * 1024);
-            if (!await _page.ShowDialogAsync("Очистить Melodies?",
-                $"Неиспользуемые копии: {copies.Count} ({total:N2} МБ).\nТипы: {types}.\n" +
-                "Удалить эти копии из каталога приложения? Исходные файлы останутся на месте.", "Удалить", "Оставить")) return;
+            if (!await _page.ShowDialogAsync(UiMessages.CleanupTitle,
+                string.Format(UiMessages.ConfirmCleanup, copies.Count, total, types), Common.Delete, Common.Keep)) return;
             int removed = 0;
-            await _page.RunWithProgressAsync("Очистка Melodies", async (token, report) =>
+            await _page.RunWithProgressAsync(UiMessages.CleaningMelodies, async (token, report) =>
             {
-                var keep = _vm.Data.ReferencedMelodyPaths();
-                report("Удаление подтверждённых копий...");
+                var keep = _vm.ReferencedMelodyPaths();
+                report(UiMessages.RemovingCopies);
                 removed = await Task.Run(() => MelodyAudio.CleanCopies(copies, keep, token), token);
             });
             if (removed != copies.Count)
-                await _page.ShowDialogAsync("Очистка", $"Удалено: {removed} из {copies.Count}. Остальные файлы изменились, заняты или используются.", "ОК");
+                await _page.ShowDialogAsync(UiMessages.Cleanup, string.Format(UiMessages.CleanupResult, removed, copies.Count), Common.Ok);
         }
         catch (OperationCanceledException) { }
         catch (Exception e)
@@ -114,31 +124,31 @@ public partial class EditorPage
     {
         if (!AudioFormActive) return;
         if (!_checkedOldCopies) Dispatcher.Dispatch(CheckOldCopies);
-        bool many = _vm.State.Mode == Generate;
-        if (!many) Write("Название", "название мелодии");
-        var files = _vm.State.Items("files");
-        string saved = _vm.State.Get("path");
+        bool many = _vm.State.Mode == EditorScope.GENERATE;
+        if (!many) Write(Key.Title, Ui.TuneHint);
+        var files = _vm.State.Items(Key.Files);
+        string saved = _vm.State.Get(Col.Path);
         string directory = saved == "" ? "" : Path.GetDirectoryName(MelodyAudio.Resolve(saved)) ?? "";
-        string original = files.Length == 1 ? _vm.State.Get("file/" + files[0]) : _vm.State.Get("file_name");
-        var path = AudioEntry("directory", @"напр., ...\MyData\MyMusic", directory);
-        var file = AudioEntry("file", "напр., MyMelody.mp3", original);
+        string original = files.Length == 1 ? _vm.State.Get(Key.FilePath + files[0]) : _vm.State.Get(Col.FileName);
+        var path = AudioEntry(Col.Directory, Ui.DirectoryExample, directory);
+        var file = AudioEntry(Col.File, Ui.FileExample, original);
         if (many)
         {
-            var folder = Icon("action_add_directory.png", "Выбрать папку", 36, 7);
+            var folder = Icon("action_add_directory.png", Common.SelectFolder, 36, 7);
             folder.Clicked += async (_, _) => await ImportAudioAsync(true);
-            Put(Row("Путь", Field(TextFieldGrid(path, folder)), wide: true));
+            Put(Row(Ui.FieldPath, Field(TextFieldGrid(path, folder)), wide: true));
         }
         else
         {
             path.IsReadOnly = true;
-            Put(Row("Путь", Field(path), wide: true));
+            Put(Row(Ui.FieldPath, Field(path), wide: true));
         }
-        var picker = Icon("action_add_file.png", many ? "Выбрать файлы" : "Выбрать файл", 36, 7);
+        var picker = Icon("action_add_file.png", many ? Common.SelectFiles : Common.SelectFile, 36, 7);
         picker.Clicked += async (_, _) => await ImportAudioAsync(false);
-        Put(Row("Файл", Field(TextFieldGrid(file, picker)), wide: true));
+        Put(Row(Ui.FieldFile, Field(TextFieldGrid(file, picker)), wide: true));
 
-        string initialDirectory = _vm.State.Get("audio/readyDirectory", directory);
-        string initialFile = _vm.State.Get("audio/readyFile", original);
+        string initialDirectory = _vm.State.Get(Key.AudioReadyDirectory, directory);
+        string initialFile = _vm.State.Get(Key.AudioReadyFile, original);
         void Edited(object? sender, TextChangedEventArgs args)
         {
             string name = MelodyAudio.Normalize(file.Text ?? "");
@@ -148,34 +158,35 @@ public partial class EditorPage
                 location = Path.GetDirectoryName(name) ?? "";
                 path.Text = location;
             }
-            _vm.State.Set("audio/directory", location);
-            _vm.State.Set("audio/file", name);
+            _vm.State.Set(Key.AudioDirectory, location);
+            _vm.State.Set(Key.AudioFile, name);
             bool changed = name != initialFile || location != initialDirectory;
             bool empty = name == "" && (many ? location == "" : initialFile == "");
-            _vm.State.Set("audio/pending", changed && !empty ? "1" : "");
+            _vm.State.Set(Key.AudioPending, changed && !empty ? "1" : "");
             RefreshPreview();
         }
         if (many) path.TextChanged += Edited;
         file.TextChanged += Edited;
+        string listen = Common.Listen, removeFile = Common.RemoveFile;
         foreach (var id in files)
         {
             var row = Columns(1, 0, 0);
-            Add(row, Text(_vm.State.Get("file/" + id), 16), 0, 0);
-            Add(row, PlayButton(id), 0, 1);
-            var remove = Icon("action_delete.png", "Убрать файл", 44, 10);
+            Add(row, Text(_vm.State.Get(Key.FilePath + id), 16), 0, 0);
+            Add(row, PlayButton(id, listen), 0, 1);
+            var remove = Icon("action_delete.png", removeFile, 44, 10);
             remove.Clicked += (_, _) =>
             {
                 StopAudio();
                 MelodyAudio.Remove(id);
-                if (!PendingAudio && _vm.State.Get("audio/last") == id)
+                if (!PendingAudio && _vm.State.Get(Key.AudioLast) == id)
                 {
-                    _vm.State.Set("audio/file", _vm.State.Get("file_name"));
-                    _vm.State.Set("audio/directory", directory);
-                    _vm.State.Set("audio/readyFile", _vm.State.Get("file_name"));
-                    _vm.State.Set("audio/readyDirectory", directory);
-                    _vm.State.Set("audio/last", "");
+                    _vm.State.Set(Key.AudioFile, _vm.State.Get(Col.FileName));
+                    _vm.State.Set(Key.AudioDirectory, directory);
+                    _vm.State.Set(Key.AudioReadyFile, _vm.State.Get(Col.FileName));
+                    _vm.State.Set(Key.AudioReadyDirectory, directory);
+                    _vm.State.Set(Key.AudioLast, "");
                 }
-                Change("files", string.Join("|", files.Where(f => f != id)));
+                Change(Key.Files, string.Join("|", files.Where(f => f != id)));
             };
             Add(row, remove, 0, 2);
             Put(Field(row));
@@ -185,14 +196,14 @@ public partial class EditorPage
     private Entry AudioEntry(string key, string hint, string fallback)
     {
         var input = Input(hint, 17);
-        input.Text = _vm.State.Get("audio/" + key, fallback);
+        input.Text = _vm.State.Get(Key.AudioPrefix + key, fallback);
         input.IsSpellCheckEnabled = false;
         input.IsTextPredictionEnabled = false;
         input.ReturnType = ReturnType.Done;
         input.Unfocused += (_, _) =>
         {
             string normalized = MelodyAudio.Normalize(input.Text ?? "");
-            if (AudioFormActive && input.Text != normalized && _vm.State.Get("audio/" + key) == normalized)
+            if (AudioFormActive && input.Text != normalized && _vm.State.Get(Key.AudioPrefix + key) == normalized)
                 input.Text = normalized;
         };
         SemanticProperties.SetHint(input, hint);
@@ -214,42 +225,42 @@ public partial class EditorPage
     private async Task PrepareAudioAsync(bool? folder)
     {
         StopAudio();
-        bool many = _vm.State.Mode == Generate;
+        bool many = _vm.State.Mode == EditorScope.GENERATE;
         var accepted = new List<(string Id, AudioSource Source)>();
         bool kept = false;
         try
         {
-            bool directoryOnly = folder == true || folder == null && _vm.State.Get("audio/file") == "";
+            bool directoryOnly = folder == true || folder == null && _vm.State.Get(Key.AudioFile) == "";
             AudioSelection? selection = null;
-            await _page.RunWithProgressAsync("Выбор мелодий", async (token, report) =>
+            await _page.RunWithProgressAsync(UiMessages.SelectingMelodies, async (token, report) =>
             {
-                report(directoryOnly ? "Проверка списка файлов в папке..." : "Получение списка файлов...");
+                report(directoryOnly ? UiMessages.CheckingFolder : UiMessages.GettingFiles);
                 selection = folder switch
                 {
                     true => await MelodyAudio.Folder(token),
                     false => await MelodyAudio.Pick(many, token),
-                    null => await MelodyAudio.FromText(_vm.State.Get("audio/directory"), _vm.State.Get("audio/file"), many, token)
+                    null => await MelodyAudio.FromText(_vm.State.Get(Key.AudioDirectory), _vm.State.Get(Key.AudioFile), many, token)
                 };
             });
             if (selection == null) return;
             var files = selection.Files;
             if (files.Count == 0)
             {
-                await _page.ShowDialogAsync("Импорт", $"Нет доступных файлов с аудиорасширением. Пропущено: {selection.Skipped}.", "ОК");
+                await _page.ShowDialogAsync(UiMessages.Import, string.Format(UiMessages.NoAudioFiles, selection.Skipped), Common.Ok);
                 return;
             }
             if ((directoryOnly || files.Count > 1) && !await _page.ShowDialogAsync(
-                directoryOnly ? "Загрузить мелодии из папки?" : "Загрузить выбранные мелодии?",
-                selection.Summary + "\nПроверить воспроизведение и подготовить копии?", "Продолжить", "Отмена")) return;
+                directoryOnly ? UiMessages.ImportFolder : UiMessages.ImportSelected,
+                string.Format(UiMessages.ConfirmAudioImport, selection.Summary), Common.Continue, Common.Cancel)) return;
 
-            await _page.RunWithProgressAsync("Проверка мелодий", async (token, report) =>
+            await _page.RunWithProgressAsync(UiMessages.CheckingMelodies, async (token, report) =>
             {
                 for (int i = 0; i < files.Count; i++)
                 {
                     token.ThrowIfCancellationRequested();
                     var file = files[i];
                     string name = file.Name.Length > 64 ? file.Name[..60] + "..." : file.Name;
-                    report($"{i + 1} из {files.Count}\n{name}");
+                    report(string.Format(UiMessages.AudioProgress, i + 1, files.Count, name));
                     try { accepted.Add((await MelodyAudio.Import(file, token), file)); }
                     catch (OperationCanceledException) { throw; }
                     catch (Exception e) when (many && e is not OutOfMemoryException) { }
@@ -258,36 +269,37 @@ public partial class EditorPage
             if (accepted.Count > 0)
             {
                 if (!many) DiscardFiles();
-                var ids = many ? _vm.State.Items("files").ToList() : new List<string>();
+                var ids = many ? _vm.State.Items(Key.Files).ToList() : new List<string>();
                 foreach (var (id, source) in accepted)
                 {
                     string title = Path.GetFileNameWithoutExtension(source.Name);
                     ids.Add(id);
-                    _vm.State.Set("file/" + id, source.Name);
-                    _vm.State.Set("title/" + id, title);
-                    if (!many && _vm.State.Get("Название").Length == 0) _vm.State.Set("Название", title);
+                    _vm.State.Set(Key.FilePath + id, source.Name);
+                    _vm.State.Set(Key.FileTitle + id, title);
+                    if (!many && _vm.State.Get(Key.Title).Length == 0) _vm.State.Set(Key.Title, title);
                 }
                 var last = accepted[^1];
                 string location = MelodyAudio.Normalize(last.Source.DirectoryName);
                 string name = !directoryOnly && accepted.Count == 1 ? last.Source.Name : "";
-                _vm.State.Set("audio/directory", location);
-                _vm.State.Set("audio/file", name);
-                _vm.State.Set("audio/readyDirectory", location);
-                _vm.State.Set("audio/readyFile", name);
-                _vm.State.Set("audio/last", last.Id);
-                _vm.State.Set("audio/pending", "");
-                _vm.State.Set("files", string.Join("|", ids));
+                _vm.State.Set(Key.AudioDirectory, location);
+                _vm.State.Set(Key.AudioFile, name);
+                _vm.State.Set(Key.AudioReadyDirectory, location);
+                _vm.State.Set(Key.AudioReadyFile, name);
+                _vm.State.Set(Key.AudioLast, last.Id);
+                _vm.State.Set(Key.AudioPending, "");
+                _vm.State.Set(Key.Files, string.Join("|", ids));
                 kept = true;
                 SaveDraft();
                 Render();
             }
             if (files.Count > accepted.Count)
-                await _page.ShowDialogAsync("Импорт", $"Подготовлено: {accepted.Count}. Отклонено при проверке: {files.Count - accepted.Count}. Пропущено при отборе: {selection.Skipped}.", "ОК");
+                await _page.ShowDialogAsync(UiMessages.Import, string.Format(UiMessages.AudioResult,
+                    accepted.Count, files.Count - accepted.Count, selection.Skipped), Common.Ok);
         }
         catch (OperationCanceledException) { return; }
         catch (Exception e)
         {
-            await _page.ShowDialogAsync("Не удалось открыть аудиофайл", e.Message, "ОК");
+            await _page.ShowDialogAsync(UiMessages.AudioOpenFailed, ErrorMessages.Describe(e), Common.Ok);
             return;
         }
         finally

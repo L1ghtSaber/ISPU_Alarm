@@ -1,3 +1,4 @@
+using ISPU_Alarm.Resources.Strings;
 using System.Globalization;
 using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.PL.Helpers;
@@ -96,8 +97,8 @@ public sealed partial class QuestionnairePage : ContentView
         if (show)
         {
             Roles.Children.Clear();
-            AddChoice(Roles, "студент", () => ChooseRole(true), _vm.IsStudent);
-            AddChoice(Roles, "преподаватель", () => ChooseRole(false), !_vm.IsStudent);
+            AddChoice(Roles, Profile.Student, () => ChooseRole(true), _vm.IsStudent);
+            AddChoice(Roles, Profile.Teacher, () => ChooseRole(false), !_vm.IsStudent);
         }
         RoleList.IsVisible = show;
         RoleArrow.Rotation = show ? 180 : 0;
@@ -206,9 +207,9 @@ public sealed partial class QuestionnairePage : ContentView
     private void RefreshIdentity()
     {
         _updating = true;
-        RoleValue.Text = _vm.IsStudent ? "студент" : "преподаватель";
-        TargetLabel.Text = _vm.IsStudent ? "Я в группе..." : "Меня зовут...";
-        Target.Placeholder = _vm.IsStudent ? "напр., 2-45х" : "Фамилия И.О.";
+        RoleValue.Text = _vm.IsStudent ? Profile.Student : Profile.Teacher;
+        TargetLabel.Text = _vm.IsStudent ? Profile.GroupLabel : Profile.NameLabel;
+        Target.Placeholder = _vm.IsStudent ? Common.GroupExample : Common.TeacherPlaceholder;
         Target.Text = _vm.TargetText;
         _updating = false;
     }
@@ -244,7 +245,7 @@ public sealed partial class QuestionnairePage : ContentView
                 }
                 else ApplyText(column,index,time.ToString(@"hh\:mm"), true);
             }
-            catch (Exception ex) { await ShowAlertAsync("Ошибка", ex.Message, "ОК"); }
+            catch (Exception ex) { await ShowAlertAsync(Common.Error, ErrorMessages.Describe(ex), Common.Ok); }
             finally { Busy = false; }
         };
     }
@@ -331,7 +332,7 @@ public sealed partial class QuestionnairePage : ContentView
             for (int i = 0; i < 5; i++)
                 if (!_valid[c,i])
                 {
-                    await ShowAlertAsync("Ошибка", "Проверьте формат времени: длительности от 0 до 1440 минут, время суток ЧЧ:ММ.", "ОК");
+                    await ShowAlertAsync(Common.Error, UiMessages.InvalidProfileTime, Common.Ok);
                     return;
                 }
         Busy = true;
@@ -342,9 +343,9 @@ public sealed partial class QuestionnairePage : ContentView
             await _vm.SaveAsync();
             RefreshIdentity();
             Saved?.Invoke(this,EventArgs.Empty);
-            await ShowAlertAsync("", "Анкета успешно сохранена!", "ОК");
+            await ShowAlertAsync("", UiMessages.ProfileSaved, Common.Ok);
         }
-        catch (Exception ex) { await ShowAlertAsync("Ошибка", ex.Message, "ОК"); }
+        catch (Exception ex) { await ShowAlertAsync(Common.Error, ErrorMessages.Describe(ex), Common.Ok); }
         finally { Busy = false; Body.IsEnabled = true; }
     }
 
@@ -355,10 +356,10 @@ public sealed partial class QuestionnairePage : ContentView
         Busy = true;
         try
         {
-            if (await ConfirmAsync("", "Вы точно хотите сбросить изменения?", "Да", "Нет"))
+            if (await ConfirmAsync("", UiMessages.ResetProfileChanges, Common.Yes, Common.No))
                 await InitializeAsync();
         }
-        catch (Exception ex) { await ShowAlertAsync("Ошибка", ex.Message, "ОК"); }
+        catch (Exception ex) { await ShowAlertAsync(Common.Error, ErrorMessages.Describe(ex), Common.Ok); }
         finally { Busy = false; Body.IsEnabled = true; }
     }
 }

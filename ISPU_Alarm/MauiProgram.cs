@@ -2,7 +2,6 @@ using System.Reflection;
 using ISPU_Alarm.AppCore.Interfaces.Services;
 using ISPU_Alarm.BLL;
 using ISPU_Alarm.BLL.Services;
-using ISPU_Alarm.PL.Views;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;

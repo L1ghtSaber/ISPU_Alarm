@@ -1,19 +1,19 @@
 using ISPU_Alarm.AppCore.Interfaces.DTO;
+using ISPU_Alarm.AppCore.Enums;
 
 namespace ISPU_Alarm.AppCore.Interfaces.Services;
 
 public interface IEditorService
 {
-    EditorState State { get; }
-    List<EditorRow> Rows(string entity);
-    string[] NamesOf(string entity);
+    IEditorState State { get; }
+    List<EditorRow> Rows(EditorEntity entity);
+    string[] NamesOf(EditorEntity entity);
     EditorRow Profile { get; }
     string[] Categories { get; }
-    string[] Terms { get; }
+    IReadOnlyList<SemesterDto> Terms { get; }
     string[] GamesList { get; }
     EditorRow Values { get; }
-    string[] Tunes { get; }
-    string TuneLabel { get; }
+    string? SelectedTune { get; }
     int Advance { get; }
     int DataRevision { get; }
     void Reload();
@@ -23,12 +23,12 @@ public interface IEditorService
     List<EditorRow> Plan { get; }
     int Found { get; }
     int Skipped { get; }
-    IEnumerable<EditorRow> Related(string entity, EditorRow r);
+    IEnumerable<EditorRow> Related(EditorEntity entity, EditorRow r);
     bool Own { get; }
     DateTime? First(DateTime day);
     DateTime? FirstPersonalDate();
     DateTime? Next(EditorRow r);
     void Build(string[] fields);
     List<string> Save();
-    IEnumerable<(string Entity, string Name)> Missing(EditorRow r);
+    IEnumerable<(EditorEntity Entity, string Name)> Missing(EditorRow r);
 }

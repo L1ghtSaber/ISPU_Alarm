@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:strings="clr-namespace:ISPU_Alarm.Resources.Strings"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:helpers="clr-namespace:ISPU_Alarm.PL.Helpers"
              xmlns:vm="clr-namespace:ISPU_Alarm.PL.ViewModels"
@@ -75,15 +76,15 @@
                             </Grid.Padding>
                             <Grid x:Name="Fields" IsEnabled="{Binding CanEdit}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto"
                                   ColumnSpacing="16" RowSpacing="6">
-                                <Label Grid.Row="0" Text="Тип расписания:" FontSize="20"
+                                <Label Grid.Row="0" Text="{x:Static strings:ScheduleDownload.TypeLabel}" FontSize="20"
                                        VerticalTextAlignment="Center" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                                 <Border x:Name="TypeField" Grid.Row="0" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">
                                     <Grid ColumnDefinitions="*,3,Auto" MinimumHeightRequest="44">
                                         <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                             <helpers:TextEntry x:Name="TypeInput" Text="{Binding ScheduleType, Mode=TwoWay}" Style="{StaticResource FormInput}"
-                                                                        MaxLength="128" SemanticProperties.Description="Тип расписания:"
-                                                                        Placeholder="напр., постоянное" FontSize="16" />
+                                                                        MaxLength="128" SemanticProperties.Description="{x:Static strings:ScheduleDownload.TypeLabel}"
+                                                                        Placeholder="{x:Static strings:ScheduleDownload.TypeExample}" FontSize="16" />
                                             <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                      IsVisible="{OnPlatform Default=True, WinUI=False}" />
                                         </Grid>
@@ -92,12 +93,12 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать тип расписания"
-                                                     ToolTipProperties.Text="Выбрать тип расписания" />
+                                                     SemanticProperties.Description="{x:Static strings:ScheduleDownload.ChooseType}"
+                                                     ToolTipProperties.Text="{x:Static strings:ScheduleDownload.ChooseType}" />
                                     </Grid>
                                 </Border>
 
-                                <Label Grid.Row="1" Text="Чьё расписание:" FontSize="20"
+                                <Label Grid.Row="1" Text="{x:Static strings:ScheduleDownload.OwnerLabel}" FontSize="20"
                                        VerticalTextAlignment="Center" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                                 <Border x:Name="OwnerField" Grid.Row="1" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">
@@ -113,19 +114,19 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать владельца расписания"
-                                                     ToolTipProperties.Text="Выбрать владельца расписания" />
+                                                     SemanticProperties.Description="{x:Static strings:ScheduleDownload.ChooseOwner}"
+                                                     ToolTipProperties.Text="{x:Static strings:ScheduleDownload.ChooseOwner}" />
                                     </Grid>
                                 </Border>
 
-                                <Label Grid.Row="2" Text="Для:" FontSize="20"
+                                <Label Grid.Row="2" Text="{x:Static strings:ScheduleDownload.TargetLabel}" FontSize="20"
                                        VerticalTextAlignment="Center" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                                 <Border x:Name="TargetField" Grid.Row="2" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">
                                     <Grid ColumnDefinitions="*,3,Auto" MinimumHeightRequest="44">
                                         <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                             <helpers:TextEntry x:Name="TargetInput" Text="{Binding Target, Mode=TwoWay}" Style="{StaticResource FormInput}"
-                                                                        MaxLength="128" SemanticProperties.Description="Для..."
+                                                                        MaxLength="128" SemanticProperties.Description="{x:Static strings:ScheduleDownload.TargetDescription}"
                                                                         Placeholder="{Binding Placeholder}" FontSize="16" />
                                             <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                      IsVisible="{OnPlatform Default=True, WinUI=False}" />
@@ -135,12 +136,12 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать группу или преподавателя"
-                                                     ToolTipProperties.Text="Выбрать группу или преподавателя" />
+                                                     SemanticProperties.Description="{x:Static strings:Common.ChooseTarget}"
+                                                     ToolTipProperties.Text="{x:Static strings:Common.ChooseTarget}" />
                                     </Grid>
                                 </Border>
 
-                                <Label Grid.Row="3" Text="Семестр:" FontSize="20"
+                                <Label Grid.Row="3" Text="{x:Static strings:ScheduleDownload.SemesterLabel}" FontSize="20"
                                        VerticalTextAlignment="Center" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                                 <Border x:Name="SemesterField" Grid.Row="3" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">
@@ -156,8 +157,8 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать семестр"
-                                                     ToolTipProperties.Text="Выбрать семестр" />
+                                                     SemanticProperties.Description="{x:Static strings:ScheduleDownload.ChooseSemester}"
+                                                     ToolTipProperties.Text="{x:Static strings:ScheduleDownload.ChooseSemester}" />
                                     </Grid>
                                 </Border>
 
@@ -174,7 +175,7 @@
                                 </Border>
                                 <Border Style="{StaticResource FormField}" StrokeThickness="3" HorizontalOptions="Center">
                                     <Grid>
-                                        <Button Text="Восстановить из истории" Style="{StaticResource ActionText}"
+                                        <Button Text="{x:Static strings:ScheduleDownload.RestoreHistory}" Style="{StaticResource ActionText}"
                                                 LineBreakMode="WordWrap" Command="{Binding RestoreCommand}" />
                                         <Image Source="action_restore.png" Style="{StaticResource ActionIcon}" />
                                     </Grid>
@@ -201,7 +202,7 @@
                 <Border x:Name="CancelPanel" IsVisible="{Binding CanCancel}" Grid.Row="1" Style="{StaticResource FormField}" StrokeThickness="3"
                         HorizontalOptions="Start">
                     <Grid>
-                        <Button x:Name="CancelButton" Text="Отмена" Style="{StaticResource ActionText}"
+                        <Button x:Name="CancelButton" Text="{x:Static strings:Common.Cancel}" Style="{StaticResource ActionText}"
                                 Command="{Binding CancelCommand}" />
                         <Image Source="action_decline_small.png" Style="{StaticResource ActionIcon}" />
                     </Grid>

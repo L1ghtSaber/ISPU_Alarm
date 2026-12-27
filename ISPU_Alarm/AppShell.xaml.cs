@@ -1,3 +1,5 @@
+using ISPU_Alarm.AppCore.Enums;
+using ISPU_Alarm.Resources.Strings;
 using ISPU_Alarm.AppCore.Interfaces.Services;
 using ISPU_Alarm.PL.Helpers;
 using ISPU_Alarm.PL.ViewModels;
@@ -8,8 +10,8 @@ namespace ISPU_Alarm;
 
 public partial class AppShell : ContentPage
 {
-    private static readonly string[] Titles = ["О программе", "Анкета", "Загрузка", "Расписание",
-        "Редактор", "Игры", "Отчёты", "Настройки"];
+    private static readonly string[] Titles = [Common.AboutTitle, Common.ProfileTitle, Common.DownloadTitle, Common.ScheduleTitle,
+        Common.EditorTitle, Common.GamesTitle, Common.ReportsTitle, Common.SettingsTitle];
     private static readonly string[] Icons = ["nav_info.png", "nav_profile.png", "nav_download.png", "nav_schedule.png",
         "nav_edit.png", "nav_games.png", "nav_reports.png", "nav_settings.png"];
     private readonly QuestionnairePage _questionnaire;
@@ -53,7 +55,7 @@ public partial class AppShell : ContentPage
         PageHost.Children.Add(_editor);
         _profile = questionnaire;
         _downloadModel = new DownloadViewModel(downloads, environment,
-            (title, message) => ShowDialogAsync(title, message, "Да", "Нет"), RefreshDownloadReferencesAsync);
+            (title, message) => ShowDialogAsync(title, message, Common.Yes, Common.No), RefreshDownloadReferencesAsync);
         _downloadModel.DownloadsChanged += (_, _) =>
         {
             _calendar.DownloadsChanged(_downloadModel.EffectiveId, _downloadModel.Downloads);
@@ -67,7 +69,7 @@ public partial class AppShell : ContentPage
         };
         PageHost.Children.Add(_download);
         PageHost.Children.Add(_schedule);
-        _placeholder = DrawableElement.Text("Заполните, пожалуйста, анкету", 20);
+        _placeholder = DrawableElement.Text(UiMessages.CompleteProfile, 20);
         _placeholder.HorizontalTextAlignment = TextAlignment.Center;
         _placeholder.VerticalOptions = LayoutOptions.Center;
         _placeholder.Margin = new Thickness(16);
@@ -100,12 +102,12 @@ public partial class AppShell : ContentPage
         Loaded += OnLoaded;
     }
 
-    private async Task RefreshEditorDataAsync(string entity)
+    private async Task RefreshEditorDataAsync(EditorEntity entity)
     {
         _dirty = true;
-        if (entity is not (AppCore.Interfaces.DTO.EditorState.Lesson or AppCore.Interfaces.DTO.EditorState.Download
-            or AppCore.Interfaces.DTO.EditorState.Group or AppCore.Interfaces.DTO.EditorState.Teacher
-            or AppCore.Interfaces.DTO.EditorState.Subject or AppCore.Interfaces.DTO.EditorState.Room)) return;
+        if (entity is not (EditorEntity.LESSON or EditorEntity.DOWNLOAD
+            or EditorEntity.GROUP or EditorEntity.TEACHER
+            or EditorEntity.SUBJECT or EditorEntity.ROOM)) return;
         await RefreshDownloadReferencesAsync();
         await _downloadModel.LoadLocalAsync();
     }
@@ -143,14 +145,14 @@ public partial class AppShell : ContentPage
             try { await _downloadModel.LoadLocalAsync(); }
             catch (Exception ex)
             {
-                error = $"Не удалось прочитать локальные расписания. {ex.Message}";
+                error = string.Format(UiMessages.LocalSchedulesReadFailed, ErrorMessages.Describe(ex));
             }
             _initialized = true;
             await NavigateAsync(_saved ? 3 : 1);
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = ErrorMessages.Describe(ex);
             await NavigateAsync(1);
         }
         finally
@@ -160,9 +162,9 @@ public partial class AppShell : ContentPage
         }
 
         if (error is not null)
-            await ShowDialogAsync("Ошибка", error, "ОК");
+            await ShowDialogAsync(Common.Error, error, Common.Ok);
         else if (!_saved)
-            await ShowDialogAsync("", "Приветствуем! Заполните, пожалуйста, анкету о себе, для дальнейшей корректной работы приложения", "ОК");
+            await ShowDialogAsync("", UiMessages.Welcome, Common.Ok);
     }
 
     private static bool CanRotate
@@ -265,7 +267,7 @@ public partial class AppShell : ContentPage
 
         _questionnaire.IsVisible = index == 1;
 
-        _placeholder.Text = "Заполните, пожалуйста, анкету";
+        _placeholder.Text = UiMessages.CompleteProfile;
         _placeholder.IsVisible = index != 1 && !_saved &&
                                  index is not (0 or 7);
 
@@ -289,7 +291,7 @@ public partial class AppShell : ContentPage
 
         if (_schedule.IsVisible)
         {
-            _placeholder.Text = "Загрузите, пожалуйста, расписание с сайта";
+            _placeholder.Text = UiMessages.DownloadSchedulePrompt;
             _placeholder.IsVisible = empty;
         }
     }
@@ -318,7 +320,7 @@ public partial class AppShell : ContentPage
     internal async Task RunWithProgressAsync(string title, Func<CancellationToken, Action<string>, Task> run)
     {
         using var cancel = new CancellationTokenSource();
-        _ = ShowDialogAsync(title, "Подготовка...", "Остановить");
+        _ = ShowDialogAsync(title, UiMessages.Preparing, Common.Stop);
         _progress = cancel;
         try
         {
@@ -344,7 +346,7 @@ public partial class AppShell : ContentPage
         if (_progress != null)
         {
             DialogAccept.IsEnabled = false;
-            DialogMessage.Text = "Остановка...";
+            DialogMessage.Text = UiMessages.Stopping;
             _progress.Cancel();
             return;
         }

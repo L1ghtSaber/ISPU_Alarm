@@ -1,0 +1,87 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="RoleLabel" xml:space="preserve">
+        <value>Кто я:</value>
+    </data>
+    <data name="Student" xml:space="preserve">
+        <value>студент</value>
+    </data>
+    <data name="ChooseRole" xml:space="preserve">
+        <value>Выбрать роль</value>
+    </data>
+    <data name="GroupLabel" xml:space="preserve">
+        <value>Я в группе...</value>
+    </data>
+    <data name="TimeHeading" xml:space="preserve">
+        <value>Время</value>
+    </data>
+    <data name="DurationHeading" xml:space="preserve">
+        <value>Сколько мне нужно минут...</value>
+    </data>
+    <data name="ClockHeading" xml:space="preserve">
+        <value>Во сколько я...</value>
+    </data>
+    <data name="GetReady" xml:space="preserve">
+        <value>На сборы...</value>
+    </data>
+    <data name="WakeUp" xml:space="preserve">
+        <value>Просыпаюсь...</value>
+    </data>
+    <data name="Travel" xml:space="preserve">
+        <value>На дорогу...</value>
+    </data>
+    <data name="LeaveHome" xml:space="preserve">
+        <value>Выхожу...</value>
+    </data>
+    <data name="ExtraBeforeLessons" xml:space="preserve">
+        <value>Дополнительно перед занятиями...</value>
+    </data>
+    <data name="ReadyForLessons" xml:space="preserve">
+        <value>Готов(а) к занятиям...</value>
+    </data>
+    <data name="Homework" xml:space="preserve">
+        <value>На д/з...</value>
+    </data>
+    <data name="StartHomework" xml:space="preserve">
+        <value>Начинаю заниматься д/з...</value>
+    </data>
+    <data name="Sleep" xml:space="preserve">
+        <value>На сон...</value>
+    </data>
+    <data name="Bedtime" xml:space="preserve">
+        <value>Ложусь спать...</value>
+    </data>
+    <data name="Save" xml:space="preserve">
+        <value>Сохранить анкету</value>
+    </data>
+    <data name="Teacher" xml:space="preserve">
+        <value>преподаватель</value>
+    </data>
+    <data name="NameLabel" xml:space="preserve">
+        <value>Меня зовут...</value>
+    </data>
+    <data name="StudentTitle" xml:space="preserve">
+        <value>Студент</value>
+    </data>
+    <data name="TeacherTitle" xml:space="preserve">
+        <value>Преподаватель</value>
+    </data>
+</root>

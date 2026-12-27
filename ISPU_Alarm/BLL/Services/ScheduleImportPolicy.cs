@@ -1,3 +1,4 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 
@@ -13,7 +14,7 @@ internal static class ScheduleImportPolicy
     {
         ArgumentNullException.ThrowIfNull(download);
         if (string.IsNullOrWhiteSpace(download.ScheduleType))
-            throw new ArgumentException("Укажите тип расписания.");
+            throw new AppInputException(AppErrorCode.SCHEDULE_TYPE_REQUIRED);
 
         var pages = new List<ImportPageDto>();
         bool incomplete = download.IsPartial;
@@ -98,7 +99,7 @@ internal static class ScheduleImportPolicy
                     continue;
                 }
                 if (!positions.Add((slot.Date, week, slot.Day, slot.Number)))
-                    throw new InvalidOperationException("Повтор позиции в расписании. Данные не изменены.");
+                    throw new AppErrorException(AppErrorCode.DUPLICATE_SCHEDULE_POSITION);
                 slots.Add(slot with { Week = week, Lessons = lessons });
                 if (!slot.IsContinuation) count += lessons.Count;
             }
@@ -117,6 +118,6 @@ internal static class ScheduleImportPolicy
     private static string Normalize(string text, bool student)
     {
         try { return QuestionnaireTargetNormalizer.Normalize(text, student); }
-        catch (ArgumentException) { return text.Trim(); }
+        catch (AppInputException) { return text.Trim(); }
     }
 }

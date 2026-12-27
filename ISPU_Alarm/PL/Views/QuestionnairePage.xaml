@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:strings="clr-namespace:ISPU_Alarm.Resources.Strings"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:helpers="clr-namespace:ISPU_Alarm.PL.Helpers"
              x:Class="ISPU_Alarm.PL.Views.QuestionnairePage"
@@ -54,30 +55,30 @@
                                 </OnPlatform>
                             </Grid.Padding>
 
-                            <Label Text="Кто я:" FontSize="20" VerticalTextAlignment="Center"
+                            <Label Text="{x:Static strings:Profile.RoleLabel}" FontSize="20" VerticalTextAlignment="Center"
                                    LineBreakMode="WordWrap" TextColor="{DynamicResource UiForeground}"
                                    FontFamily="{DynamicResource UiFont}" />
                             <Border x:Name="RoleField" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">
                                 <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="42">
-                                    <Label x:Name="RoleValue" Text="студент" FontSize="16" Margin="8,0,0,0"
+                                    <Label x:Name="RoleValue" Text="{x:Static strings:Profile.Student}" FontSize="16" Margin="8,0,0,0"
                                            VerticalTextAlignment="Center" LineBreakMode="WordWrap"
                                            TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                                     <ImageButton x:Name="RoleArrow" Grid.Column="1" Source="action_dropdown.png"
                                                  BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                  WidthRequest="36" HeightRequest="36" Padding="8" Aspect="AspectFit"
                                                  MinimumWidthRequest="0" MinimumHeightRequest="0"
-                                                 SemanticProperties.Description="Выбрать роль" ToolTipProperties.Text="Выбрать роль" />
+                                                 SemanticProperties.Description="{x:Static strings:Profile.ChooseRole}" ToolTipProperties.Text="{x:Static strings:Profile.ChooseRole}" />
                                 </Grid>
                             </Border>
 
-                            <Label x:Name="TargetLabel" Grid.Row="1" Text="Я в группе..." FontSize="20"
+                            <Label x:Name="TargetLabel" Grid.Row="1" Text="{x:Static strings:Profile.GroupLabel}" FontSize="20"
                                    VerticalTextAlignment="Center" LineBreakMode="WordWrap"
                                    TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                             <Border x:Name="TargetField" Grid.Row="1" Grid.Column="1" Style="{StaticResource FormField}" StrokeThickness="3">
                                 <Grid ColumnDefinitions="*,3,Auto" MinimumHeightRequest="44">
                                     <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                         <helpers:TextEntry x:Name="Target" Style="{StaticResource FormInput}"
-                                                                    Placeholder="напр., 2-45х" FontSize="16" />
+                                                                    Placeholder="{x:Static strings:Common.GroupExample}" FontSize="16" />
                                         <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                  IsVisible="{OnPlatform Default=True, WinUI=False}" />
                                     </Grid>
@@ -86,38 +87,38 @@
                                                  BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                  WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                  MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                 SemanticProperties.Description="Выбрать группу или преподавателя"
-                                                 ToolTipProperties.Text="Выбрать группу или преподавателя" />
+                                                 SemanticProperties.Description="{x:Static strings:Common.ChooseTarget}"
+                                                 ToolTipProperties.Text="{x:Static strings:Common.ChooseTarget}" />
                                 </Grid>
                             </Border>
 
-                            <Label Grid.Row="2" Grid.ColumnSpan="2" Text="Время" FontSize="22"
+                            <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{x:Static strings:Profile.TimeHeading}" FontSize="22"
                                    HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="WordWrap"
                                    TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                             <Grid Grid.Row="3" Grid.ColumnSpan="2" ColumnDefinitions="*,4,*"
                                   RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                                   ColumnSpacing="6" RowSpacing="6">
-                                <Label Text="Сколько мне нужно минут..." FontSize="17" FontAttributes="Italic"
+                                <Label Text="{x:Static strings:Profile.DurationHeading}" FontSize="17" FontAttributes="Italic"
                                        HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
-                                <Label Grid.Column="2" Text="Во сколько я..." FontSize="17" FontAttributes="Italic"
+                                <Label Grid.Column="2" Text="{x:Static strings:Profile.ClockHeading}" FontSize="17" FontAttributes="Italic"
                                        HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                                 <BoxView Grid.Row="1" Grid.Column="1" Grid.RowSpan="10" WidthRequest="4" CornerRadius="2"
                                          BackgroundColor="{DynamicResource UiForeground}" />
 
-                                <Label Grid.Row="1" Grid.Column="0" Text="На сборы..." FontSize="14" FontAttributes="Italic"
+                                <Label Grid.Row="1" Grid.Column="0" Text="{x:Static strings:Profile.GetReady}" FontSize="14" FontAttributes="Italic"
                                        MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
-                                <Label Grid.Row="1" Grid.Column="2" Text="Просыпаюсь..." FontSize="14" FontAttributes="Italic"
+                                <Label Grid.Row="1" Grid.Column="2" Text="{x:Static strings:Profile.WakeUp}" FontSize="14" FontAttributes="Italic"
                                        MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                                 <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource FormField}">
                                     <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
                                         <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                             <helpers:TextEntry x:Name="GetReadyEntry" Style="{StaticResource FormInput}"
-                                                                        Placeholder="напр., 60" Keyboard="Numeric"
-                                                                        SemanticProperties.Description="На сборы..." />
+                                                                        Placeholder="{x:Static strings:Common.MinutesExample}" Keyboard="Numeric"
+                                                                        SemanticProperties.Description="{x:Static strings:Profile.GetReady}" />
                                             <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                      IsVisible="{OnPlatform Default=True, WinUI=False}" />
                                         </Grid>
@@ -126,15 +127,15 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                                     SemanticProperties.Description="{x:Static strings:Common.ChooseTime}" ToolTipProperties.Text="{x:Static strings:Common.ChooseTime}" />
                                     </Grid>
                                 </Border>
                                 <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource FormField}">
                                     <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
                                         <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                             <helpers:TextEntry x:Name="WakeUpEntry" Style="{StaticResource FormInput}"
-                                                                        Placeholder="ЧЧ:ММ" Keyboard="Text"
-                                                                        SemanticProperties.Description="Просыпаюсь..." />
+                                                                        Placeholder="{x:Static strings:Common.TimePlaceholder}" Keyboard="Text"
+                                                                        SemanticProperties.Description="{x:Static strings:Profile.WakeUp}" />
                                             <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                      IsVisible="{OnPlatform Default=True, WinUI=False}" />
                                         </Grid>
@@ -143,22 +144,22 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                                     SemanticProperties.Description="{x:Static strings:Common.ChooseTime}" ToolTipProperties.Text="{x:Static strings:Common.ChooseTime}" />
                                     </Grid>
                                 </Border>
 
-                                <Label Grid.Row="3" Grid.Column="0" Text="На дорогу..." FontSize="14" FontAttributes="Italic"
+                                <Label Grid.Row="3" Grid.Column="0" Text="{x:Static strings:Profile.Travel}" FontSize="14" FontAttributes="Italic"
                                        MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
-                                <Label Grid.Row="3" Grid.Column="2" Text="Выхожу..." FontSize="14" FontAttributes="Italic"
+                                <Label Grid.Row="3" Grid.Column="2" Text="{x:Static strings:Profile.LeaveHome}" FontSize="14" FontAttributes="Italic"
                                        MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                                 <Border Grid.Row="4" Grid.Column="0" Style="{StaticResource FormField}">
                                     <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
                                         <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                             <helpers:TextEntry x:Name="TravelEntry" Style="{StaticResource FormInput}"
-                                                                        Placeholder="напр., 60" Keyboard="Numeric"
-                                                                        SemanticProperties.Description="На дорогу..." />
+                                                                        Placeholder="{x:Static strings:Common.MinutesExample}" Keyboard="Numeric"
+                                                                        SemanticProperties.Description="{x:Static strings:Profile.Travel}" />
                                             <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                      IsVisible="{OnPlatform Default=True, WinUI=False}" />
                                         </Grid>
@@ -167,15 +168,15 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                                     SemanticProperties.Description="{x:Static strings:Common.ChooseTime}" ToolTipProperties.Text="{x:Static strings:Common.ChooseTime}" />
                                     </Grid>
                                 </Border>
                                 <Border Grid.Row="4" Grid.Column="2" Style="{StaticResource FormField}">
                                     <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
                                         <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                             <helpers:TextEntry x:Name="LeaveHomeEntry" Style="{StaticResource FormInput}"
-                                                                        Placeholder="ЧЧ:ММ" Keyboard="Text"
-                                                                        SemanticProperties.Description="Выхожу..." />
+                                                                        Placeholder="{x:Static strings:Common.TimePlaceholder}" Keyboard="Text"
+                                                                        SemanticProperties.Description="{x:Static strings:Profile.LeaveHome}" />
                                             <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                      IsVisible="{OnPlatform Default=True, WinUI=False}" />
                                         </Grid>
@@ -184,22 +185,22 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                                     SemanticProperties.Description="{x:Static strings:Common.ChooseTime}" ToolTipProperties.Text="{x:Static strings:Common.ChooseTime}" />
                                     </Grid>
                                 </Border>
 
-                                <Label Grid.Row="5" Grid.Column="0" Text="Дополнительно перед занятиями..." FontSize="14" FontAttributes="Italic"
+                                <Label Grid.Row="5" Grid.Column="0" Text="{x:Static strings:Profile.ExtraBeforeLessons}" FontSize="14" FontAttributes="Italic"
                                        MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
-                                <Label Grid.Row="5" Grid.Column="2" Text="Готов(а) к занятиям..." FontSize="14" FontAttributes="Italic"
+                                <Label Grid.Row="5" Grid.Column="2" Text="{x:Static strings:Profile.ReadyForLessons}" FontSize="14" FontAttributes="Italic"
                                        MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                                 <Border Grid.Row="6" Grid.Column="0" Style="{StaticResource FormField}">
                                     <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
                                         <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                             <helpers:TextEntry x:Name="ExtraEntry" Style="{StaticResource FormInput}"
-                                                                        Placeholder="напр., 60" Keyboard="Numeric"
-                                                                        SemanticProperties.Description="Дополнительно перед занятиями..." />
+                                                                        Placeholder="{x:Static strings:Common.MinutesExample}" Keyboard="Numeric"
+                                                                        SemanticProperties.Description="{x:Static strings:Profile.ExtraBeforeLessons}" />
                                             <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                      IsVisible="{OnPlatform Default=True, WinUI=False}" />
                                         </Grid>
@@ -208,15 +209,15 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                                     SemanticProperties.Description="{x:Static strings:Common.ChooseTime}" ToolTipProperties.Text="{x:Static strings:Common.ChooseTime}" />
                                     </Grid>
                                 </Border>
                                 <Border Grid.Row="6" Grid.Column="2" Style="{StaticResource FormField}">
                                     <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
                                         <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                             <helpers:TextEntry x:Name="ReadyForLessonsEntry" Style="{StaticResource FormInput}"
-                                                                        Placeholder="ЧЧ:ММ" Keyboard="Text"
-                                                                        SemanticProperties.Description="Готов(а) к занятиям..." />
+                                                                        Placeholder="{x:Static strings:Common.TimePlaceholder}" Keyboard="Text"
+                                                                        SemanticProperties.Description="{x:Static strings:Profile.ReadyForLessons}" />
                                             <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                      IsVisible="{OnPlatform Default=True, WinUI=False}" />
                                         </Grid>
@@ -225,22 +226,22 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                                     SemanticProperties.Description="{x:Static strings:Common.ChooseTime}" ToolTipProperties.Text="{x:Static strings:Common.ChooseTime}" />
                                     </Grid>
                                 </Border>
 
-                                <Label Grid.Row="7" Grid.Column="0" Text="На д/з..." FontSize="14" FontAttributes="Italic"
+                                <Label Grid.Row="7" Grid.Column="0" Text="{x:Static strings:Profile.Homework}" FontSize="14" FontAttributes="Italic"
                                        MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
-                                <Label Grid.Row="7" Grid.Column="2" Text="Начинаю заниматься д/з..." FontSize="14" FontAttributes="Italic"
+                                <Label Grid.Row="7" Grid.Column="2" Text="{x:Static strings:Profile.StartHomework}" FontSize="14" FontAttributes="Italic"
                                        MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                                 <Border Grid.Row="8" Grid.Column="0" Style="{StaticResource FormField}">
                                     <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
                                         <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                             <helpers:TextEntry x:Name="HomeworkEntry" Style="{StaticResource FormInput}"
-                                                                        Placeholder="напр., 60" Keyboard="Numeric"
-                                                                        SemanticProperties.Description="На д/з..." />
+                                                                        Placeholder="{x:Static strings:Common.MinutesExample}" Keyboard="Numeric"
+                                                                        SemanticProperties.Description="{x:Static strings:Profile.Homework}" />
                                             <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                      IsVisible="{OnPlatform Default=True, WinUI=False}" />
                                         </Grid>
@@ -249,15 +250,15 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                                     SemanticProperties.Description="{x:Static strings:Common.ChooseTime}" ToolTipProperties.Text="{x:Static strings:Common.ChooseTime}" />
                                     </Grid>
                                 </Border>
                                 <Border Grid.Row="8" Grid.Column="2" Style="{StaticResource FormField}">
                                     <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
                                         <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                             <helpers:TextEntry x:Name="StartHomeworkEntry" Style="{StaticResource FormInput}"
-                                                                        Placeholder="ЧЧ:ММ" Keyboard="Text"
-                                                                        SemanticProperties.Description="Начинаю заниматься д/з..." />
+                                                                        Placeholder="{x:Static strings:Common.TimePlaceholder}" Keyboard="Text"
+                                                                        SemanticProperties.Description="{x:Static strings:Profile.StartHomework}" />
                                             <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                      IsVisible="{OnPlatform Default=True, WinUI=False}" />
                                         </Grid>
@@ -266,22 +267,22 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                                     SemanticProperties.Description="{x:Static strings:Common.ChooseTime}" ToolTipProperties.Text="{x:Static strings:Common.ChooseTime}" />
                                     </Grid>
                                 </Border>
 
-                                <Label Grid.Row="9" Grid.Column="0" Text="На сон..." FontSize="14" FontAttributes="Italic"
+                                <Label Grid.Row="9" Grid.Column="0" Text="{x:Static strings:Profile.Sleep}" FontSize="14" FontAttributes="Italic"
                                        MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
-                                <Label Grid.Row="9" Grid.Column="2" Text="Ложусь спать..." FontSize="14" FontAttributes="Italic"
+                                <Label Grid.Row="9" Grid.Column="2" Text="{x:Static strings:Profile.Bedtime}" FontSize="14" FontAttributes="Italic"
                                        MinimumHeightRequest="25" VerticalTextAlignment="Start" LineBreakMode="WordWrap"
                                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                                 <Border Grid.Row="10" Grid.Column="0" Style="{StaticResource FormField}">
                                     <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
                                         <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                             <helpers:TextEntry x:Name="SleepEntry" Style="{StaticResource FormInput}"
-                                                                        Placeholder="напр., 60" Keyboard="Numeric"
-                                                                        SemanticProperties.Description="На сон..." />
+                                                                        Placeholder="{x:Static strings:Common.MinutesExample}" Keyboard="Numeric"
+                                                                        SemanticProperties.Description="{x:Static strings:Profile.Sleep}" />
                                             <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                      IsVisible="{OnPlatform Default=True, WinUI=False}" />
                                         </Grid>
@@ -290,15 +291,15 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                                     SemanticProperties.Description="{x:Static strings:Common.ChooseTime}" ToolTipProperties.Text="{x:Static strings:Common.ChooseTime}" />
                                     </Grid>
                                 </Border>
                                 <Border Grid.Row="10" Grid.Column="2" Style="{StaticResource FormField}">
                                     <Grid ColumnDefinitions="*,2,Auto" MinimumHeightRequest="44">
                                         <Grid RowDefinitions="*,Auto" Padding="8,0,8,6">
                                             <helpers:TextEntry x:Name="BedTimeEntry" Style="{StaticResource FormInput}"
-                                                                        Placeholder="ЧЧ:ММ" Keyboard="Text"
-                                                                        SemanticProperties.Description="Ложусь спать..." />
+                                                                        Placeholder="{x:Static strings:Common.TimePlaceholder}" Keyboard="Text"
+                                                                        SemanticProperties.Description="{x:Static strings:Profile.Bedtime}" />
                                             <BoxView Grid.Row="1" Style="{StaticResource FieldUnderline}"
                                                      IsVisible="{OnPlatform Default=True, WinUI=False}" />
                                         </Grid>
@@ -307,7 +308,7 @@
                                                      BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                                      WidthRequest="36" HeightRequest="-1" Padding="8" Aspect="AspectFit"
                                                      MinimumWidthRequest="0" MinimumHeightRequest="0" VerticalOptions="Fill"
-                                                     SemanticProperties.Description="Выбрать время" ToolTipProperties.Text="Выбрать время" />
+                                                     SemanticProperties.Description="{x:Static strings:Common.ChooseTime}" ToolTipProperties.Text="{x:Static strings:Common.ChooseTime}" />
                                     </Grid>
                                 </Border>
                             </Grid>
@@ -336,12 +337,12 @@
                                  BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                  WidthRequest="56" HeightRequest="56" Padding="4" Aspect="AspectFit"
                                  MinimumWidthRequest="0" MinimumHeightRequest="0"
-                                 SemanticProperties.Description="Отменить изменения" ToolTipProperties.Text="Отменить изменения" />
+                                 SemanticProperties.Description="{x:Static strings:Common.CancelChanges}" ToolTipProperties.Text="{x:Static strings:Common.CancelChanges}" />
                     <ImageButton x:Name="SaveButton" Grid.Column="1" Source="action_confirm.png" HorizontalOptions="End"
                                  BackgroundColor="Transparent" BorderWidth="0" CornerRadius="0"
                                  WidthRequest="56" HeightRequest="56" Padding="4" Aspect="AspectFit"
                                  MinimumWidthRequest="0" MinimumHeightRequest="0"
-                                 SemanticProperties.Description="Сохранить анкету" ToolTipProperties.Text="Сохранить анкету" />
+                                 SemanticProperties.Description="{x:Static strings:Profile.Save}" ToolTipProperties.Text="{x:Static strings:Profile.Save}" />
                 </Grid>
             </Grid>
         </Grid>

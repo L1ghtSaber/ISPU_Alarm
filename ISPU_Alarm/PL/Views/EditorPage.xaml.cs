@@ -1,4 +1,11 @@
-using static ISPU_Alarm.AppCore.Interfaces.DTO.EditorState;
+using ISPU_Alarm.AppCore.Interfaces.Errors;
+using Key = ISPU_Alarm.AppCore.Interfaces.DTO.EditorFieldKeys;
+using Col = ISPU_Alarm.AppCore.Interfaces.DTO.EditorRowKeys;
+using Opt = ISPU_Alarm.AppCore.Interfaces.DTO.EditorOptionCodes;
+using Ui = ISPU_Alarm.Resources.Strings.Editor;
+using ISPU_Alarm.AppCore.Enums;
+using ISPU_Alarm.Resources.Strings;
+using static ISPU_Alarm.AppCore.Helpers.EditorFormats;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Services;
 using ISPU_Alarm.PL.Services;
@@ -6,7 +13,6 @@ using System.Globalization;
 using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.PL.Helpers;
 using ISPU_Alarm.PL.ViewModels;
-using static ISPU_Alarm.PL.ViewModels.EditorViewModel;
 using static ISPU_Alarm.PL.Controls.EditorFields;
 using static ISPU_Alarm.PL.Helpers.DrawableElement;
 
@@ -15,7 +21,7 @@ namespace ISPU_Alarm.PL.Views;
 public partial class EditorPage : ContentView
 {
     private readonly EditorViewModel _vm;
-    internal event Func<string, Task>? Saved;
+    internal event Func<EditorEntity, Task>? Saved;
     private bool _busy;
     private readonly AppShell _page;
     private readonly ScheduleViewModel _calendar;
@@ -57,12 +63,12 @@ public partial class EditorPage : ContentView
         };
     }
 
-    private sealed record FormState(int Tab, string Entity, string Mode,
+    private sealed record FormState(int Tab, EditorEntity Entity, EditorScope Mode,
         EditorRequest? Request, EditorRow Values);
 
-    private sealed class FormView(string entity)
+    private sealed class FormView(EditorEntity entity)
     {
-        public string Entity { get; } = entity;
+        public EditorEntity Entity { get; } = entity;
         public Grid Header { get; } = Columns(1, 1);
         public VerticalStackLayout Fields { get; } = new() { Spacing = 6 };
         public Dictionary<string, Entry> Intervals { get; } = [];
@@ -70,10 +76,11 @@ public partial class EditorPage : ContentView
         public List<Action>? Updates;
         public FormState? Snapshot;
         public bool Dirty;
+        public ResultLabels? Labels;
     }
 
     // активная форма события тоже входит в лимит
-    private readonly Dictionary<string, FormView> _forms = [];
+    private readonly Dictionary<EditorEntity, FormView> _forms = [];
     private FormView _active = null!;
     private List<Action>? _updates => _active.Updates;
     private bool _updatingForm;
@@ -97,6 +104,7 @@ public partial class EditorPage : ContentView
     {
         _active = null!;
         _forms.Clear();
+        _termLabels = null;
         Selectors.Children.Clear();
         Parameters.Children.Clear();
         _target = null!;
@@ -106,17 +114,17 @@ public partial class EditorPage : ContentView
     private bool CanBindFields()
     {
         var state = _vm.State;
-        if (state.Entity is not (Lesson or Personal or Alarm)) return false;
+        if (state.Entity is not (EditorEntity.LESSON or EditorEntity.PERSONAL or EditorEntity.ALARM)) return false;
         if (!state.Single) return false;
-        if (state.Get("Изменить", "Все") != "Все") return false;
-        if (state.Get("Действие", "Отменить один раз") != "Отменить один раз") return false;
-        if (state.Entity == Lesson && state.Get("Пары", "Одна") != "Одна") return false;
-        if (state.Get("section/Паузы") == "1") return false;
-        if (state.Get("section/Исключения") == "1") return false;
-        if (state.Get("section/Периодичность") == "1") return false;
-        if (state.Entity == Alarm && (state.Get("section/Сигнал") == "1" ||
-            state.Get("section/Повтор сигнала") == "1" || state.Get("section/Отключение") == "1" ||
-            state.Get("section/Расчёт по анкете") == "1")) return false;
+        if (state.Get(Key.Edit, Opt.All) != Opt.All) return false;
+        if (state.Get(Key.Action, Opt.CancelOnce) != Opt.CancelOnce) return false;
+        if (state.Entity == EditorEntity.LESSON && state.Get(Key.Pairs, Opt.Single) != Opt.Single) return false;
+        if (state.Get(Key.Section + Key.Pauses) == "1") return false;
+        if (state.Get(Key.Section + Key.Exceptions) == "1") return false;
+        if (state.Get(Key.Section + Key.Recurrence) == "1") return false;
+        if (state.Entity == EditorEntity.ALARM && (state.Get(Key.Section + Key.Signal) == "1" ||
+            state.Get(Key.Section + Key.RepeatSignal) == "1" || state.Get(Key.Section + Key.Dismiss) == "1" ||
+            state.Get(Key.Section + Key.ProfileCalculation) == "1")) return false;
         return true;
     }
 
@@ -128,25 +136,25 @@ public partial class EditorPage : ContentView
         if (view.Updates == null || !CanBindFields()) return false;
         var state = _vm.State;
         var old = form.Values;
-        if (state.Entity == Lesson)
+        if (state.Entity == EditorEntity.LESSON)
         {
-            if (old.Get("Кто", "Группа") != state.Get("Кто", "Группа")) return false;
+            if (old.Get(Key.Role, Opt.Group) != state.Get(Key.Role, Opt.Group)) return false;
             if (MultilineSource(form.Request) != MultilineSource(_vm.Request)) return false;
         }
         if (state.Deleting) return true;
-        if (state.Entity is (Personal or Alarm) &&
-            old.Get("Событие", "Однокр.") != state.Get("Событие", "Однокр.")) return false;
-        if (state.Entity != Alarm) return true;
-        string kind = state.Get("Тип", Kinds[0]);
-        if (kind != old.Get("Тип", Kinds[0]) ||
-            (old.Get("mode") is "wake_up" or "homework") != (AlarmTypes.Length == Kinds.Length))
+        if (state.Entity is (EditorEntity.PERSONAL or EditorEntity.ALARM) &&
+            old.Get(Key.Event, Opt.Once) != state.Get(Key.Event, Opt.Once)) return false;
+        if (state.Entity != EditorEntity.ALARM) return true;
+        string kind = state.Get(Key.Type, Opt.Standalone);
+        if (kind != old.Get(Key.Type, Opt.Standalone) ||
+            (AlarmModeCodes.Parse(old.Get(Col.Mode)) is AlarmMode.WAKE_UP or AlarmMode.HOMEWORK) != (AlarmTypes.Length == Kinds.Length))
             return false;
-        if (kind == Kinds[1])
+        if (kind == Opt.Event)
         {
-            if (old.Get("К чему", Lesson) != state.Get("К чему", Lesson)) return false;
-            if ((old.Get("Момент", "До") == "В") != (state.Get("Момент", "До") == "В")) return false;
+            if (old.Get(Key.AnchorKind, Opt.Lesson) != state.Get(Key.AnchorKind, Opt.Lesson)) return false;
+            if ((old.Get(Key.Moment, Opt.Before) == Opt.At) != (state.Get(Key.Moment, Opt.Before) == Opt.At)) return false;
         }
-        if (kind == Kinds[2] && old.Get("Расчёт", "По анкете") != state.Get("Расчёт", "По анкете"))
+        if (kind == Opt.FirstLesson && old.Get(Key.Calculation, Opt.ProfileOffset) != state.Get(Key.Calculation, Opt.ProfileOffset))
             return false;
         return true;
     }
@@ -162,7 +170,7 @@ public partial class EditorPage : ContentView
                 !old.Groups.SequenceEqual(lesson.Groups) || !old.Teachers.SequenceEqual(lesson.Teachers))
                 return false;
         }
-        var values = _vm.Data.Values;
+        var values = _vm.Values;
         return form.Values.Count == values.Count &&
             form.Values.All(pair => values.TryGetValue(pair.Key, out var value) && value == pair.Value);
     }
@@ -170,33 +178,33 @@ public partial class EditorPage : ContentView
     internal void Open(EditorRequest? request)
     {
         Request = request;
-        try { _vm.Data.Reload(); }
+        try { _vm.Reload(); }
         catch (Exception e)
         {
             _initialized = false;
             ClearForms();
             Accept.IsEnabled = false;
-            _ = _page.ShowDialogAsync("Не удалось открыть редактор", e.Message, "ОК");
+            _ = _page.ShowDialogAsync(UiMessages.EditorOpenFailed, ErrorMessages.Describe(e), Common.Ok);
             return;
         }
-        _vm.Open(request, _vm.Data.Own);
+        _vm.Open(request, _vm.Own);
         if (request != null)
         {
-            _vm.State.Set("Неделя", _calendar.EditorWeek(request));
-            _vm.State.Set("Семестр", _calendar.EditorTerm(request.SemesterId));
-            if (request.EventId is int id && !_vm.State.Adding && _vm.Data.Rows(_vm.State.Entity).FirstOrDefault(r => r.Id == id) is { } row)
+            _vm.State.Set(Key.Week, _calendar.EditorWeek(request));
+            _vm.State.Set(Key.Semester, _calendar.EditorTerm(request.SemesterId));
+            if (request.EventId is int id && !_vm.State.Adding && _vm.Find(id) is { } row)
             {
-                _vm.Data.SelectRow(row);
+                _vm.SelectRow(row);
                 _vm.Attach(request);
-                _vm.State.Set("occurrence", request.Start.ToString("s"));
-                _vm.State.Set("Повторение", request.Start.ToString("dd.MM.yyyy"));
-                if (_vm.State.Entity == Lesson && request.Owner != null)
+                _vm.State.Set(Col.Occurrence, request.Start.ToString("s"));
+                _vm.State.Set(Key.Occurrence, request.Start.ToString("dd.MM.yyyy"));
+                if (_vm.State.Entity == EditorEntity.LESSON && request.Owner != null)
                 {
-                    _vm.State.Set("Кто", request.IsTeacher ? Teacher : "Группа");
+                    _vm.State.Set(Key.Role, request.IsTeacher ? Opt.Teacher : Opt.Group);
                     _vm.State.Set(_vm.State.OwnerKey, request.Owner.Name);
                 }
             }
-            _vm.State.Set("preview", "1");
+            _vm.State.Set(Key.Preview, "1");
         }
         _initialized = true;
         Render(true, opening: true);
@@ -261,7 +269,7 @@ public partial class EditorPage : ContentView
     }
 
     private void ShowList(View anchor, string[] values, Action<string> select, string selected,
-        bool colors = false, bool literal = false, ImageButton? arrow = null, bool typing = false)
+        bool colors = false, string[]? labels = null, ImageButton? arrow = null, bool typing = false)
     {
         bool toggleOff = !typing && _anchor == anchor && Popup.IsVisible;
         CloseList();
@@ -270,13 +278,15 @@ public partial class EditorPage : ContentView
         _anchor = anchor;
         _openArrow = arrow;
         if (arrow != null) arrow.Rotation = 180;
-        var chosen = selected.Split('|', StringSplitOptions.RemoveEmptyEntries);
+        string[] chosen = selected == "" && labels != null ? [""] : selected.Split('|', StringSplitOptions.RemoveEmptyEntries);
         _selectedRow = Math.Max(0, Array.FindIndex(values,
             item => chosen.Contains(item, StringComparer.OrdinalIgnoreCase)));
         int rows = Math.Clamp((int)((Scroll.Height - anchor.Height - 3) / 37), 1, 4);
         _listHeight = 3 + Math.Min(rows, values.Length) * 37;
-        foreach (string value in values)
+        var selectedFormat = Common.SelectedItem;
+        for (int i = 0; i < values.Length; i++)
         {
+            string value = values[i];
             if (Options.Children.Count > 0)
             {
                 var line = Line(1);
@@ -284,7 +294,7 @@ public partial class EditorPage : ContentView
                 Options.Children.Add(line);
             }
             bool bold = chosen.Contains(value, StringComparer.OrdinalIgnoreCase);
-            var item = Option(literal ? value : Caption(value), () => { CloseList(); select(value); }, bold, 16, list: true);
+            var item = Option(labels?[i] ?? value, () => { CloseList(); select(value); }, bold, 16, list: true, selectedFormat: selectedFormat);
             item.Padding = new Thickness(8, 4);
             item.MinimumHeightRequest = 36;
             item.HeightRequest = 36;
@@ -323,13 +333,13 @@ public partial class EditorPage : ContentView
         CloseList();
         var state = _vm.State;
         ActionChanged?.Invoke(state.Tab);
-        if (_revision != _vm.Data.DataRevision)
+        if (_revision != _vm.DataRevision)
         {
             ClearForms();
-            _revision = _vm.Data.DataRevision;
+            _revision = _vm.DataRevision;
         }
 
-        bool isEvent = state.Entity is Lesson or Personal or Alarm;
+        bool isEvent = state.Entity is EditorEntity.LESSON or EditorEntity.PERSONAL or EditorEntity.ALARM;
         var view = _forms.GetValueOrDefault(state.Entity);
         if (!isEvent && _active?.Entity == state.Entity) view = _active;
         bool switching = view != _active;
@@ -379,10 +389,10 @@ public partial class EditorPage : ContentView
             }
             finally { _updatingForm = false; }
         }
-        if (!same) _active.Snapshot = new(state.Tab, state.Entity, state.Mode, _vm.Request, _vm.Data.Values);
+        if (!same) _active.Snapshot = new(state.Tab, state.Entity, state.Mode, _vm.Request, _vm.Values);
         Confirmation.IsVisible = !_vm.State.Reading;
         Accept.Source = WillDelete ? "action_delete.png" : "action_confirm_small.png";
-        SemanticProperties.SetDescription(Accept, WillDelete ? "Удалить" : "Подтвердить");
+        SemanticProperties.SetDescription(Accept, WillDelete ? Common.Delete : Common.Confirm);
         RefreshPreview();
         Dispatcher.Dispatch(() => _ = Scroll.ScrollToAsync(0, offset, false));
     }
@@ -394,12 +404,30 @@ public partial class EditorPage : ContentView
         Grid.SetColumnSpan(header, 2);
         Selectors.Children.Add(header);
         Parameters.Children.Add(_active.Fields);
-        Add(header, Choice(_vm.State.Entity, "Выберите сущность", (anchor, arrow) =>
-            ShowList(anchor, _vm.State.Entities, value => { _vm.State.Select(_vm.State.Tab, value); Render(true); }, _vm.State.Entity, arrow: arrow),
-            primary: true), 0, 0);
-        Add(header, Choice(_vm.State.Mode, "Выберите режим", (anchor, arrow) =>
-            ShowList(anchor, _vm.State.Modes, value => { if (_vm.State.Mode != value) { DiscardFiles(); _vm.Attach(null); _vm.State.Mode = value; _vm.State.Reset(); } Render(true); }, _vm.State.Mode, arrow: arrow),
-            primary: true), 0, 1);
+        Add(header, Choice(EditorLabels.Entity(_vm.State.Entity), Ui.ChooseEntity, (anchor, arrow) =>
+        {
+            var entities = _vm.State.Entities;
+            ShowList(anchor, Array.ConvertAll(entities, x => x.Code()), code =>
+            {
+                _vm.State.Select(_vm.State.Tab, EditorEntityCodes.Parse(code));
+                Render(true);
+            }, _vm.State.Entity.Code(), labels: Array.ConvertAll(entities, EditorLabels.Entity), arrow: arrow);
+        }, primary: true), 0, 0);
+        Add(header, Choice(EditorLabels.Scope(_vm.State.Mode), Ui.ChooseScope, (anchor, arrow) =>
+        {
+            var modes = _vm.State.Modes;
+            ShowList(anchor, Array.ConvertAll(modes, x => x.Code()), code =>
+            {
+                if (EditorScopeCodes.Parse(code) is { } mode && mode != _vm.State.Mode)
+                {
+                    DiscardFiles();
+                    _vm.Attach(null);
+                    _vm.State.Mode = mode;
+                    _vm.State.Reset();
+                }
+                Render(true);
+            }, _vm.State.Mode.Code(), labels: Array.ConvertAll(modes, EditorLabels.Scope), arrow: arrow);
+        }, primary: true), 0, 1);
         _groupName = null;
         _target = _active.Fields;
         _prefix = "";
@@ -420,15 +448,15 @@ public partial class EditorPage : ContentView
 
     private void SaveDraft()
     {
-        try { _vm.Data.Persist(); }
-        catch (Exception e) { _ = _page.ShowDialogAsync("Не удалось сохранить черновик", e.Message, "ОК"); }
+        try { _vm.Persist(); }
+        catch (Exception e) { _ = _page.ShowDialogAsync(UiMessages.DraftSaveFailed, ErrorMessages.Describe(e), Common.Ok); }
     }
 
     private void DiscardFiles()
     {
-        if (_vm.State.Entity == Tune)
-            foreach (string path in _vm.State.Items("files"))
-                if (!_vm.Data.Rows(Tune).Any(r => r["path"] == path)) MelodyAudio.Remove(path);
+        if (_vm.State.Entity == EditorEntity.TUNE)
+            foreach (string path in _vm.State.Items(Key.Files))
+                if (!_vm.Tunes.Any(r => r[Col.Path] == path)) MelodyAudio.Remove(path);
     }
 
     private void OnCancel(object? sender, EventArgs args)
@@ -447,6 +475,7 @@ public partial class EditorPage : ContentView
         if (!_initialized || _busy || _vm.State.Reading) return;
         _busy = true;
         StopAudio();
+        bool saved = false;
         try
         {
             if (PendingAudio)
@@ -456,40 +485,43 @@ public partial class EditorPage : ContentView
             }
             RefreshPreview();
             if (!Accept.IsEnabled) return;
-            if (WillDelete && !await _page.ShowDialogAsync(DeleteQuestion(), _vm.State.Entity + ". " + CountLabel.Text +
-                "\n" + Warning(), "Удалить", "Отмена")) return;
+            if (WillDelete && !await _page.ShowDialogAsync(DeleteQuestion(), string.Format(UiMessages.ConfirmDeletion,
+                EditorLabels.Name(_vm.State.Entity), CountLabel.Text, Warning()), Common.Delete, Common.Cancel)) return;
             if (!_vm.State.Deleting)
             {
-                foreach (var item in _vm.Data.Plan.SelectMany(_vm.Data.Missing).Distinct())
-                    if (!await _page.ShowDialogAsync("Добавить в справочник?", item.Entity + " / " + item.Name, "Добавить", "Отмена")) return;
-                if ((!_vm.State.Single || _vm.Data.Plan.Count > 1) &&
-                    !await _page.ShowDialogAsync("Подтвердить действие?", Operation.Text, "Да", "Отмена")) return;
+                foreach (var item in _vm.Missing())
+                    if (!await _page.ShowDialogAsync(UiMessages.AddToDirectory, string.Format(UiMessages.DirectoryItem, EditorLabels.Name(item.Entity), item.Name), Common.Add, Common.Cancel)) return;
+                if ((!_vm.State.Single || _vm.Plan.Count > 1) &&
+                    !await _page.ShowDialogAsync(UiMessages.ConfirmAction, Operation.Text, Common.Yes, Common.Cancel)) return;
             }
-            if (_vm.State.Entity == Tune && !_vm.State.Deleting)
-                foreach (var row in _vm.Data.Plan)
-                    if ((_vm.State.Adding || _vm.State.Items("files").Length > 0) &&
-                        (!AudioSelection.Allowed(row["file_name"]) || !AudioSelection.Allowed(row["path"]) ||
-                         !File.Exists(MelodyAudio.Resolve(row["path"]))))
-                        throw new IOException("Выберите поддерживаемый аудиофайл заново.");
-            foreach (string path in _vm.Data.Save()) MelodyAudio.Remove(path);
+            if (_vm.State.Entity == EditorEntity.TUNE && !_vm.State.Deleting)
+                foreach (var row in _vm.Plan)
+                    if ((_vm.State.Adding || _vm.State.Items(Key.Files).Length > 0) &&
+                        (!AudioSelection.Allowed(row[Col.FileName]) || !AudioSelection.Allowed(row[Col.Path]) ||
+                         !File.Exists(MelodyAudio.Resolve(row[Col.Path]))))
+                        throw new AppErrorException(AppErrorCode.CHOOSE_AUDIO_AGAIN);
+            var removed = _vm.Save();
+            saved = true;
+            foreach (string path in removed) MelodyAudio.Remove(path);
             _vm.Attach(null);
             SaveDraft();
             if (Saved != null)
             {
                 try { await Saved(_vm.State.Entity); }
-                catch (Exception e) { await _page.ShowDialogAsync("Сохранено. Не удалось обновить списки", e.Message, "ОК"); }
+                catch (Exception e) { await _page.ShowDialogAsync(UiMessages.SavedRefreshListsFailed, ErrorMessages.Describe(e), Common.Ok); }
             }
-            _vm.Data.Reload();
+            _vm.Reload();
             Render(true);
         }
         catch (Exception ex)
         {
-            await _page.ShowDialogAsync("Редактор", ex.Message, "ОК");
-            try { _vm.Data.Reload(); Render(); }
+            await _page.ShowDialogAsync(saved ? UiMessages.SavedRefreshListsFailed : Common.EditorTitle,
+                ErrorMessages.Describe(ex), Common.Ok);
+            try { _vm.Reload(); Render(); }
             catch (Exception error)
             {
                 Accept.IsEnabled = false;
-                await _page.ShowDialogAsync("Не удалось обновить данные", error.Message, "ОК");
+                await _page.ShowDialogAsync(UiMessages.RefreshFailed, ErrorMessages.Describe(error), Common.Ok);
             }
         }
         finally { _busy = false; }
@@ -499,13 +531,13 @@ public partial class EditorPage : ContentView
     private void Put(View view) => _target.Children.Add(view);
     private void Change(string key, string value)
     {
-        if (key is "Запись" or "Загрузка" && !_vm.State.Adding && _vm.State.Single)
+        if (key is Key.Record or Key.Download && !_vm.State.Adding && _vm.State.Single)
         {
-            if (_vm.Data.Rows(_vm.State.Entity).FirstOrDefault(r => r["label"] == value) is not { } row) return;
+            if (_vm.Find(value) is not { } row) return;
             DiscardFiles();
-            _vm.Data.SelectRow(row);
+            _vm.SelectRow(row);
             _vm.Attach(null);
-            Render(opening: _vm.State.Entity is Lesson or Personal or Alarm);
+            Render(opening: _vm.State.Entity is EditorEntity.LESSON or EditorEntity.PERSONAL or EditorEntity.ALARM);
             return;
         }
         _vm.State.Set(key, value);
@@ -514,23 +546,23 @@ public partial class EditorPage : ContentView
 
     private void Fold(string title, string summary, Action body, bool expanded = false)
     {
-        string key = _prefix + "section/" + title;
+        string key = _prefix + Key.Section + title;
         bool open = _vm.State.Get(key, expanded ? "1" : "0") == "1";
-        Put(Section(title, summary, open, () => Change(key, open ? "0" : "1"), out var info));
+        Put(Section(EditorLabels.Field(title), summary, open, () => Change(key, open ? "0" : "1"), out var info));
         if (info != null && !open) _updates?.Add(() =>
         {
-            static string Count(int n) => n == 0 ? "Нет" : n.ToString();
+            static string Count(int n) => n == 0 ? Ui.NoneSummary : n.ToString();
             var state = _vm.State;
             string text = title switch
             {
-                "Периодичность" => state.Get("Частота", Frequencies[1]),
-                "Паузы" or "Исключения" => Count(state.Items(title).Length),
-                "Сигнал" => state.Get("Звук", "Вкл.") == "Вкл." ? _vm.Data.TuneLabel : "Без звука",
-                "Повтор сигнала" => state.Get("Повтор", "Выкл."),
-                "Отключение" => state.Get("Мини-игра", "Выкл.") == "Вкл." ? "Мини-игра" : "Обычное",
+                Key.Recurrence => EditorLabels.Summary(state.Get(Key.Frequency, Frequencies[1])),
+                Key.Pauses or Key.Exceptions => Count(state.Items(title).Length),
+                Key.Signal => state.Get(Key.Sound, Opt.On) == Opt.On ? TuneLabel(true) : Ui.Muted,
+                Key.RepeatSignal => EditorLabels.Summary(state.Get(Key.Repeat, Opt.Off)),
+                Key.Dismiss => state.Get(Key.MiniGame, Opt.Off) == Opt.On ? Ui.MiniGameSummary : Ui.Normal,
                 _ => summary
             };
-            info.Text = Caption(text);
+            if (info.Text != text) info.Text = text;
         });
         if (open) body();
     }
@@ -539,26 +571,30 @@ public partial class EditorPage : ContentView
     {
         initial ??= values.FirstOrDefault() ?? "";
         string value = Read(title, initial);
-        Put(Row(label ?? title, ChoiceField(title, values, value,
-            hint ?? "Выберите " + (label ?? title).ToLowerInvariant(), initial)));
+        Put(Row(EditorLabels.Field(label ?? title), ChoiceField(title, values, value,
+            hint ?? EditorLabels.Hint(label ?? title), initial)));
         return value;
     }
 
     private View ChoiceField(string title, string[] values, string value, string hint, string initial = "")
     {
         string key = _prefix + title;
-        var field = Choice(value, hint, (anchor, arrow) =>
+        bool filter = _prefix == Key.Filter;
+        string Display(string item) => title == Key.Semester ? TermLabels.GetValueOrDefault(item, item) :
+            EditorLabels.Choice(title, item, _vm.State.Entity, filter);
+        var field = Choice(Display(value), hint, (anchor, arrow) =>
         {
             string[] options = value.Length > 0 && !values.Contains(value, StringComparer.OrdinalIgnoreCase)
                 ? [value, .. values] : values;
-            ShowList(anchor, options, item => Change(key, item), value, options.Contains(Types[0]), arrow: arrow);
+            ShowList(anchor, options, item => Change(key, item), value, options.Contains(Types[0]),
+                labels: Array.ConvertAll(options, Display), arrow: arrow);
         }, out var label);
         _updates?.Add(() =>
         {
             string next = _vm.State.Get(key, initial);
             if (next == value) return;
             value = next;
-            label.Text = value == "" ? Hint(hint) : Caption(value);
+            label.Text = value == "" ? hint : Display(value);
             label.SetDynamicResource(Label.TextColorProperty, value == "" ? "UiHint" : "UiForeground");
         });
         return field;
@@ -569,34 +605,37 @@ public partial class EditorPage : ContentView
         string key = _prefix + title;
         string selected = _vm.State.Get(key, initial ?? values.FirstOrDefault() ?? "");
         List<Button>? buttons = _updates != null ? [] : null;
-        var segments = Segments(values, v => v == selected, v => Change(key, v), buttons: buttons);
+        var labels = Array.ConvertAll(values, EditorLabels.Summary);
+        var segments = Segments(values, v => v == selected, v => Change(key, v), buttons: buttons, labels: labels);
         if (buttons != null) _updates?.Add(() =>
         {
             string next = _vm.State.Get(key, initial ?? values.FirstOrDefault() ?? "");
             if (next == selected) return;
             selected = next;
-            for (int i = 0; i < buttons.Count; i++) SetOption(buttons[i], values[i], selected == values[i]);
+            var selectedFormat = Common.SelectedItem;
+            for (int i = 0; i < buttons.Count; i++)
+                SetOption(buttons[i], labels[i], selected == values[i], selectedFormat: selectedFormat);
         });
-        SemanticProperties.SetHint(segments, "выберите вариант. " + title);
-        Put(Row(title, segments));
+        var caption = EditorLabels.Field(title);
+        SemanticProperties.SetHint(segments, string.Format(Common.ChooseOption, caption));
+        Put(Row(caption, segments));
         return selected;
     }
 
-    private bool Toggle(string title, bool on = false) => Switches(title, ["Вкл.", "Выкл."], on ? "Вкл." : "Выкл.") == "Вкл.";
+    private bool Toggle(string title, bool on = false) => Switches(title, [Opt.On, Opt.Off], on ? Opt.On : Opt.Off) == Opt.On;
 
     private void Write(string title, string hint, string value = "", bool multiline = false)
     {
-        hint = Hint(hint);
         string key = _prefix + title;
         var source = _active;
         if (multiline)
         {
-            var editor = new Editor { Text = _vm.State.Get(key, value), Placeholder = hint, MinimumHeightRequest = 76,
+            var editor = new Microsoft.Maui.Controls.Editor { Text = _vm.State.Get(key, value), Placeholder = hint, MinimumHeightRequest = 76,
                 FontSize = 17, Margin = 0, AutoSize = EditorAutoSizeOption.TextChanges,
                 BackgroundColor = Colors.Transparent };
-            editor.SetDynamicResource(Editor.TextColorProperty, "UiForeground");
-            editor.SetDynamicResource(Editor.PlaceholderColorProperty, "UiHint");
-            editor.SetDynamicResource(Editor.FontFamilyProperty, "UiFont");
+            editor.SetDynamicResource(Microsoft.Maui.Controls.Editor.TextColorProperty, "UiForeground");
+            editor.SetDynamicResource(Microsoft.Maui.Controls.Editor.PlaceholderColorProperty, "UiHint");
+            editor.SetDynamicResource(Microsoft.Maui.Controls.Editor.FontFamilyProperty, "UiFont");
             _updates?.Add(() => editor.Text = _vm.State.Get(key, value));
             editor.TextChanged += (_, e) =>
             {
@@ -605,7 +644,7 @@ public partial class EditorPage : ContentView
                 RefreshPreview();
             };
             SemanticProperties.SetHint(editor, hint);
-            Put(Row(title, Underlined(editor), wide: true));
+            Put(Row(EditorLabels.Field(title), Underlined(editor), wide: true));
             return;
         }
         var input = Input(hint, 17);
@@ -616,23 +655,23 @@ public partial class EditorPage : ContentView
         {
             if (_updatingInterval || !Edited(source)) return;
             _vm.State.Set(key, e.NewTextValue ?? "");
-            if (_vm.State.Entity == Personal && _vm.State.Single && key is ("Начало" or "Конец" or "Длительность"))
+            if (_vm.State.Entity == EditorEntity.PERSONAL && _vm.State.Single && key is (Key.Start or Key.End or Key.Duration))
                 SyncInterval(key);
             if (_groupName != null) _groupName.Text = GroupName();
             RefreshPreview();
         };
-        Put(Row(title, Field(input)));
+        Put(Row(EditorLabels.Field(title), Field(input)));
     }
 
     private void Search(string title, string[] choices, string hint, bool multiple = false, string? storage = null)
     {
-        hint = Hint(hint);
         var source = _active;
         string key = _prefix + (storage ?? title);
         var input = Input(hint, 17);
         SemanticProperties.SetHint(input, hint);
-        input.Text = _vm.State.Get(multiple ? key + "/query" : key);
-        var arrow = Icon("action_dropdown.png", "Выбрать. " + title, 36, 8);
+        input.Text = _vm.State.Get(multiple ? key + Key.Query : key);
+        string caption = EditorLabels.Field(title);
+        var arrow = Icon("action_dropdown.png", string.Format(Common.ChooseField, caption), 36, 8);
         var field = Field(TextFieldGrid(input, arrow, 2));
         var selected = _vm.State.Items(key);
         void Choose(string value)
@@ -640,19 +679,19 @@ public partial class EditorPage : ContentView
             if (string.IsNullOrWhiteSpace(value)) return;
             if (multiple)
             {
-                _vm.State.Set(key + "/query", "");
+                _vm.State.Set(key + Key.Query, "");
                 value = string.Join("|", selected.Append(value.Trim().Replace("|", "")).Distinct(StringComparer.OrdinalIgnoreCase));
             }
             Change(key, value);
         }
         void Suggest(string[] values, bool typing = false) => ShowList(field, values, Choose, _vm.State.Get(key),
-            colors: choices == Types, literal: true, arrow: arrow, typing: typing);
+            colors: choices == Types, arrow: arrow, typing: typing);
         input.TextChanged += (_, e) =>
         {
             if (!Edited(source)) return;
             string query = e.NewTextValue ?? "";
-            _vm.State.Set(multiple ? key + "/query" : key, query);
-            if (key == "Запись") _vm.State.Set("id", "");
+            _vm.State.Set(multiple ? key + Key.Query : key, query);
+            if (key == Key.Record) _vm.State.Set(Col.Id, "");
             if (!multiple) RefreshPreview();
             if (query.Length == 0) { CloseList(); return; }
             Suggest(choices.Where(v => v.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray(), typing: true);
@@ -663,13 +702,13 @@ public partial class EditorPage : ContentView
             var options = _vm.State.Items(key).Where(item => !choices.Contains(item, StringComparer.OrdinalIgnoreCase));
             Suggest(choices.Concat(options).ToArray());
         };
-        var container = Row(title, field);
+        var container = Row(caption, field);
         if (!multiple)
         {
             Put(container);
             _updates?.Add(() =>
             {
-                if (key == "Запись") choices = Records();
+                if (key == Key.Record) choices = _vm.Records();
                 input.Text = _vm.State.Get(key);
             });
             return;
@@ -677,6 +716,7 @@ public partial class EditorPage : ContentView
 
         var stack = new VerticalStackLayout { Spacing = 4 };
         var items = new List<(Label Label, ImageButton Remove)>();
+        string removeHint = Common.RemoveListItem;
         void ShowSelected()
         {
             while (items.Count > selected.Length)
@@ -692,7 +732,7 @@ public partial class EditorPage : ContentView
                 label.Margin = new Thickness(8, 0);
                 label.MinimumHeightRequest = 42;
                 label.VerticalTextAlignment = TextAlignment.Center;
-                var remove = Icon("action_delete.png", "Удалить из списка " + item, 44, 10);
+                var remove = Icon("action_delete.png", string.Format(removeHint, item), 44, 10);
                 remove.VerticalOptions = LayoutOptions.Center;
                 remove.Clicked += (_, _) =>
                 {
@@ -710,7 +750,7 @@ public partial class EditorPage : ContentView
             {
                 if (items[i].Label.Text == selected[i]) continue;
                 items[i].Label.Text = selected[i];
-                SemanticProperties.SetDescription(items[i].Remove, "Удалить из списка " + selected[i]);
+                SemanticProperties.SetDescription(items[i].Remove, string.Format(removeHint, selected[i]));
             }
             if (items.Count > 0 && stack.Parent == null) AttachDetails(container, stack);
             if (stack.Parent != null)
@@ -723,7 +763,7 @@ public partial class EditorPage : ContentView
         Put(container);
         _updates?.Add(() =>
         {
-            input.Text = _vm.State.Get(key + "/query");
+            input.Text = _vm.State.Get(key + Key.Query);
             selected = _vm.State.Items(key);
             ShowSelected();
         });
@@ -732,17 +772,20 @@ public partial class EditorPage : ContentView
     private static bool ParseDate(string value, out DateTime date) =>
         DateTime.TryParseExact(value, "dd.MM.yyyy", Russian, DateTimeStyles.None, out date);
 
-    private View Temporal(string title, bool date, string initial = "", string? duration = null)
+    private enum DurationFormat { HOURS_MINUTES, MINUTES_SECONDS }
+
+    private View Temporal(string title, bool date, string initial = "", DurationFormat? duration = null)
     {
         string key = _prefix + title;
         var source = _active;
-        string hint = Hint(date ? "ДД.ММ.ГГГГ" : duration ?? "ЧЧ:ММ");
+        string hint = date ? Common.DateHint :
+            duration == DurationFormat.MINUTES_SECONDS ? Common.MinutesSecondsHint : Common.HoursMinutesHint;
         var input = Input(hint, 17);
         input.Text = _vm.State.Get(key, initial);
         _updates?.Add(() => input.Text = _vm.State.Get(key, initial));
-        if (_vm.State.Entity == Personal && _vm.State.Single) _intervalInputs[key] = input;
+        if (_vm.State.Entity == EditorEntity.PERSONAL && _vm.State.Single) _intervalInputs[key] = input;
         SemanticProperties.SetHint(input, hint);
-        var button = Icon(date ? "action_calendar.png" : "action_clock.png", "Выбрать. " + title, 36, 7);
+        var button = Icon(date ? "action_calendar.png" : "action_clock.png", string.Format(Common.ChooseField, EditorLabels.Field(title)), 36, 7);
         var grid = TextFieldGrid(input, button);
         var day = Text("", 13);
         if (date)
@@ -760,7 +803,7 @@ public partial class EditorPage : ContentView
                 picker.IsOpen = true;
             };
             void ShowDay() => day.Text = ParseDate(input.Text ?? "", out var value) ? value.ToString("dddd", Russian) :
-                input.Text?.Length == 10 ? "Проверьте дату" : "";
+                input.Text?.Length == 10 ? UiMessages.CheckDate : "";
             ShowDay();
             input.TextChanged += (_, _) => ShowDay();
         }
@@ -769,7 +812,7 @@ public partial class EditorPage : ContentView
         {
             if (_updatingInterval || !Edited(source)) return;
             _vm.State.Set(key, e.NewTextValue ?? "");
-            if (_vm.State.Entity == Personal && _vm.State.Single && key is ("Начало" or "Конец" or "Длительность"))
+            if (_vm.State.Entity == EditorEntity.PERSONAL && _vm.State.Single && key is (Key.Start or Key.End or Key.Duration))
                 SyncInterval(key);
             if (_groupName != null) _groupName.Text = GroupName();
             RefreshPreview();
@@ -780,18 +823,17 @@ public partial class EditorPage : ContentView
         return stack;
     }
 
-    private void DateField(string title = "Дата", string initial = "") => Put(Row(title, Temporal(title, true, initial)));
-    private void TimeField(string title, string initial = "") => Put(Row(title, Temporal(title, false, initial)));
+    private void DateField(string title = Key.Date, string initial = "") => Put(Row(EditorLabels.Field(title), Temporal(title, true, initial)));
+    private void TimeField(string title, string initial = "") => Put(Row(EditorLabels.Field(title), Temporal(title, false, initial)));
 
-    private void DurationField(string title, string format, string initial = "")
-        => Put(Row(title, Temporal(title, false, initial, format)));
+    private void DurationField(string title, DurationFormat format, string initial = "")
+        => Put(Row(EditorLabels.Field(title), Temporal(title, false, initial, format)));
 
-    private void Interval(string from, string to, string start = "", string end = "", string? duration = null)
-        => Put(BoundsRow(from, Temporal(from, false, start, duration), to, Temporal(to, false, end, duration)));
+    private void Interval(string from, string to, string start = "", string end = "", DurationFormat? duration = null)
+        => Put(BoundsRow(EditorLabels.Field(from), Temporal(from, false, start, duration), EditorLabels.Field(to), Temporal(to, false, end, duration)));
 
     private View ScoreField(string title, string hint)
     {
-        hint = Hint(hint);
         string key = _prefix + title;
         var entry = Input(hint, 17);
         entry.Keyboard = Keyboard.Numeric;
@@ -807,13 +849,13 @@ public partial class EditorPage : ContentView
         return Field(entry);
     }
 
-    private async Task ChooseTimeAsync(Entry input, View icon, string? format, bool positive = false)
+    private async Task ChooseTimeAsync(Entry input, View icon, DurationFormat? format, bool positive = false)
     {
         CloseList();
         input.Unfocus();
         string text = input.Text?.Trim() ?? "";
-        bool seconds = format == "ММ:СС";
-        bool fullDay = format == "ЧЧ:ММ" && text == "24:00";
+        bool seconds = format == DurationFormat.MINUTES_SECONDS;
+        bool fullDay = format == DurationFormat.HOURS_MINUTES && text == "24:00";
 
         // в полях ММ:СС две позиции штатного пикера означают минуты и секунды
         var parts = text.Split(':');

@@ -1,6 +1,8 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using ISPU_Alarm.AppCore.DomainModel;
 using ISPU_Alarm.DAL.PersistenceModel;
 using Microsoft.EntityFrameworkCore;
+using ISPU_Alarm.AppCore.Enums;
 
 namespace ISPU_Alarm.DAL;
 
@@ -40,7 +42,7 @@ public class IspuAlarmContext : DbContext
         "lesson" => EventKind.LESSON,
         "personal" => EventKind.PERSONAL,
         "alarm" => EventKind.ALARM,
-        _ => throw new InvalidDataException($"Неизвестный тип события {value}.")
+        _ => throw new AppErrorException(AppErrorCode.UNKNOWN_EVENT_KIND, value)
     };
 
     protected override void OnModelCreating(ModelBuilder mb)

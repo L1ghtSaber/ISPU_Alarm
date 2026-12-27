@@ -1,8 +1,12 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
+using Key = ISPU_Alarm.AppCore.Interfaces.DTO.EditorFieldKeys;
+using Col = ISPU_Alarm.AppCore.Interfaces.DTO.EditorRowKeys;
+using Opt = ISPU_Alarm.AppCore.Interfaces.DTO.EditorOptionCodes;
+using ISPU_Alarm.AppCore.Enums;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
-using ISPU_Alarm.AppCore.Interfaces.Repository;
-using ISPU_Alarm.AppCore.Interfaces.Services;
-
 using System.Text.RegularExpressions;
+using ISPU_Alarm.AppCore.Helpers;
+using static ISPU_Alarm.AppCore.Helpers.EditorFormats;
 
 namespace ISPU_Alarm.BLL.Services;
 
@@ -10,209 +14,234 @@ internal sealed partial class EditorService
 {
     public List<string> Save()
     {
-        if (Reading || Plan.Count == 0) throw new InvalidOperationException("Нет записей для сохранения.");
+        if (_state.Reading || Plan.Count == 0) throw new AppErrorException(AppErrorCode.NO_RECORDS_TO_SAVE);
         List<string> remove = [];
         db.Transaction(() =>
         {
             foreach (var row in Plan)
             {
-                if (Entity == Tune && !Adding)
+                if (_state.Entity == EditorEntity.TUNE && !_state.Adding)
                 {
-                    string path = Rows(Tune).Single(r => r.Id == row.Id)["path"];
-                    if (Deleting || path != row["path"]) remove.Add(path);
+                    string path = Rows(EditorEntity.TUNE).Single(r => r.Id == row.Id)[Col.Path];
+                    if (_state.Deleting || path != row[Col.Path]) remove.Add(path);
                 }
-                if (Changing && Entity == Alarm && !Single && Get(Tune + " / действие") == "Задать" &&
-                    new[] { "Название", "Время", "Активность", "Звук", "Вибрация", "Мини-игра", "Повтор сигнала" }
-                        .All(key => Get(key + " / действие", "Не менять") == "Не менять"))
+                if (_state.Changing && _state.Entity == EditorEntity.ALARM && !_state.Single && _state.Get(Key.Tune + Key.ActionSuffix) == Opt.Set &&
+                    new[] { Key.Title, Key.Time, Key.Activity, Key.Sound, Key.Vibration, Key.MiniGame, Key.RepeatSignal }
+                        .All(key => _state.Get(key + Key.ActionSuffix, Opt.Keep) == Opt.Keep))
                 {
-                    db.SetMelody(row.Id, row.Number("melody_id") == 0 ? null : row.Number("melody_id"));
+                    db.SetMelody(row.Id, row.Number(Col.MelodyId) == 0 ? null : row.Number(Col.MelodyId));
                     continue;
                 }
-                if (Deleting)
+                if (_state.Deleting)
                 {
-                    if (Single && Entity is Lesson or Personal or Alarm && Get("Действие") != "Удалить все")
+                    if (_state.Single && _state.Entity is EditorEntity.LESSON or EditorEntity.PERSONAL or EditorEntity.ALARM && _state.Get(Key.Action) != Opt.DeleteAll)
                     {
-                        if (Get("Действие") == "Пауза на период") Pause(row.Id, Values, "");
-                        else Exception(row.Id, Original(row, Get("Повторение", Today)), null);
+                        if (_state.Get(Key.Action) == Opt.Pause) Pause(row.Id, Values, "");
+                        else Exception(row.Id, Original(row, _state.Get(Key.Occurrence, Today)), null);
                     }
                     else Delete(row.Id);
                     continue;
                 }
-                int id = Adding ? 0 : row.Id;
-                switch (Entity)
+                int id = _state.Adding ? 0 : row.Id;
+                switch (_state.Entity)
                 {
-                    case Tune:
-                        string title = Required(row.Get("Название"), "Название");
-                        if (id == 0) db.AddMelody(title, row["file_name"], row["path"]);
-                        else db.ChangeMelody(title, row["file_name"], row["path"], id);
+                    case EditorEntity.TUNE:
+                        string title = Required(row.Get(Key.Title), Key.Title);
+                        if (id == 0) db.AddMelody(title, row[Col.FileName], row[Col.Path]);
+                        else db.ChangeMelody(title, row[Col.FileName], row[Col.Path], id);
                         break;
-                    case Group:
-                        string group = Required(row.Get("Группа"), "Группа");
-                        string? sub = row.Get("Вид") == "Подгруппа" ? Required(row.Get("Подгруппа"), "Подгруппа") : null;
-                        Unit(id, row.Get("Курс", "1"), group, sub);
+                    case EditorEntity.GROUP:
+                        string group = Required(row.Get(Key.Group), Key.Group);
+                        string? sub = row.Get(Key.UnitKind) == Opt.Subgroup ? Required(row.Get(Key.Subgroup), Key.Subgroup) : null;
+                        Unit(id, row.Get(Key.Course, "1"), group, sub);
                         break;
-                    case Teacher or Room or Subject:
-                        string key = Entity == Teacher ? "ФИО" : "Название";
+                    case EditorEntity.TEACHER or EditorEntity.ROOM or EditorEntity.SUBJECT:
+                        string key = _state.Entity == EditorEntity.TEACHER ? Key.FullName : Key.Title;
                         string name = Required(row.Get(key), key);
-                        if (id == 0) db.AddName(Entity, name);
-                        else db.ChangeName(Entity, name, id);
+                        if (id == 0) db.AddName(_state.Entity, name);
+                        else db.ChangeName(_state.Entity, name, id);
                         break;
-                    case Sleep or Homework: SaveDiary(row, id); break;
+                    case EditorEntity.SLEEP or EditorEntity.HOMEWORK: SaveDiary(row, id); break;
                     default:
-                        if (Changing && Single && Get("Изменить") == "Один раз")
+                        if (_state.Changing && _state.Single && _state.Get(Key.Edit) == Opt.OneOccurrence)
                         {
-                            var date = Get("Повторение", Today);
-                            string original = Original(Rows(Entity).Single(r => r.Id == id), date);
-                            row["Дата"] = date;
-                            row["Событие"] = "Однокр.";
-                            if (Entity == Alarm) row["Тип"] = Kinds[0];
+                            var date = _state.Get(Key.Occurrence, Today);
+                            string original = Original(Rows(_state.Entity).Single(r => r.Id == id), date);
+                            row[Key.Date] = date;
+                            row[Key.Event] = Opt.Once;
+                            if (_state.Entity == EditorEntity.ALARM) row[Key.Type] = Opt.Standalone;
                             Exception(id, original, SaveEvent(row, 0, true));
                         }
                         else SaveEvent(row, id, false);
                         break;
                 }
             }
-            db.ClearDraft(Tab, Entity);
+            db.ClearDraft(_state.Tab, _state.Entity);
         }, check: true);
-        Reset();
+        _state.Reset();
         return remove;
     }
 
     private void Delete(int id)
     {
-        if (Entity is Lesson or Personal or Alarm)
+        if (_state.Entity is EditorEntity.LESSON or EditorEntity.PERSONAL or EditorEntity.ALARM)
         {
             var replacements = db.Replacements(id);
             foreach (var r in replacements) db.DeleteEvent(r.Id);
         }
-        db.DeleteRecord(Entity, id);
+        db.DeleteRecord(_state.Entity, id);
     }
 
     private void SaveDiary(EditorRow r, int id)
     {
-        bool sleep = Entity == Sleep;
-        var date = Date(Single ? r.Get(sleep ? "Дата пробуждения" : "Дата начала", Today) : r["Дата"]);
+        bool sleep = _state.Entity == EditorEntity.SLEEP;
+        var date = Date(_state.Single ? r.Get(sleep ? Key.WakeDate : Key.StartDate, Today) : r[Key.Date]);
         string? a = null, b = null;
         int duration;
-        if (r.Get("Способ") == "Интервал")
+        if (r.Get(Key.Method) == Opt.Interval)
         {
-            string first = Single || Adding ? r.Get(sleep ? "Заснул(а)" : "Начал(а)", sleep ? "23:30" : "17:00") : r["Начало"];
-            string last = Single || Adding ? r.Get(sleep ? "Проснулся(-ась)" : "Закончил(а)", sleep ? "06:00" : "18:00") : r["Конец"];
+            string first = _state.Single || _state.Adding ? r.Get(sleep ? Key.FellAsleep : Key.Started, sleep ? "23:30" : "17:00") : r[Key.Start];
+            string last = _state.Single || _state.Adding ? r.Get(sleep ? Key.Woke : Key.Finished, sleep ? "06:00" : "18:00") : r[Key.End];
             duration = Duration(first, last);
             var start = sleep ? date.AddMinutes(Minutes(last) - duration) : date.AddMinutes(Minutes(first));
             a = Stamp(start);
             b = Stamp(start.AddMinutes(duration));
         }
-        else duration = Minutes(r.Get("Длительность", sleep ? "06:30" : "01:00"), 1440);
-        foreach (string old in r.List("replace")) db.DeleteRecord(Entity, int.Parse(old));
-        if (id == 0) db.AddDiary(Entity, Iso(date), a, b, duration);
-        else db.ChangeDiary(Entity, Iso(date), a, b, duration, id);
+        else duration = Minutes(r.Get(Key.Duration, sleep ? "06:30" : "01:00"), 1440);
+        foreach (string old in r.List(Col.Replace)) db.DeleteRecord(_state.Entity, int.Parse(old));
+        if (id == 0) db.AddDiary(_state.Entity, Iso(date), a, b, duration);
+        else db.ChangeDiary(_state.Entity, Iso(date), a, b, duration, id);
     }
 
     private int SaveEvent(EditorRow r, int id, bool replacement)
     {
-        string title = Entity == Lesson ? r.Get("Предмет") : Required(r.Get("Название", Entity == Alarm ? "будильник" : ""), "Название");
-        bool enabled = r.Get(Entity == Alarm ? "Включён" : "Активность", "Вкл.") == "Вкл.";
+        string title = _state.Entity == EditorEntity.LESSON ? r.Get(Key.Subject) : Required(r.Get(Key.Title, _state.Entity == EditorEntity.ALARM ? DefaultAlarmTitle : ""), Key.Title);
+        bool enabled = r.Get(_state.Entity == EditorEntity.ALARM ? Key.Enabled : Key.Activity, Opt.On) == Opt.On;
         if (id == 0)
         {
-            db.AddEvent(Entity == Lesson ? "lesson" : Entity == Personal ? "personal" : "alarm", title, r.Get("Описание"), enabled);
+            db.AddEvent(_state.Entity == EditorEntity.LESSON ? "lesson" : _state.Entity == EditorEntity.PERSONAL ? "personal" : "alarm", title, r.Get(Key.Description), enabled);
             id = (int)db.LastId();
         }
         else
         {
-            if (Entity == Alarm && r.Get("lost_anchor") == "1")
+            if (_state.Entity == EditorEntity.ALARM && r.Get(Col.LostAnchor) == "1")
                 db.ResetAnchor(id);
-            db.ChangeEvent(title, r.Get("Описание"), enabled, id);
+            db.ChangeEvent(title, r.Get(Key.Description), enabled, id);
         }
-        if (Entity == Lesson) SaveLesson(r, id, replacement);
+        if (_state.Entity == EditorEntity.LESSON) SaveLesson(r, id, replacement);
         else
         {
             db.DeleteTiming(id);
-            if (Entity == Personal || SaveAlarm(r, id)) SaveTiming(r, id);
+            if (_state.Entity == EditorEntity.PERSONAL || SaveAlarm(r, id)) SaveTiming(r, id);
         }
-        if (!replacement && (Single || Adding)) SavePeriods(id, r);
+        if (!replacement && (_state.Single || _state.Adding)) SavePeriods(id, r);
         return id;
+    }
+    
+    private SemesterDto SemesterForSave(string name)
+    {
+        if (name is not ("" or Opt.Current))
+            return Semester(name)
+                   ?? throw new AppErrorException(AppErrorCode.SELECT_SEMESTER);
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var (year, term) = SemesterCalendar.Identify(today);
+
+        var period = SemesterCalendar.Describe(
+            new() { StartYear = year, Term = term }, today);
+
+        if (!period.CanDownload)
+            throw new AppErrorException(AppErrorCode.NO_CURRENT_SEMESTER);
+
+        var existing = _terms.FirstOrDefault(t =>
+            t.StartYear == year && t.Term == term);
+
+        if (existing != null) return existing;
+
+        return period with { Id = db.GetOrCreateSemester(year, term) };
     }
 
     private bool SaveAlarm(EditorRow r, int id)
     {
-        string mode = ModesDb[Array.IndexOf(Kinds, r.Get("Тип", Kinds[0]))];
-        bool profile = mode == "first_lesson" && r.Get("Расчёт") != "Вручную";
+        var mode = AlarmModeCodes.FromDraft(r.Get(Key.Type, Opt.Standalone)) ?? throw new IndexOutOfRangeException();
+        bool profile = mode == AlarmMode.FIRST_LESSON && r.Get(Key.Calculation) != Opt.Manual;
         int? term = null;
-        if (mode == "first_lesson")
+        if (mode == AlarmMode.FIRST_LESSON)
         {
-            if (!Adding && r.ContainsKey("semester_id")) term = r.Number("semester_id");
-            else if (!Own) throw new InvalidOperationException("Нет своего расписания на текущий семестр.");
+            if (!_state.Adding && r.ContainsKey(Col.SemesterId)) term = r.Number(Col.SemesterId);
+            else if (!Own) throw new AppErrorException(AppErrorCode.OWN_SCHEDULE_MISSING);
             else term = Semester("")?.Id;
         }
         int? anchor = null;
         int offset = 0;
-        if (mode == "event")
+        if (mode == AlarmMode.EVENT)
         {
-            anchor = Rows(r.Get("К чему", Lesson)).SingleOrDefault(x => x["label"] == r.Get("Событие для сигнала"))?.Id
-                ?? throw new InvalidOperationException("Выберите событие для сигнала.");
-            if (r.Get("Момент") != "В") offset = (r.Get("Момент") == "После" ? 1 : -1) * Minutes(r.Get("Смещение", "00:15"));
+            anchor = Rows(EditorState.AnchorEntity(r)).SingleOrDefault(x => x[Col.Label] == r.Get(Key.Anchor))?.Id
+                ?? throw new AppErrorException(AppErrorCode.ALARM_EVENT_REQUIRED);
+            if (r.Get(Key.Moment) != Opt.At) offset = (r.Get(Key.Moment) == Opt.After ? 1 : -1) * Minutes(r.Get(Key.Offset, "00:15"));
         }
-        if (mode == "first_lesson" && !profile) offset = -Minutes(r.Get("Смещение", "01:40"));
-        if (mode is "wake_up" or "homework" && !Adding && !Single && Get("Время / действие", "Не менять") != "Не менять")
-            offset = Minutes(r["Время"]) - Profile.Number(mode == "wake_up" ? "wake_up_time" : "start_homework_time");
-        else if (mode is "wake_up" or "homework") offset = r.Number("offset_minutes");
-        bool repeat = r.Get("Повтор") == "Вкл.";
-        int? melody = r.Number("melody_id") == 0 ? null : r.Number("melody_id");
-        if (melody != null && !Rows(Tune).Any(m => m.Id == melody)) throw new InvalidOperationException("Выберите доступную мелодию.");
-        var first = mode == "standalone" ? null : r.Get("basis", r.Get("from_date"));
-        var last = mode == "standalone" ? null : r.Get("basis", r.Get("through_date"));
-        int? days = mode == "standalone" || Mask(r) == 0 ? null : Mask(r);
-        db.SaveAlarm(id, mode, term, profile, days, first, last, anchor, offset, r.Get("Мини-игра") == "Вкл.",
-            r.Get("Звук", "Вкл.") == "Вкл.", melody, r.Get("Вибрация", "Вкл.") == "Вкл.", repeat,
-            repeat ? Minutes(r.Get("Повтор через", "05:00"), 5999) : null, repeat ? int.Parse(r.Get("Количество", "3")) : null,
-            repeat ? Minutes(r.Get("Отложить на", "05:00"), 5999) : null, r.Get("Фонарик") == "Вкл.");
-        return mode == "standalone";
+        if (mode == AlarmMode.FIRST_LESSON && !profile) offset = -Minutes(r.Get(Key.Offset, "01:40"));
+        if (mode is AlarmMode.WAKE_UP or AlarmMode.HOMEWORK && !_state.Adding && !_state.Single && _state.Get(Key.Time + Key.ActionSuffix, Opt.Keep) != Opt.Keep)
+            offset = Minutes(r[Key.Time]) - Profile.Number(mode == AlarmMode.WAKE_UP ? Col.WakeUpTime : Col.StartHomeworkTime);
+        else if (mode is AlarmMode.WAKE_UP or AlarmMode.HOMEWORK) offset = r.Number(Col.OffsetMinutes);
+        bool repeat = r.Get(Key.Repeat) == Opt.On;
+        int? melody = r.Number(Col.MelodyId) == 0 ? null : r.Number(Col.MelodyId);
+        if (melody != null && !Rows(EditorEntity.TUNE).Any(m => m.Id == melody)) throw new AppErrorException(AppErrorCode.MELODY_REQUIRED);
+        var first = mode == AlarmMode.STANDALONE ? null : r.Get(Col.Basis, r.Get(Col.FromDate));
+        var last = mode == AlarmMode.STANDALONE ? null : r.Get(Col.Basis, r.Get(Col.ThroughDate));
+        int mask = mode == AlarmMode.STANDALONE ? 0 : Mask(r);
+        int? days = mask == 0 ? null : mask;
+        db.SaveAlarm(id, mode, term, profile, days, first, last, anchor, offset, r.Get(Key.MiniGame) == Opt.On,
+            r.Get(Key.Sound, Opt.On) == Opt.On, melody, r.Get(Key.Vibration, Opt.On) == Opt.On, repeat,
+            repeat ? Minutes(r.Get(Key.RepeatAfter, "05:00"), 5999) : null, repeat ? int.Parse(r.Get(Key.Count, "3")) : null,
+            repeat ? Minutes(r.Get(Key.Snooze, "05:00"), 5999) : null, r.Get(Key.Flash) == Opt.On);
+        return mode == AlarmMode.STANDALONE;
     }
 
     private void SaveTiming(EditorRow r, int id)
     {
-        var date = Date(r.Get("Дата", Today));
-        bool alarm = Entity == Alarm;
-        string time = alarm ? r.Get("Время", "07:00") : r.Get("Начало", "18:00");
+        var date = Date(r.Get(Key.Date, Today));
+        bool alarm = _state.Entity == EditorEntity.ALARM;
+        string time = alarm ? r.Get(Key.Time, "07:00") : r.Get(Key.Start, "18:00");
         int start = Minutes(time);
-        int? end = alarm ? null : Minutes(r.Get("Конец", "19:00"));
-        if (!alarm && r.Get("Длительность") != "" && Minutes(r["Длительность"], 1440) != Duration(time, r.Get("Конец", "19:00")))
-            throw new InvalidOperationException("Согласуйте время начала, окончания и длительность.");
-        if (r.Get("Событие") != "Период.")
+        int? end = alarm ? null : Minutes(r.Get(Key.End, "19:00"));
+        if (!alarm && r.Get(Key.Duration) != "" && Minutes(r[Key.Duration], 1440) != Duration(time, r.Get(Key.End, "19:00")))
+            throw new AppErrorException(AppErrorCode.INCONSISTENT_TIMES);
+        if (r.Get(Key.Event) != Opt.Recurring)
         {
             db.AddTiming(id,
-                Stamp(date.AddMinutes(start)), alarm ? null : Stamp(date.AddMinutes(start + Duration(time, r.Get("Конец", "19:00")))));
+                Stamp(date.AddMinutes(start)), alarm ? null : Stamp(date.AddMinutes(start + Duration(time, r.Get(Key.End, "19:00")))));
             return;
         }
-        string frequency = Codes[Array.IndexOf(Frequency, r.Get("Частота", Frequency[1]))];
-        if (frequency == "weekly" && Mask(r) == 0) throw new InvalidOperationException("Выберите дни недели.");
-        db.AddRecurring(id, frequency, int.Parse(r.Get("Интервал", "1")), Iso(date), r.Get("Завершение") == "До даты" ?
-            Iso(Date(r.Get("Последняя дата", DateTime.Today.AddDays(6).ToString("dd.MM.yyyy")))) : null,
-            frequency == "weekly" ? Mask(r) : null, start, end, alarm ? null : end <= start ? 1 : 0);
+        string frequency = Codes[Array.IndexOf(Frequency, r.Get(Key.Frequency, Opt.Weekly))];
+        int mask = frequency == "weekly" ? Mask(r) : 0;
+        if (frequency == "weekly" && mask == 0) throw new AppErrorException(AppErrorCode.CHOOSE_WEEKDAYS);
+        db.AddRecurring(id, frequency, int.Parse(r.Get(Key.Interval, "1")), Iso(date), r.Get(Key.EndRule) == Opt.Until ?
+            Iso(Date(r.Get(Key.LastDate, DateTime.Today.AddDays(6).ToString("dd.MM.yyyy")))) : null,
+            frequency == "weekly" ? mask : null, start, end, alarm ? null : end <= start ? 1 : 0);
     }
 
     private void Pause(int id, EditorRow r, string key)
     {
-        bool global = r.Get(key + "Область") == "Все";
-        string from = Iso(Date(r.Get(key + "С", Today)));
-        string to = Iso(Date(r.Get(key + "По", DateTime.Today.AddDays(6).ToString("dd.MM.yyyy"))));
+        bool global = r.Get(key + Key.Scope) == Opt.All;
+        string from = Iso(Date(r.Get(key + Key.From, Today)));
+        string to = Iso(Date(r.Get(key + Key.Through, DateTime.Today.AddDays(6).ToString("dd.MM.yyyy"))));
         db.AddPause(global ? "all_alarms" : "event", global ? null : id, from, to);
     }
 
     private string Original(EditorRow r, string date)
     {
         var day = Date(date);
-        if (Entity != Alarm) return Stamp(day.AddMinutes(Start(r)));
-        if (DateTime.TryParse(Get("occurrence"), out var occurrence) && occurrence.Date == day) return Stamp(occurrence);
-        if (r.Get("Тип") == Kinds[2] && First(day) is DateTime first)
-            return Stamp(first.AddMinutes(r.Get("Расчёт") == "Вручную" ? -Minutes(r["Смещение"]) : -Advance));
-        if (r.Get("Тип") == Kinds[1])
+        if (_state.Entity != EditorEntity.ALARM) return Stamp(day.AddMinutes(Start(r)));
+        if (DateTime.TryParse(_state.Get(Col.Occurrence), out var occurrence) && occurrence.Date == day) return Stamp(occurrence);
+        if (r.Get(Key.Type) == Opt.FirstLesson && First(day) is DateTime first)
+            return Stamp(first.AddMinutes(r.Get(Key.Calculation) == Opt.Manual ? -Minutes(r[Key.Offset]) : -Advance));
+        if (r.Get(Key.Type) == Opt.Event)
         {
-            var anchor = Rows(r.Get("К чему", Lesson)).FirstOrDefault(x => x.Id == r.Number("anchor_event_id"));
-            if (anchor != null) return Stamp(day.AddMinutes(Start(anchor) + r.Number("offset_minutes")));
+            var anchor = Rows(EditorState.AnchorEntity(r)).FirstOrDefault(x => x.Id == r.Number(Col.AnchorEventId));
+            if (anchor != null) return Stamp(day.AddMinutes(Start(anchor) + r.Number(Col.OffsetMinutes)));
         }
-        return Stamp(day.AddMinutes(Minutes(r.Get("Время", "07:00"))));
+        return Stamp(day.AddMinutes(Minutes(r.Get(Key.Time, "07:00"))));
     }
 
     private void Exception(int id, string original, int? replacement)
@@ -225,21 +254,21 @@ internal sealed partial class EditorService
     private void SavePeriods(int id, EditorRow r)
     {
         db.DeletePauses(id);
-        foreach (var key in r.List("Паузы")) Pause(id, r, $"Паузы/{key}/");
+        foreach (var key in r.List(Key.Pauses)) Pause(id, r, Key.Pauses + "/" + key + "/");
         var old = db.Replacements(id);
         db.ClearExceptions(id);
-        foreach (var x in r.List("Исключения"))
+        foreach (var x in r.List(Key.Exceptions))
         {
-            string prefix = $"Исключения/{x}/";
-            string date = r.Get(prefix + "Повторение", Today);
+            string prefix = Key.Exceptions + "/" + x + "/";
+            string date = r.Get(prefix + Key.Occurrence, Today);
             int? child = null;
-            if (r.Get(prefix + "Действие") == "Заменить")
+            if (r.Get(prefix + Key.Action) == Opt.Replace)
             {
-                var copy = new EditorRow(r) { ["Дата"] = date, ["Событие"] = "Однокр." };
+                var copy = new EditorRow(r) { [Key.Date] = date, [Key.Event] = Opt.Once };
                 foreach (var pair in r.Where(p => p.Key.StartsWith(prefix))) copy[pair.Key[prefix.Length..]] = pair.Value;
-                if (Entity == Alarm) copy["Тип"] = Kinds[0];
-                if (Entity == Personal) copy.Remove("Длительность");
-                int existing = r.Number(prefix + "replacement");
+                if (_state.Entity == EditorEntity.ALARM) copy[Key.Type] = Opt.Standalone;
+                if (_state.Entity == EditorEntity.PERSONAL) copy.Remove(Key.Duration);
+                int existing = r.Number(prefix + Col.Replacement);
                 child = SaveEvent(copy, old.Any(o => o.Id == existing) ? existing : 0, true);
                 old.RemoveAll(o => o.Id == child);
             }
@@ -255,36 +284,36 @@ internal sealed partial class EditorService
         else db.ChangeUnit(year, name, sub, full, id);
     }
 
-    private int Reference(string entity, string name)
+    private int Reference(EditorEntity entity, string name)
     {
-        var existing = Rows(entity).FirstOrDefault(x => x["label"] == name);
+        var existing = Rows(entity).FirstOrDefault(x => x[Col.Label] == name);
         if (existing != null) return existing.Id;
         int id = (int)db.FindReference(entity, name);
         if (id != 0) return id;
-        if (entity == Group)
+        if (entity == EditorEntity.GROUP)
         {
             var match = Regex.Match(name, @"^([1-5])-(\d+)(.*)$");
-            if (!match.Success) throw new InvalidOperationException("Проверьте название группы.");
+            if (!match.Success) throw new AppErrorException(AppErrorCode.INVALID_GROUP_NAME);
             Unit(0, match.Groups[1].Value, match.Groups[2].Value, match.Groups[3].Length == 0 ? null : match.Groups[3].Value);
         }
         else db.AddName(entity, name);
         return (int)db.LastId();
     }
 
-    public IEnumerable<(string Entity, string Name)> Missing(EditorRow r)
+    public IEnumerable<(EditorEntity Entity, string Name)> Missing(EditorRow r)
     {
-        if (Entity != Lesson) yield break;
-        foreach (var (entity, key) in new[] { (Teacher, "Преподаватели"), (Room, "Аудитории"), (Group, "Группы"), (Subject, "Предмет") })
+        if (_state.Entity != EditorEntity.LESSON) yield break;
+        foreach (var (entity, key) in new[] { (EditorEntity.TEACHER, Key.Teachers), (EditorEntity.ROOM, Key.Rooms), (EditorEntity.GROUP, Key.Groups), (EditorEntity.SUBJECT, Key.Subject) })
             foreach (var name in Members(r, entity, key))
-                if (!Rows(entity).Any(x => x["label"] == name || x["Название"] == name)) yield return (entity, name);
+                if (!Rows(entity).Any(x => x[Col.Label] == name || x[Key.Title] == name)) yield return (entity, name);
     }
 
-    private string[] Members(EditorRow r, string entity, string key)
+    private string[] Members(EditorRow r, EditorEntity entity, string key)
     {
         var names = r.List(key);
-        if ((Adding || Single) && entity == (r.Get("Кто") == Teacher ? Teacher : Group))
+        if ((_state.Adding || _state.Single) && entity == (r.Get(Key.Role) == Opt.Teacher ? EditorEntity.TEACHER : EditorEntity.GROUP))
         {
-            string owner = Required(r.Get("Владелец/" + r.Get("Кто", "Группа")), "Владелец");
+            string owner = Required(r.Get(Key.OwnerPrefix + r.Get(Key.Role, Opt.Group)), Key.Owner);
             return names.Append(owner).Distinct().ToArray();
         }
         return names;
@@ -292,30 +321,30 @@ internal sealed partial class EditorService
 
     private void SaveLesson(EditorRow r, int id, bool replacement)
     {
-        int pair = Array.IndexOf(Pairs, r.Get("Пара", Pairs[0])) + 1;
-        int day = Array.IndexOf(Days, Required(r.Get("День"), "День")) + 1;
-        int? subject = r.Get("Предмет") == "" ? null : Reference(Subject, r["Предмет"]);
-        db.SaveLesson(id, pair, day, r.Get("Неделя") == "II" ? 2 : 1, r.Get("Тип"), subject, r.Get("Примечание"));
-        var term = Semester(r.Get("Семестр")) ?? throw new InvalidOperationException("Выберите семестр.");
-        var category = _categories.Single(c => c["source_label"].Equals(r.Get("Вид расписания", Categories[0]), StringComparison.OrdinalIgnoreCase));
-        var source = r.Get("source", "editor");
-        bool rebuild = replacement || r.Number("term") != term.Id || r.Number("category") != category.Id ||
-            r.Get("Группы") != r.Get("groups_list") || r.Get("Преподаватели") != r.Get("teachers") ||
-            (Single && !r.List("Группы").Concat(r.List("Преподаватели")).Contains(r.Get("Владелец/" + r.Get("Кто", "Группа"))));
+        int pair = Array.IndexOf(Pairs, r.Get(Key.Pair, Pairs[0])) + 1;
+        int day = Array.IndexOf(Days, Required(r.Get(Key.Day), Key.Day)) + 1;
+        int? subject = r.Get(Key.Subject) == "" ? null : Reference(EditorEntity.SUBJECT, r[Key.Subject]);
+        db.SaveLesson(id, pair, day, r.Get(Key.Week) == Opt.SecondWeek ? 2 : 1, r.Get(Key.Type), subject, r.Get(Key.Note));
+        var term = SemesterForSave(r.Get(Key.Semester));
+        var category = _categories.Single(c => c[Col.SourceLabel].Equals(r.Get(Key.ScheduleType, Categories[0]), StringComparison.OrdinalIgnoreCase));
+        var source = r.Get(Col.Source, "editor");
+        bool rebuild = replacement || r.Number(Col.Term) != term.Id || r.Number(Col.Category) != category.Id ||
+            r.Get(Key.Groups) != r.Get(Col.GroupsList) || r.Get(Key.Teachers) != r.Get(Col.Teachers) ||
+            (_state.Single && !r.List(Key.Groups).Concat(r.List(Key.Teachers)).Contains(r.Get(Key.OwnerPrefix + r.Get(Key.Role, Opt.Group))));
         if (rebuild) db.ClearSchedule(id);
-        foreach (var (entity, key, column) in new[] { (Teacher, "Преподаватели", "teacher_id"),
-            (Group, "Группы", "academic_unit_id"), (Room, "Аудитории", "classroom_id") })
+        foreach (var (entity, key, column) in new[] { (EditorEntity.TEACHER, Key.Teachers, Col.TeacherId),
+            (EditorEntity.GROUP, Key.Groups, Col.AcademicUnitId), (EditorEntity.ROOM, Key.Rooms, Col.ClassroomId) })
         {
             db.ClearMembers(entity, id);
             foreach (var name in Members(r, entity, key))
                 db.AddMember(entity, id, Reference(entity, name));
         }
         var owners = db.Owners(id);
-        if (owners.Count == 0) throw new InvalidOperationException("У занятия должен остаться владелец.");
+        if (owners.Count == 0) throw new AppErrorException(AppErrorCode.LESSON_OWNER_REQUIRED);
         if (!rebuild) return;
         foreach (var owner in owners)
         {
-            string col = owner.ContainsKey("teacher_id") ? "teacher_id" : "academic_unit_id";
+            string col = owner.ContainsKey(Col.TeacherId) ? Col.TeacherId : Col.AcademicUnitId;
             long schedule = db.FindSchedule(col, term.Id, source, category.Id, owner[col]);
             if (schedule == 0)
             {
@@ -323,7 +352,7 @@ internal sealed partial class EditorService
                 schedule = db.LastId();
             }
             db.AddScheduleLesson(schedule, id,
-                replacement ? Iso(Date(r["Дата"])) : r.GetValueOrDefault("occurrence_date"));
+                replacement ? Iso(Date(r[Key.Date])) : r.GetValueOrDefault(Col.OccurrenceDate));
         }
     }
 }

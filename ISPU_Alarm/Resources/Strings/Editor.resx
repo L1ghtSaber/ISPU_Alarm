@@ -1,0 +1,1080 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="DaysHeading" xml:space="preserve">
+        <value>Дни недели:</value>
+    </data>
+    <data name="AllDays" xml:space="preserve">
+        <value>Все дни</value>
+    </data>
+    <data name="ClearDays" xml:space="preserve">
+        <value>Снять выбор всех дней</value>
+    </data>
+    <data name="ChooseDays" xml:space="preserve">
+        <value>Выбрать все дни</value>
+    </data>
+    <data name="RemoveException" xml:space="preserve">
+        <value>Удалить исключение</value>
+    </data>
+    <data name="RemovePause" xml:space="preserve">
+        <value>Удалить паузу</value>
+    </data>
+    <data name="AddException" xml:space="preserve">
+        <value>Добавить исключение</value>
+    </data>
+    <data name="AddPause" xml:space="preserve">
+        <value>Добавить паузу</value>
+    </data>
+    <data name="FirstPairHint" xml:space="preserve">
+        <value>первая пара</value>
+    </data>
+    <data name="LastPairHint" xml:space="preserve">
+        <value>последняя пара</value>
+    </data>
+    <data name="SubjectExample" xml:space="preserve">
+        <value>напр., Математика</value>
+    </data>
+    <data name="TypeExample" xml:space="preserve">
+        <value>напр., лек.</value>
+    </data>
+    <data name="RoomExample" xml:space="preserve">
+        <value>напр., Б301</value>
+    </data>
+    <data name="NoteExample" xml:space="preserve">
+        <value>напр., с 21.10</value>
+    </data>
+    <data name="DescriptionExample" xml:space="preserve">
+        <value>напр., защита лабораторной работы</value>
+    </data>
+    <data name="SourceText" xml:space="preserve">
+        <value>Исходный текст</value>
+    </data>
+    <data name="PersonalExample" xml:space="preserve">
+        <value>напр., тренировка</value>
+    </data>
+    <data name="PersonalNoteExample" xml:space="preserve">
+        <value>напр., взять форму и кроссовки</value>
+    </data>
+    <data name="AlarmExample" xml:space="preserve">
+        <value>напр., подъём</value>
+    </data>
+    <data name="NextSignal" xml:space="preserve">
+        <value>Ближайший сигнал</value>
+    </data>
+    <data name="Preparation" xml:space="preserve">
+        <value>Сборы</value>
+    </data>
+    <data name="Travel" xml:space="preserve">
+        <value>Дорога</value>
+    </data>
+    <data name="Extra" xml:space="preserve">
+        <value>Запас</value>
+    </data>
+    <data name="Total" xml:space="preserve">
+        <value>Итого до пары</value>
+    </data>
+    <data name="Muted" xml:space="preserve">
+        <value>без звука</value>
+    </data>
+    <data name="Normal" xml:space="preserve">
+        <value>обычное</value>
+    </data>
+    <data name="Games" xml:space="preserve">
+        <value>Доступные игры</value>
+    </data>
+    <data name="GroupNumberExample" xml:space="preserve">
+        <value>напр., 45</value>
+    </data>
+    <data name="SubgroupExample" xml:space="preserve">
+        <value>напр., х</value>
+    </data>
+    <data name="FullGroup" xml:space="preserve">
+        <value>Итоговое имя</value>
+    </data>
+    <data name="BuildingExample" xml:space="preserve">
+        <value>напр., Б</value>
+    </data>
+    <data name="TitlePart" xml:space="preserve">
+        <value>часть названия</value>
+    </data>
+    <data name="FileName" xml:space="preserve">
+        <value>имя файла</value>
+    </data>
+    <data name="PathPart" xml:space="preserve">
+        <value>часть пути</value>
+    </data>
+    <data name="ScoreExample" xml:space="preserve">
+        <value>напр., 10</value>
+    </data>
+    <data name="MaxScoreExample" xml:space="preserve">
+        <value>напр., 100</value>
+    </data>
+    <data name="FindText" xml:space="preserve">
+        <value>найти текст</value>
+    </data>
+    <data name="NewValue" xml:space="preserve">
+        <value>новое значение</value>
+    </data>
+    <data name="ChooseTune" xml:space="preserve">
+        <value>Выбрать мелодию</value>
+    </data>
+    <data name="TuneHint" xml:space="preserve">
+        <value>название мелодии</value>
+    </data>
+    <data name="DirectoryExample" xml:space="preserve">
+        <value>напр., ...\MyData\MyMusic</value>
+    </data>
+    <data name="FileExample" xml:space="preserve">
+        <value>напр., MyMelody.mp3</value>
+    </data>
+    <data name="ChooseEntity" xml:space="preserve">
+        <value>Выберите сущность</value>
+    </data>
+    <data name="ChooseScope" xml:space="preserve">
+        <value>Выберите режим</value>
+    </data>
+    <data name="Preview" xml:space="preserve">
+        <value>Просмотр</value>
+    </data>
+    <data name="SleepShort" xml:space="preserve">
+        <value>Сон</value>
+    </data>
+    <data name="HomeworkShort" xml:space="preserve">
+        <value>Д/з</value>
+    </data>
+    <data name="Standard" xml:space="preserve">
+        <value>Станд.</value>
+    </data>
+    <data name="DeletedTune" xml:space="preserve">
+        <value>Мелодия удалена</value>
+    </data>
+    <data name="DeleteTab" xml:space="preserve">
+        <value>(Удаление)</value>
+    </data>
+    <data name="EditTab" xml:space="preserve">
+        <value>(Изменение)</value>
+    </data>
+    <data name="AddTab" xml:space="preserve">
+        <value>(Добавление)</value>
+    </data>
+    <data name="ViewTab" xml:space="preserve">
+        <value>(Просмотр)</value>
+    </data>
+    <data name="Overnight" xml:space="preserve">
+        <value> (+24 ч.)</value>
+    </data>
+    <data name="DefaultAlarm" xml:space="preserve">
+        <value>будильник</value>
+    </data>
+    <data name="NoneSummary" xml:space="preserve">
+        <value>нет</value>
+    </data>
+    <data name="NoLessonsSummary" xml:space="preserve">
+        <value>сегодня нет занятий</value>
+    </data>
+    <data name="MiniGameSummary" xml:space="preserve">
+        <value>мини-игра</value>
+    </data>
+    <data name="StandardSummary" xml:space="preserve">
+        <value>станд.</value>
+    </data>
+    <data name="DeletedSummary" xml:space="preserve">
+        <value>мелодия удалена</value>
+    </data>
+    <data name="CalculationSummary" xml:space="preserve">
+        <value>{0:HH:mm} / сигнал в {1:HH:mm}</value>
+    </data>
+    <data name="TuneUsage" xml:space="preserve">
+        <value> / Будильников: {0}</value>
+    </data>
+    <data name="LessonCount" xml:space="preserve">
+        <value>Занятий: {0}</value>
+    </data>
+    <data name="DownloadCounts" xml:space="preserve">
+        <value>Страниц: {0} / Занятий: {1} / Полностью: {2} / Частично: {3}</value>
+    </data>
+    <data name="SemesterFormat" xml:space="preserve">
+        <value>{0} сем. {1:00}-{2:00} гг.</value>
+    </data>
+    <data name="PreviousField" xml:space="preserve">
+        <value>{0} / было</value>
+    </data>
+    <data name="OperationFormat" xml:space="preserve">
+        <value>{0} / {1} / {2}</value>
+    </data>
+    <data name="ActionFormat" xml:space="preserve">
+        <value>{0} / {1}</value>
+    </data>
+    <data name="ChangeFormat" xml:space="preserve">
+        <value>{0}: {1}</value>
+    </data>
+    <data name="EntityLesson" xml:space="preserve">
+        <value>занятие</value>
+    </data>
+    <data name="EntityPersonal" xml:space="preserve">
+        <value>личное событие</value>
+    </data>
+    <data name="EntityAlarm" xml:space="preserve">
+        <value>будильник</value>
+    </data>
+    <data name="EntityTune" xml:space="preserve">
+        <value>мелодия</value>
+    </data>
+    <data name="EntitySleep" xml:space="preserve">
+        <value>запись о сне</value>
+    </data>
+    <data name="EntityHomework" xml:space="preserve">
+        <value>запись о д/з</value>
+    </data>
+    <data name="EntityGame" xml:space="preserve">
+        <value>игровая запись</value>
+    </data>
+    <data name="EntityDownload" xml:space="preserve">
+        <value>загрузка расписания</value>
+    </data>
+    <data name="EntityTeacher" xml:space="preserve">
+        <value>преподаватель</value>
+    </data>
+    <data name="EntityRoom" xml:space="preserve">
+        <value>аудитория</value>
+    </data>
+    <data name="EntityGroup" xml:space="preserve">
+        <value>группа / подгруппа</value>
+    </data>
+    <data name="EntitySubject" xml:space="preserve">
+        <value>предмет</value>
+    </data>
+    <data name="ScopeOne" xml:space="preserve">
+        <value>одна запись</value>
+    </data>
+    <data name="ScopeFilter" xml:space="preserve">
+        <value>по фильтру</value>
+    </data>
+    <data name="ScopeAll" xml:space="preserve">
+        <value>все записи</value>
+    </data>
+    <data name="ScopeGenerate" xml:space="preserve">
+        <value>по параметрам</value>
+    </data>
+    <data name="NameLesson" xml:space="preserve">
+        <value>Занятие</value>
+    </data>
+    <data name="NamePersonal" xml:space="preserve">
+        <value>Личное событие</value>
+    </data>
+    <data name="NameAlarm" xml:space="preserve">
+        <value>Будильник</value>
+    </data>
+    <data name="NameTune" xml:space="preserve">
+        <value>Мелодия</value>
+    </data>
+    <data name="NameSleep" xml:space="preserve">
+        <value>Запись о сне</value>
+    </data>
+    <data name="NameHomework" xml:space="preserve">
+        <value>Запись о д/з</value>
+    </data>
+    <data name="NameGame" xml:space="preserve">
+        <value>Игровая запись</value>
+    </data>
+    <data name="NameDownload" xml:space="preserve">
+        <value>Загрузка расписания</value>
+    </data>
+    <data name="NameTeacher" xml:space="preserve">
+        <value>Преподаватель</value>
+    </data>
+    <data name="NameRoom" xml:space="preserve">
+        <value>Аудитория</value>
+    </data>
+    <data name="NameGroup" xml:space="preserve">
+        <value>Группа / подгруппа</value>
+    </data>
+    <data name="NameSubject" xml:space="preserve">
+        <value>Предмет</value>
+    </data>
+    <data name="FieldTitle" xml:space="preserve">
+        <value>Название</value>
+    </data>
+    <data name="FieldActivity" xml:space="preserve">
+        <value>Активность</value>
+    </data>
+    <data name="FieldRooms" xml:space="preserve">
+        <value>Аудитории</value>
+    </data>
+    <data name="FieldAlarm" xml:space="preserve">
+        <value>Будильник</value>
+    </data>
+    <data name="FieldAlarms" xml:space="preserve">
+        <value>Будильники</value>
+    </data>
+    <data name="FieldOld" xml:space="preserve">
+        <value>Было</value>
+    </data>
+    <data name="FieldVibration" xml:space="preserve">
+        <value>Вибрация</value>
+    </data>
+    <data name="FieldUnitKind" xml:space="preserve">
+        <value>Вид</value>
+    </data>
+    <data name="FieldScheduleType" xml:space="preserve">
+        <value>Тип расписания</value>
+    </data>
+    <data name="FieldEnabled" xml:space="preserve">
+        <value>Включён</value>
+    </data>
+    <data name="FieldOwner" xml:space="preserve">
+        <value>Владелец</value>
+    </data>
+    <data name="FieldTime" xml:space="preserve">
+        <value>Время</value>
+    </data>
+    <data name="FieldGroup" xml:space="preserve">
+        <value>Группа</value>
+    </data>
+    <data name="FieldGroups" xml:space="preserve">
+        <value>Группы</value>
+    </data>
+    <data name="FieldDate" xml:space="preserve">
+        <value>Дата</value>
+    </data>
+    <data name="FieldStartDate" xml:space="preserve">
+        <value>Дата начала</value>
+    </data>
+    <data name="FieldWakeDate" xml:space="preserve">
+        <value>Дата пробуждения</value>
+    </data>
+    <data name="FieldAction" xml:space="preserve">
+        <value>Действие</value>
+    </data>
+    <data name="FieldDay" xml:space="preserve">
+        <value>День</value>
+    </data>
+    <data name="FieldDuration" xml:space="preserve">
+        <value>Длительность</value>
+    </data>
+    <data name="FieldDays" xml:space="preserve">
+        <value>Дни</value>
+    </data>
+    <data name="FieldBefore" xml:space="preserve">
+        <value>До</value>
+    </data>
+    <data name="FieldEndRule" xml:space="preserve">
+        <value>Завершение</value>
+    </data>
+    <data name="FieldDownload" xml:space="preserve">
+        <value>Загрузка</value>
+    </data>
+    <data name="FieldFinished" xml:space="preserve">
+        <value>Закончил(а)</value>
+    </data>
+    <data name="FieldRecord" xml:space="preserve">
+        <value>Запись</value>
+    </data>
+    <data name="FieldLaunch" xml:space="preserve">
+        <value>Запуск</value>
+    </data>
+    <data name="FieldFellAsleep" xml:space="preserve">
+        <value>Заснул(а)</value>
+    </data>
+    <data name="FieldSound" xml:space="preserve">
+        <value>Звук</value>
+    </data>
+    <data name="FieldGame" xml:space="preserve">
+        <value>Игра</value>
+    </data>
+    <data name="FieldFromProfile" xml:space="preserve">
+        <value>Из анкеты</value>
+    </data>
+    <data name="FieldEdit" xml:space="preserve">
+        <value>Изменить</value>
+    </data>
+    <data name="FieldInterval" xml:space="preserve">
+        <value>Интервал</value>
+    </data>
+    <data name="FieldExceptions" xml:space="preserve">
+        <value>Исключения</value>
+    </data>
+    <data name="FieldUsage" xml:space="preserve">
+        <value>Использование</value>
+    </data>
+    <data name="FieldSource" xml:space="preserve">
+        <value>Источник</value>
+    </data>
+    <data name="FieldOutcome" xml:space="preserve">
+        <value>Исход</value>
+    </data>
+    <data name="FieldAnchorKind" xml:space="preserve">
+        <value>К чему</value>
+    </data>
+    <data name="FieldCount" xml:space="preserve">
+        <value>Количество</value>
+    </data>
+    <data name="FieldEnd" xml:space="preserve">
+        <value>Конец</value>
+    </data>
+    <data name="FieldBuilding" xml:space="preserve">
+        <value>Корпус</value>
+    </data>
+    <data name="FieldRole" xml:space="preserve">
+        <value>Кто</value>
+    </data>
+    <data name="FieldCourse" xml:space="preserve">
+        <value>Курс</value>
+    </data>
+    <data name="FieldMiniGame" xml:space="preserve">
+        <value>Мини-игра</value>
+    </data>
+    <data name="FieldMoment" xml:space="preserve">
+        <value>Момент</value>
+    </data>
+    <data name="FieldPurpose" xml:space="preserve">
+        <value>Назначение</value>
+    </data>
+    <data name="FieldStarted" xml:space="preserve">
+        <value>Начал(а)</value>
+    </data>
+    <data name="FieldStart" xml:space="preserve">
+        <value>Начало</value>
+    </data>
+    <data name="FieldHomework" xml:space="preserve">
+        <value>Начало д/з</value>
+    </data>
+    <data name="FieldWeek" xml:space="preserve">
+        <value>Неделя</value>
+    </data>
+    <data name="FieldScope" xml:space="preserve">
+        <value>Область</value>
+    </data>
+    <data name="FieldFinish" xml:space="preserve">
+        <value>Окончание</value>
+    </data>
+    <data name="FieldDescription" xml:space="preserve">
+        <value>Описание</value>
+    </data>
+    <data name="FieldSnooze" xml:space="preserve">
+        <value>Отложить на</value>
+    </data>
+    <data name="FieldPair" xml:space="preserve">
+        <value>Пара</value>
+    </data>
+    <data name="FieldPairs" xml:space="preserve">
+        <value>Пары</value>
+    </data>
+    <data name="FieldPauses" xml:space="preserve">
+        <value>Паузы</value>
+    </data>
+    <data name="FieldThrough" xml:space="preserve">
+        <value>По</value>
+    </data>
+    <data name="FieldLastPair" xml:space="preserve">
+        <value>По пару</value>
+    </data>
+    <data name="FieldRepeat" xml:space="preserve">
+        <value>Повтор</value>
+    </data>
+    <data name="FieldRepeatSignal" xml:space="preserve">
+        <value>Повтор сигнала</value>
+    </data>
+    <data name="FieldRepeatAfter" xml:space="preserve">
+        <value>Повтор через</value>
+    </data>
+    <data name="FieldOccurrence" xml:space="preserve">
+        <value>Повторение</value>
+    </data>
+    <data name="FieldSubgroup" xml:space="preserve">
+        <value>Подгруппа</value>
+    </data>
+    <data name="FieldWake" xml:space="preserve">
+        <value>Подъём</value>
+    </data>
+    <data name="FieldLastDate" xml:space="preserve">
+        <value>Последняя дата</value>
+    </data>
+    <data name="FieldSubject" xml:space="preserve">
+        <value>Предмет</value>
+    </data>
+    <data name="FieldTeacher" xml:space="preserve">
+        <value>Преподаватель</value>
+    </data>
+    <data name="FieldTeachers" xml:space="preserve">
+        <value>Преподаватели</value>
+    </data>
+    <data name="FieldNote" xml:space="preserve">
+        <value>Примечание</value>
+    </data>
+    <data name="FieldWoke" xml:space="preserve">
+        <value>Проснулся(-ась)</value>
+    </data>
+    <data name="FieldPath" xml:space="preserve">
+        <value>Путь</value>
+    </data>
+    <data name="FieldRecognition" xml:space="preserve">
+        <value>Распознавание</value>
+    </data>
+    <data name="FieldCalculation" xml:space="preserve">
+        <value>Расчёт</value>
+    </data>
+    <data name="FieldFrom" xml:space="preserve">
+        <value>С</value>
+    </data>
+    <data name="FieldFirstPair" xml:space="preserve">
+        <value>С пары</value>
+    </data>
+    <data name="FieldShift" xml:space="preserve">
+        <value>Сдвиг</value>
+    </data>
+    <data name="FieldSemester" xml:space="preserve">
+        <value>Семестр</value>
+    </data>
+    <data name="FieldOffset" xml:space="preserve">
+        <value>Смещение</value>
+    </data>
+    <data name="FieldEvent" xml:space="preserve">
+        <value>Событие</value>
+    </data>
+    <data name="FieldAnchor" xml:space="preserve">
+        <value>Событие для сигнала</value>
+    </data>
+    <data name="FieldDuplicates" xml:space="preserve">
+        <value>Совпадения</value>
+    </data>
+    <data name="FieldSort" xml:space="preserve">
+        <value>Сортировка</value>
+    </data>
+    <data name="FieldStatus" xml:space="preserve">
+        <value>Состояние</value>
+    </data>
+    <data name="FieldMethod" xml:space="preserve">
+        <value>Способ</value>
+    </data>
+    <data name="FieldType" xml:space="preserve">
+        <value>Тип</value>
+    </data>
+    <data name="FieldTypes" xml:space="preserve">
+        <value>Типы</value>
+    </data>
+    <data name="FieldFullName" xml:space="preserve">
+        <value>ФИО</value>
+    </data>
+    <data name="FieldFile" xml:space="preserve">
+        <value>Файл</value>
+    </data>
+    <data name="FieldFlash" xml:space="preserve">
+        <value>Фонарик</value>
+    </data>
+    <data name="FieldFrequency" xml:space="preserve">
+        <value>Частота</value>
+    </data>
+    <data name="FieldFilterRecords" xml:space="preserve">
+        <value>Какие записи</value>
+    </data>
+    <data name="FieldChanges" xml:space="preserve">
+        <value>Что изменить</value>
+    </data>
+    <data name="FieldRecurrence" xml:space="preserve">
+        <value>Периодичность</value>
+    </data>
+    <data name="FieldSignal" xml:space="preserve">
+        <value>Сигнал</value>
+    </data>
+    <data name="FieldDismiss" xml:space="preserve">
+        <value>Отключение</value>
+    </data>
+    <data name="FieldProfileCalculation" xml:space="preserve">
+        <value>Расчёт по анкете</value>
+    </data>
+    <data name="FieldMore" xml:space="preserve">
+        <value>Дополнительно</value>
+    </data>
+    <data name="FieldStartFrom" xml:space="preserve">
+        <value>Начало от</value>
+    </data>
+    <data name="FieldStartTo" xml:space="preserve">
+        <value>Начало до</value>
+    </data>
+    <data name="FieldFinishFrom" xml:space="preserve">
+        <value>Окончание от</value>
+    </data>
+    <data name="FieldFinishTo" xml:space="preserve">
+        <value>Окончание до</value>
+    </data>
+    <data name="FieldLaunchFrom" xml:space="preserve">
+        <value>Запуск от</value>
+    </data>
+    <data name="FieldLaunchTo" xml:space="preserve">
+        <value>Запуск до</value>
+    </data>
+    <data name="FieldDurationFrom" xml:space="preserve">
+        <value>Длительность от</value>
+    </data>
+    <data name="FieldDurationTo" xml:space="preserve">
+        <value>Длительность до</value>
+    </data>
+    <data name="FieldScoreFrom" xml:space="preserve">
+        <value>Результат от</value>
+    </data>
+    <data name="FieldScoreTo" xml:space="preserve">
+        <value>Результат до</value>
+    </data>
+    <data name="FieldTune" xml:space="preserve">
+        <value>Мелодия</value>
+    </data>
+    <data name="OptionAll" xml:space="preserve">
+        <value>все</value>
+    </data>
+    <data name="OptionAny" xml:space="preserve">
+        <value>любая</value>
+    </data>
+    <data name="OptionBoth" xml:space="preserve">
+        <value>обе</value>
+    </data>
+    <data name="OptionCancelled" xml:space="preserve">
+        <value>отменённые</value>
+    </data>
+    <data name="OptionOnce" xml:space="preserve">
+        <value>однокр.</value>
+    </data>
+    <data name="OptionRecurring" xml:space="preserve">
+        <value>период.</value>
+    </data>
+    <data name="OptionActive" xml:space="preserve">
+        <value>активные</value>
+    </data>
+    <data name="OptionInactive" xml:space="preserve">
+        <value>неактивные</value>
+    </data>
+    <data name="OptionDisabled" xml:space="preserve">
+        <value>отключённые</value>
+    </data>
+    <data name="OptionProfile" xml:space="preserve">
+        <value>анкета</value>
+    </data>
+    <data name="OptionSchedule" xml:space="preserve">
+        <value>анкета и расписание</value>
+    </data>
+    <data name="OptionManual" xml:space="preserve">
+        <value>вручную</value>
+    </data>
+    <data name="OptionNoEnd" xml:space="preserve">
+        <value>без окончания</value>
+    </data>
+    <data name="OptionUntil" xml:space="preserve">
+        <value>до даты</value>
+    </data>
+    <data name="OptionUnlinked" xml:space="preserve">
+        <value>без связи</value>
+    </data>
+    <data name="OptionLinked" xml:space="preserve">
+        <value>со связью</value>
+    </data>
+    <data name="OptionAt" xml:space="preserve">
+        <value>в</value>
+    </data>
+    <data name="OptionBefore" xml:space="preserve">
+        <value>до</value>
+    </data>
+    <data name="OptionAfter" xml:space="preserve">
+        <value>после</value>
+    </data>
+    <data name="OptionProcessing" xml:space="preserve">
+        <value>в обработке</value>
+    </data>
+    <data name="OptionOn" xml:space="preserve">
+        <value>вкл.</value>
+    </data>
+    <data name="OptionOff" xml:space="preserve">
+        <value>выкл.</value>
+    </data>
+    <data name="OptionDuration" xml:space="preserve">
+        <value>длит.</value>
+    </data>
+    <data name="OptionInterval" xml:space="preserve">
+        <value>интервал</value>
+    </data>
+    <data name="OptionAdd" xml:space="preserve">
+        <value>добавить</value>
+    </data>
+    <data name="OptionDaily" xml:space="preserve">
+        <value>ежедневно</value>
+    </data>
+    <data name="OptionWeekly" xml:space="preserve">
+        <value>еженедельно</value>
+    </data>
+    <data name="OptionMonthly" xml:space="preserve">
+        <value>ежемесячно</value>
+    </data>
+    <data name="OptionYearly" xml:space="preserve">
+        <value>ежегодно</value>
+    </data>
+    <data name="OptionSet" xml:space="preserve">
+        <value>задать</value>
+    </data>
+    <data name="OptionSetMembers" xml:space="preserve">
+        <value>задать состав</value>
+    </data>
+    <data name="OptionReplace" xml:space="preserve">
+        <value>заменить</value>
+    </data>
+    <data name="OptionUsed" xml:space="preserve">
+        <value>используемые</value>
+    </data>
+    <data name="OptionUnused" xml:space="preserve">
+        <value>неиспользуемые</value>
+    </data>
+    <data name="OptionFirstLesson" xml:space="preserve">
+        <value>к первой паре</value>
+    </data>
+    <data name="OptionEvent" xml:space="preserve">
+        <value>к событию</value>
+    </data>
+    <data name="OptionIncomplete" xml:space="preserve">
+        <value>не завершена</value>
+    </data>
+    <data name="OptionKeep" xml:space="preserve">
+        <value>не менять</value>
+    </data>
+    <data name="OptionIndependent" xml:space="preserve">
+        <value>независ.</value>
+    </data>
+    <data name="OptionMultiple" xml:space="preserve">
+        <value>несколько</value>
+    </data>
+    <data name="OptionRegularGame" xml:space="preserve">
+        <value>обычная игра</value>
+    </data>
+    <data name="OptionOneOccurrence" xml:space="preserve">
+        <value>один раз</value>
+    </data>
+    <data name="OptionSingle" xml:space="preserve">
+        <value>одна</value>
+    </data>
+    <data name="OptionDismissAlarm" xml:space="preserve">
+        <value>отключение будильника</value>
+    </data>
+    <data name="OptionCancel" xml:space="preserve">
+        <value>отменить</value>
+    </data>
+    <data name="OptionCancelOnce" xml:space="preserve">
+        <value>отменить один раз</value>
+    </data>
+    <data name="OptionClear" xml:space="preserve">
+        <value>очистить</value>
+    </data>
+    <data name="OptionFailed" xml:space="preserve">
+        <value>ошибочные</value>
+    </data>
+    <data name="OptionPause" xml:space="preserve">
+        <value>пауза на период</value>
+    </data>
+    <data name="OptionByDate" xml:space="preserve">
+        <value>по дате</value>
+    </data>
+    <data name="OptionByDuration" xml:space="preserve">
+        <value>по длительности</value>
+    </data>
+    <data name="OptionByScore" xml:space="preserve">
+        <value>по результату</value>
+    </data>
+    <data name="OptionProfileOffset" xml:space="preserve">
+        <value>по анкете</value>
+    </data>
+    <data name="OptionWon" xml:space="preserve">
+        <value>победа</value>
+    </data>
+    <data name="OptionLater" xml:space="preserve">
+        <value>позже</value>
+    </data>
+    <data name="OptionFull" xml:space="preserve">
+        <value>полные</value>
+    </data>
+    <data name="OptionLost" xml:space="preserve">
+        <value>поражение</value>
+    </data>
+    <data name="OptionAborted" xml:space="preserve">
+        <value>прервана</value>
+    </data>
+    <data name="OptionPrefix" xml:space="preserve">
+        <value>префикс</value>
+    </data>
+    <data name="OptionSkip" xml:space="preserve">
+        <value>пропустить</value>
+    </data>
+    <data name="OptionEmpty" xml:space="preserve">
+        <value>пустые</value>
+    </data>
+    <data name="OptionEarlier" xml:space="preserve">
+        <value>раньше</value>
+    </data>
+    <data name="OptionStandalone" xml:space="preserve">
+        <value>самост.</value>
+    </data>
+    <data name="OptionDependent" xml:space="preserve">
+        <value>связ.</value>
+    </data>
+    <data name="OptionSuffix" xml:space="preserve">
+        <value>суффикс</value>
+    </data>
+    <data name="OptionCurrent" xml:space="preserve">
+        <value>текущий</value>
+    </data>
+    <data name="OptionRemove" xml:space="preserve">
+        <value>убрать</value>
+    </data>
+    <data name="OptionDeleteAll" xml:space="preserve">
+        <value>удалить все</value>
+    </data>
+    <data name="OptionSuccess" xml:space="preserve">
+        <value>успешные</value>
+    </data>
+    <data name="OptionPartial" xml:space="preserve">
+        <value>частичные</value>
+    </data>
+    <data name="OptionThisAlarm" xml:space="preserve">
+        <value>этот буд.</value>
+    </data>
+    <data name="OptionTeacher" xml:space="preserve">
+        <value>преподаватель</value>
+    </data>
+    <data name="OptionGroup" xml:space="preserve">
+        <value>группа</value>
+    </data>
+    <data name="OptionSubgroup" xml:space="preserve">
+        <value>подгруппа</value>
+    </data>
+    <data name="OptionWakeUp" xml:space="preserve">
+        <value>подъём</value>
+    </data>
+    <data name="OptionHomework" xml:space="preserve">
+        <value>начало д/з</value>
+    </data>
+    <data name="OptionLesson" xml:space="preserve">
+        <value>занятие</value>
+    </data>
+    <data name="OptionPersonal" xml:space="preserve">
+        <value>личное событие</value>
+    </data>
+    <data name="OptionFirstWeek" xml:space="preserve">
+        <value>I</value>
+    </data>
+    <data name="OptionSecondWeek" xml:space="preserve">
+        <value>II</value>
+    </data>
+    <data name="ResultCancelled" xml:space="preserve">
+        <value>Отменённые</value>
+    </data>
+    <data name="ResultActive" xml:space="preserve">
+        <value>Активные</value>
+    </data>
+    <data name="ResultInactive" xml:space="preserve">
+        <value>Неактивные</value>
+    </data>
+    <data name="ResultAt" xml:space="preserve">
+        <value>В</value>
+    </data>
+    <data name="ResultBefore" xml:space="preserve">
+        <value>До</value>
+    </data>
+    <data name="ResultAfter" xml:space="preserve">
+        <value>После</value>
+    </data>
+    <data name="ResultProcessing" xml:space="preserve">
+        <value>В обработке</value>
+    </data>
+    <data name="ResultOn" xml:space="preserve">
+        <value>Вкл.</value>
+    </data>
+    <data name="ResultOff" xml:space="preserve">
+        <value>Выкл.</value>
+    </data>
+    <data name="ResultFirstLesson" xml:space="preserve">
+        <value>К первой паре</value>
+    </data>
+    <data name="ResultEvent" xml:space="preserve">
+        <value>К событию</value>
+    </data>
+    <data name="ResultIncomplete" xml:space="preserve">
+        <value>Не завершена</value>
+    </data>
+    <data name="ResultRegularGame" xml:space="preserve">
+        <value>Обычная игра</value>
+    </data>
+    <data name="ResultDismissAlarm" xml:space="preserve">
+        <value>Отключение будильника</value>
+    </data>
+    <data name="ResultCancelOnce" xml:space="preserve">
+        <value>Отменить один раз</value>
+    </data>
+    <data name="ResultFailed" xml:space="preserve">
+        <value>Ошибочные</value>
+    </data>
+    <data name="ResultPause" xml:space="preserve">
+        <value>Пауза на период</value>
+    </data>
+    <data name="ResultWon" xml:space="preserve">
+        <value>Победа</value>
+    </data>
+    <data name="ResultLost" xml:space="preserve">
+        <value>Поражение</value>
+    </data>
+    <data name="ResultAborted" xml:space="preserve">
+        <value>Прервана</value>
+    </data>
+    <data name="ResultEmpty" xml:space="preserve">
+        <value>Пустые</value>
+    </data>
+    <data name="ResultStandalone" xml:space="preserve">
+        <value>Самост.</value>
+    </data>
+    <data name="ResultDeleteAll" xml:space="preserve">
+        <value>Удалить все</value>
+    </data>
+    <data name="ResultSuccess" xml:space="preserve">
+        <value>Успешные</value>
+    </data>
+    <data name="ResultPartial" xml:space="preserve">
+        <value>Частичные</value>
+    </data>
+    <data name="ResultWakeUp" xml:space="preserve">
+        <value>Подъём</value>
+    </data>
+    <data name="ResultHomework" xml:space="preserve">
+        <value>Начало д/з</value>
+    </data>
+    <data name="ChooseTitleHint" xml:space="preserve">
+        <value>Выберите название</value>
+    </data>
+    <data name="ChooseActivityHint" xml:space="preserve">
+        <value>Выберите активность</value>
+    </data>
+    <data name="ChooseRoomsHint" xml:space="preserve">
+        <value>Выберите аудитории</value>
+    </data>
+    <data name="ChooseAlarmHint" xml:space="preserve">
+        <value>Выберите будильник</value>
+    </data>
+    <data name="ChooseVibrationHint" xml:space="preserve">
+        <value>Выберите вибрацию</value>
+    </data>
+    <data name="ChooseUnitKindHint" xml:space="preserve">
+        <value>Выберите вид</value>
+    </data>
+    <data name="ChooseScheduleTypeHint" xml:space="preserve">
+        <value>Выберите тип расписания</value>
+    </data>
+    <data name="ChooseTimeHint" xml:space="preserve">
+        <value>Выберите время</value>
+    </data>
+    <data name="ChooseGroupsHint" xml:space="preserve">
+        <value>Выберите группы</value>
+    </data>
+    <data name="ChooseDateHint" xml:space="preserve">
+        <value>Выберите дата</value>
+    </data>
+    <data name="ChooseActionHint" xml:space="preserve">
+        <value>Выберите действие</value>
+    </data>
+    <data name="ChooseDayHint" xml:space="preserve">
+        <value>Выберите день</value>
+    </data>
+    <data name="ChooseDurationHint" xml:space="preserve">
+        <value>Выберите длительность</value>
+    </data>
+    <data name="ChooseDownloadHint" xml:space="preserve">
+        <value>Выберите загрузку</value>
+    </data>
+    <data name="ChooseSoundHint" xml:space="preserve">
+        <value>Выберите звук</value>
+    </data>
+    <data name="ChooseGameHint" xml:space="preserve">
+        <value>Выберите игру</value>
+    </data>
+    <data name="ChooseUsageHint" xml:space="preserve">
+        <value>Выберите использование</value>
+    </data>
+    <data name="ChooseSourceHint" xml:space="preserve">
+        <value>Выберите источник</value>
+    </data>
+    <data name="ChooseOutcomeHint" xml:space="preserve">
+        <value>Выберите вывод</value>
+    </data>
+    <data name="ChooseRoleHint" xml:space="preserve">
+        <value>Выберите владельца</value>
+    </data>
+    <data name="ChooseCourseHint" xml:space="preserve">
+        <value>Выберите курс</value>
+    </data>
+    <data name="ChooseMiniGameHint" xml:space="preserve">
+        <value>Выберите мини-игру</value>
+    </data>
+    <data name="ChoosePurposeHint" xml:space="preserve">
+        <value>Выберите назначение</value>
+    </data>
+    <data name="ChooseStartHint" xml:space="preserve">
+        <value>Выберите начало</value>
+    </data>
+    <data name="ChooseWeekHint" xml:space="preserve">
+        <value>Выберите неделю</value>
+    </data>
+    <data name="ChooseDescriptionHint" xml:space="preserve">
+        <value>Выберите описание</value>
+    </data>
+    <data name="ChoosePairHint" xml:space="preserve">
+        <value>Выберите пару</value>
+    </data>
+    <data name="ChooseRepeatSignalHint" xml:space="preserve">
+        <value>Выберите повтор сигнала</value>
+    </data>
+    <data name="ChooseOccurrenceHint" xml:space="preserve">
+        <value>Выберите повторение</value>
+    </data>
+    <data name="ChooseSubjectHint" xml:space="preserve">
+        <value>Выберите предмет</value>
+    </data>
+    <data name="ChooseTeachersHint" xml:space="preserve">
+        <value>Выберите преподавателей</value>
+    </data>
+    <data name="ChooseNoteHint" xml:space="preserve">
+        <value>Выберите примечание</value>
+    </data>
+    <data name="ChooseRecognitionHint" xml:space="preserve">
+        <value>Выберите распознавание</value>
+    </data>
+    <data name="ChooseSemesterHint" xml:space="preserve">
+        <value>Выберите семестр</value>
+    </data>
+    <data name="ChooseSortHint" xml:space="preserve">
+        <value>Выберите сортировку</value>
+    </data>
+    <data name="ChooseStatusHint" xml:space="preserve">
+        <value>Выберите состояние</value>
+    </data>
+    <data name="ChooseMethodHint" xml:space="preserve">
+        <value>Выберите способ</value>
+    </data>
+    <data name="ChooseTypeHint" xml:space="preserve">
+        <value>Выберите тип</value>
+    </data>
+    <data name="ChooseFrequencyHint" xml:space="preserve">
+        <value>Выберите частоту</value>
+    </data>
+    <data name="ChooseTuneHint" xml:space="preserve">
+        <value>Выберите мелодию</value>
+    </data>
+</root>

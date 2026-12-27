@@ -1,3 +1,4 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using IElement = AngleSharp.Dom.IElement;
 using IText = AngleSharp.Dom.IText;
 using System.Globalization;
@@ -48,25 +49,25 @@ internal static class ScheduleTableReader
             if (dayHeaders.Length == 7 || (dayHeaders.Length > 0 && row.ClassList.Contains("caption")))
             {
                 if (spans.Any(x => x != null) || dayHeaders.Length != 7)
-                    throw new InvalidDataException("Некорректный заголовок недели.");
+                    throw new SourceDataException(AppErrorCode.INVALID_WEEK_HEADER);
                 for (int day = 0; day < 7; day++)
                 {
                     string text = dayHeaders[day].text;
                     if (!text.StartsWith(DayNames[day], StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException("Нарушен порядок дней недели.");
+                        throw new SourceDataException(AppErrorCode.INVALID_WEEKDAY_ORDER);
                     string suffix = text[DayNames[day].Length..].Trim();
                     dates[day] = ParseDate(suffix);
                     if (suffix.Length > 0 && dates[day] == null)
-                        throw new InvalidDataException("Некорректная дата: " + suffix);
+                        throw new SourceDataException(AppErrorCode.INVALID_HEADER_DATE, suffix);
                     if (dates[day] is DateOnly date && ((int)date.DayOfWeek + 6) % 7 != day)
-                        throw new InvalidDataException("Дата не соответствует дню недели: " + suffix);
+                        throw new SourceDataException(AppErrorCode.WEEKDAY_MISMATCH, suffix);
                 }
                 if (dates.Any(x => x.HasValue) && dates.Any(x => !x.HasValue))
-                    throw new InvalidDataException("Не все дни недели содержат даты.");
+                    throw new SourceDataException(AppErrorCode.MISSING_WEEK_DATES);
                 if (dates[0] is DateOnly monday)
                     for (int day = 1; day < 7; day++)
                         if (dates[day] != monday.AddDays(day))
-                            throw new InvalidDataException("Даты недели идут не по порядку.");
+                            throw new SourceDataException(AppErrorCode.INVALID_DATE_ORDER);
                 hasHeader = true;
                 needsWeek = true;
                 continue;
@@ -75,26 +76,26 @@ internal static class ScheduleTableReader
             int timeIndex = Array.FindIndex(texts, text => Regex.IsMatch(text, TimePattern));
             if (timeIndex < 0)
             {
-                if (row.HasAttribute("height")) throw new InvalidDataException("Не найден интервал времени.");
+                if (row.HasAttribute("height")) throw new SourceDataException(AppErrorCode.TIME_RANGE_MISSING);
                 continue;
             }
-            if (!hasHeader) throw new InvalidDataException("Не найден заголовок дней недели.");
+            if (!hasHeader) throw new SourceDataException(AppErrorCode.WEEK_HEADER_MISSING);
             if (timeIndex == 1 && int.TryParse(texts[0], out int newWeek) && newWeek > 0)
             {
-                if (spans.Any(x => x != null)) throw new InvalidDataException("Объединение ячеек пересекает недели.");
+                if (spans.Any(x => x != null)) throw new SourceDataException(AppErrorCode.SPAN_CROSSES_WEEKS);
                 if (!needsWeek && dates.Any(x => x.HasValue))
-                    throw new InvalidDataException("Для новой недели не указан заголовок с датами.");
+                    throw new SourceDataException(AppErrorCode.WEEK_DATES_REQUIRED);
                 week = newWeek;
                 number = 0;
                 needsWeek = false;
             }
             else if (timeIndex != 0 || needsWeek || week == 0)
-                throw new InvalidDataException("Не найден номер недели.");
+                throw new SourceDataException(AppErrorCode.WEEK_NUMBER_MISSING);
 
             var match = Regex.Match(texts[timeIndex], TimePattern);
             var start = Clock(match.Groups[1].Value, match.Groups[2].Value);
             var end = Clock(match.Groups[3].Value, match.Groups[4].Value);
-            if (end <= start) throw new InvalidDataException("Некорректное время окончания пары.");
+            if (end <= start) throw new SourceDataException(AppErrorCode.INVALID_LESSON_END);
             number++;
             rowCount++;
 
@@ -105,10 +106,10 @@ internal static class ScheduleTableReader
                 var span = spans[day];
                 if (span == null)
                 {
-                    if (column >= cells.Length) throw new InvalidDataException("Неполная строка расписания.");
+                    if (column >= cells.Length) throw new SourceDataException(AppErrorCode.INCOMPLETE_ROW);
                     var cell = cells[column++];
                     int width = Span(cell, "colspan"), height = Span(cell, "rowspan");
-                    if (width != 1) throw new InvalidDataException("Объединение ячеек по дням пока не поддерживается.");
+                    if (width != 1) throw new SourceDataException(AppErrorCode.UNSUPPORTED_COLUMN_SPAN);
                     span = new(Text(cell), Kind(cell), height, height);
                 }
                 if (span.Text.Length > 0)
@@ -119,10 +120,10 @@ internal static class ScheduleTableReader
                     });
                 spans[day] = span.Remaining > 1 ? span with { Remaining = span.Remaining - 1 } : null;
             }
-            if (column != cells.Length) throw new InvalidDataException("Лишние ячейки в строке расписания.");
+            if (column != cells.Length) throw new SourceDataException(AppErrorCode.EXTRA_CELLS);
         }
         if (rowCount == 0 || spans.Any(x => x != null))
-            throw new InvalidDataException("Таблица расписания не завершена или не содержит строк времени.");
+            throw new SourceDataException(AppErrorCode.INCOMPLETE_TABLE);
         return result;
     }
 
@@ -133,7 +134,7 @@ internal static class ScheduleTableReader
         var value = cell.GetAttribute(name);
         if (value == null) return 1;
         if (!int.TryParse(value, out int span) || span < 1)
-            throw new InvalidDataException("Некорректный " + name);
+            throw new SourceDataException(AppErrorCode.INVALID_SPAN, name);
         return span;
     }
 
@@ -153,7 +154,7 @@ internal static class ScheduleTableReader
     private static TimeSpan Clock(string hours, string minutes)
     {
         int h = int.Parse(hours), m = int.Parse(minutes);
-        if (h > 23 || m > 59) throw new InvalidDataException("Некорректное время.");
+        if (h > 23 || m > 59) throw new SourceDataException(AppErrorCode.INVALID_TIME);
         return new TimeSpan(h, m, 0);
     }
 

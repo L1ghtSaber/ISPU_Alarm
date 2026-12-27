@@ -1,3 +1,4 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using System.Text.RegularExpressions;
@@ -173,7 +174,7 @@ public static class LessonParser
                 string name = QuestionnaireTargetNormalizer.Normalize(full, true);
                 if (!groups.Contains(name, StringComparer.OrdinalIgnoreCase)) groups.Add(name);
             }
-            catch (ArgumentException) { return false; }
+            catch (AppInputException) { return false; }
         }
         return groups.Count > 0;
     }
@@ -181,6 +182,6 @@ public static class LessonParser
     private static string Normalize(string text, bool student)
     {
         try { return QuestionnaireTargetNormalizer.Normalize(text, student); }
-        catch (ArgumentException) { return text.Trim(); }
+        catch (AppInputException) { return text.Trim(); }
     }
 }

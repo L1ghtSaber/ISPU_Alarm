@@ -1,7 +1,9 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
+using ISPU_Alarm.AppCore.Enums;
 using Microsoft.Data.Sqlite;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Repository;
-using static ISPU_Alarm.AppCore.Interfaces.DTO.EditorState;
+using ISPU_Alarm.AppCore.Helpers;
 
 namespace ISPU_Alarm.DAL.Repositories;
 
@@ -61,7 +63,7 @@ internal sealed class EditorRepository(string connectionString) : IEditorReposit
         {
             long version = Scalar("pragma data_version");
             if (check && version != _version)
-                throw new InvalidOperationException("Данные изменились. Проверьте обновлённый список и повторите действие.");
+                throw new AppErrorException(AppErrorCode.EDITOR_DATA_CHANGED);
             // свои записи не меняют data_version, черновики не влияют на списки
             if (snapshot || check) _version = null;
             body();
@@ -143,13 +145,13 @@ internal sealed class EditorRepository(string connectionString) : IEditorReposit
     public List<EditorRow> Exceptions() =>
         Read("select * from EventException");
 
-    public void SaveState(int action, string entity, string mode) =>
-        Execute("insert or replace into EditorState values(1,$0,$1,$2)", action, entity, mode);
+    public void SaveState(int action, EditorEntity entity, EditorScope mode) =>
+        Execute("insert or replace into EditorState values(1,$0,$1,$2)", action, entity.Code(), mode.Code());
 
-    public void SaveDraft(int action, string entity, string mode, string json) =>
+    public void SaveDraft(int action, EditorEntity entity, EditorScope mode, string json) =>
         Execute("""
                     insert or replace into EditorDraft(action,entity,mode,state_json) values($0,$1,$2,$3)
-                    """, action, entity, mode, json);
+                    """, action, entity.Code(), mode.Code(), json);
 
     public List<EditorRow> Drafts() =>
         Read("select * from EditorDraft");
@@ -157,20 +159,27 @@ internal sealed class EditorRepository(string connectionString) : IEditorReposit
     public List<EditorRow> State() =>
         Read("select * from EditorState");
 
-    private static string Table(string entity) => entity switch
+    private static string Table(EditorEntity entity) => entity switch
     {
-        Tune => "Melody", Group => "AcademicUnit", Subject => "Subject", Room => "Classroom", Teacher => "Teacher",
-        Sleep => "SleepRecord", Homework => "HomeworkRecord", Game => "AllGameRecord", Download => "RAW_ScheduleImport",
-        Lesson or Alarm or Personal => "UserEvent", _ => throw new InvalidOperationException()
+        EditorEntity.TUNE => "Melody", EditorEntity.GROUP => "AcademicUnit", EditorEntity.SUBJECT => "Subject", EditorEntity.ROOM => "Classroom", EditorEntity.TEACHER => "Teacher",
+        EditorEntity.SLEEP => "SleepRecord", EditorEntity.HOMEWORK => "HomeworkRecord", EditorEntity.GAME => "AllGameRecord", EditorEntity.DOWNLOAD => "RAW_ScheduleImport",
+        EditorEntity.LESSON or EditorEntity.ALARM or EditorEntity.PERSONAL => "UserEvent", _ => throw new InvalidOperationException()
     };
 
-    private static string Column(string entity) => entity switch
+    private static string Column(EditorEntity entity) => entity switch
     {
-        EditorState.Sleep => "sleep_date", EditorState.Homework => "homework_date", EditorState.Group => "academic_unit_id",
-        EditorState.Teacher => "teacher_id", EditorState.Room => "classroom_id", _ => throw new InvalidOperationException()
+        EditorEntity.SLEEP => "sleep_date", EditorEntity.HOMEWORK => "homework_date", EditorEntity.GROUP => "academic_unit_id",
+        EditorEntity.TEACHER => "teacher_id", EditorEntity.ROOM => "classroom_id", _ => throw new InvalidOperationException()
     };
+    
+    public int GetOrCreateSemester(int startYear, int term) =>
+        checked((int)Scalar("""
+                            insert into Semester(start_year, term) values($0, $1)
+                            on conflict(start_year, term) do update set term=excluded.term
+                            returning id
+                            """, startYear, term));
 
-    private static string NameColumn(string entity) => entity == EditorState.Group ? "full_name" : "name";
+    private static string NameColumn(EditorEntity entity) => entity == EditorEntity.GROUP ? "full_name" : "name";
     private static string OwnerColumn(string column) => column is "teacher_id" or "academic_unit_id"
         ? column : throw new InvalidOperationException();
 
@@ -183,14 +192,14 @@ internal sealed class EditorRepository(string connectionString) : IEditorReposit
     public void ChangeMelody(string title, string fileName, string path, int id) =>
         Execute("update Melody set title=$0,file_name=$1,path=$2 where id=$3", title, fileName, path, id);
 
-    public void AddName(string entity, string name) =>
+    public void AddName(EditorEntity entity, string name) =>
         Execute($"insert into {Table(entity)}(name) values($0)", name);
 
-    public void ChangeName(string entity, string name, int id) =>
+    public void ChangeName(EditorEntity entity, string name, int id) =>
         Execute($"update {Table(entity)} set name=$0 where id=$1", name, id);
 
-    public void ClearDraft(int action, string entity) =>
-        Execute("delete from EditorDraft where action=$0 and entity=$1", action, entity);
+    public void ClearDraft(int action, EditorEntity entity) =>
+        Execute("delete from EditorDraft where action=$0 and entity=$1", action, entity.Code());
 
     public List<EditorRow> Replacements(int id) =>
         Read("select replacement_event_id id from EventException where event_id=$0 and action='replace'", id);
@@ -198,13 +207,13 @@ internal sealed class EditorRepository(string connectionString) : IEditorReposit
     public void DeleteEvent(long id) =>
         Execute("delete from UserEvent where id=$0", id);
 
-    public void DeleteRecord(string entity, int id) =>
+    public void DeleteRecord(EditorEntity entity, int id) =>
         Execute($"delete from {Table(entity)} where id=$0", id);
 
-    public void AddDiary(string entity, string day, string? start, string? end, int duration) =>
+    public void AddDiary(EditorEntity entity, string day, string? start, string? end, int duration) =>
         Execute($"insert into {Table(entity)}({Column(entity)},started_at,finished_at,duration_minutes) values($0,$1,$2,$3)", day, start, end, duration);
 
-    public void ChangeDiary(string entity, string day, string? start, string? end, int duration, int id) =>
+    public void ChangeDiary(EditorEntity entity, string day, string? start, string? end, int duration, int id) =>
         Execute($"update {Table(entity)} set {Column(entity)}=$0,started_at=$1,finished_at=$2,duration_minutes=$3,updated_at=current_timestamp where id=$4", day, start, end, duration, id);
 
     public void AddEvent(string kind, string title, string description, bool enabled) =>
@@ -222,7 +231,7 @@ internal sealed class EditorRepository(string connectionString) : IEditorReposit
     public void DeleteTiming(int id) =>
         Execute("delete from EventTiming where event_id=$0", id);
 
-    public void SaveAlarm(int id, string mode, int? semester, bool profile, int? days, string? fromDate,
+    public void SaveAlarm(int id, AlarmMode mode, int? semester, bool profile, int? days, string? fromDate,
         string? throughDate, int? anchor, int offset, bool game, bool sound, int? melody,
         bool vibration, bool repeat, int? interval, int? count, int? snooze, bool flashlight) =>
         Execute("""
@@ -235,7 +244,7 @@ internal sealed class EditorRepository(string connectionString) : IEditorReposit
                 sound_enabled=excluded.sound_enabled,melody_id=excluded.melody_id,vibration_enabled=excluded.vibration_enabled,
                 repeat_enabled=excluded.repeat_enabled,repeat_interval_seconds=excluded.repeat_interval_seconds,
                 repeat_max_count=excluded.repeat_max_count,snooze_seconds=excluded.snooze_seconds,flashlight_blink=excluded.flashlight_blink
-            """, id, mode, semester, profile, days, fromDate, throughDate, anchor, offset, game, sound, melody, vibration, repeat, interval, count, snooze, flashlight);
+            """, id, mode.Code(), semester, profile, days, fromDate, throughDate, anchor, offset, game, sound, melody, vibration, repeat, interval, count, snooze, flashlight);
 
     public void AddTiming(int id, string start, string? end) =>
         Execute("insert into EventTiming(event_id,one_time_start,one_time_end) values($0,$1,$2)", id, start, end);
@@ -271,7 +280,7 @@ internal sealed class EditorRepository(string connectionString) : IEditorReposit
     public void ChangeUnit(string year, string name, string? sub, string full, int id) =>
         Execute("update AcademicUnit set study_year=$0,name=$1,sub_number=$2,full_name=$3 where id=$4", year, name, sub, full, id);
 
-    public long FindReference(string entity, string name) =>
+    public long FindReference(EditorEntity entity, string name) =>
         Scalar($"select id from {Table(entity)} where {NameColumn(entity)}=$0", name);
 
     public void SaveLesson(int id, int pair, int day, int week, string kind, int? subject, string note) =>
@@ -285,10 +294,10 @@ internal sealed class EditorRepository(string connectionString) : IEditorReposit
     public void ClearSchedule(int id) =>
         Execute("delete from ScheduleLesson where lesson_id=$0", id);
 
-    public void ClearMembers(string entity, int id) =>
+    public void ClearMembers(EditorEntity entity, int id) =>
         Execute($"delete from Lesson{Table(entity)} where lesson_id=$0", id);
 
-    public void AddMember(string entity, int id, int member) =>
+    public void AddMember(EditorEntity entity, int id, int member) =>
         Execute($"insert into Lesson{Table(entity)}(lesson_id,{Column(entity)}) values($0,$1)", id, member);
 
     public List<EditorRow> Owners(int id) =>

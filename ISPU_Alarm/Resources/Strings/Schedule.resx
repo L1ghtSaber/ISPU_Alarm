@@ -1,0 +1,141 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="ZoomOut" xml:space="preserve">
+        <value>Отдалить</value>
+    </data>
+    <data name="ZoomIn" xml:space="preserve">
+        <value>Приблизить</value>
+    </data>
+    <data name="OneWeek" xml:space="preserve">
+        <value>1 нед.</value>
+    </data>
+    <data name="ChoosePeriod" xml:space="preserve">
+        <value>Выбрать длительность периода</value>
+    </data>
+    <data name="PreviousPeriod" xml:space="preserve">
+        <value>Предыдущий период</value>
+    </data>
+    <data name="NextPeriod" xml:space="preserve">
+        <value>Следующий период</value>
+    </data>
+    <data name="AddSchedule" xml:space="preserve">
+        <value>Добавить расписание</value>
+    </data>
+    <data name="ChooseSchedule" xml:space="preserve">
+        <value>Выбрать расписание</value>
+    </data>
+    <data name="RemoveSchedule" xml:space="preserve">
+        <value>Убрать расписание</value>
+    </data>
+    <data name="TwoWeeks" xml:space="preserve">
+        <value>2 нед.</value>
+    </data>
+    <data name="ThreeDays" xml:space="preserve">
+        <value>3 дня</value>
+    </data>
+    <data name="Mine" xml:space="preserve">
+        <value>моё</value>
+    </data>
+    <data name="AllTypesFormat" xml:space="preserve">
+        <value>{0} (всё)</value>
+    </data>
+    <data name="LayerFormat" xml:space="preserve">
+        <value>{0} ({1})</value>
+    </data>
+    <data name="OwnerDetailsFormat" xml:space="preserve">
+        <value> {0} № {1} {2}</value>
+    </data>
+    <data name="LectureScheduleShort" xml:space="preserve">
+        <value>лек.</value>
+    </data>
+    <data name="RegularScheduleShort" xml:space="preserve">
+        <value>пост.</value>
+    </data>
+    <data name="ExamScheduleShort" xml:space="preserve">
+        <value>экз.</value>
+    </data>
+    <data name="CreditScheduleShort" xml:space="preserve">
+        <value>зач.</value>
+    </data>
+    <data name="TimeHeader" xml:space="preserve">
+        <value>Время</value>
+    </data>
+    <data name="BoardDescription" xml:space="preserve">
+        <value>Таблица расписания. Перетащите для прокрутки</value>
+    </data>
+    <data name="Monday" xml:space="preserve">
+        <value>ПН</value>
+    </data>
+    <data name="Tuesday" xml:space="preserve">
+        <value>ВТ</value>
+    </data>
+    <data name="Wednesday" xml:space="preserve">
+        <value>СР</value>
+    </data>
+    <data name="Thursday" xml:space="preserve">
+        <value>ЧТ</value>
+    </data>
+    <data name="Friday" xml:space="preserve">
+        <value>ПТ</value>
+    </data>
+    <data name="Saturday" xml:space="preserve">
+        <value>СБ</value>
+    </data>
+    <data name="Sunday" xml:space="preserve">
+        <value>ВС</value>
+    </data>
+    <data name="Lecture" xml:space="preserve">
+        <value>лекция</value>
+    </data>
+    <data name="LectureShort" xml:space="preserve">
+        <value>лек.</value>
+    </data>
+    <data name="Seminar" xml:space="preserve">
+        <value>семинарское/практическое занятие</value>
+    </data>
+    <data name="SeminarShort" xml:space="preserve">
+        <value>сем./пр.</value>
+    </data>
+    <data name="Lab" xml:space="preserve">
+        <value>лабораторная работа</value>
+    </data>
+    <data name="LabShort" xml:space="preserve">
+        <value>лаб.</value>
+    </data>
+    <data name="Credit" xml:space="preserve">
+        <value>зачёт</value>
+    </data>
+    <data name="CreditShort" xml:space="preserve">
+        <value>зач.</value>
+    </data>
+    <data name="Exam" xml:space="preserve">
+        <value>экзамен</value>
+    </data>
+    <data name="ExamShort" xml:space="preserve">
+        <value>экз.</value>
+    </data>
+    <data name="Other" xml:space="preserve">
+        <value>другое</value>
+    </data>
+    <data name="OtherShort" xml:space="preserve">
+        <value>др.</value>
+    </data>
+</root>

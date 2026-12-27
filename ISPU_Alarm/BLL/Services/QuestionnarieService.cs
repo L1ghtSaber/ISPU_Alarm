@@ -1,3 +1,4 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using ISPU_Alarm.AppCore.DomainModel;
 using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
@@ -29,7 +30,7 @@ public class QuestionnaireService : IQuestionnaireService
                 ? (await db.Teachers.GetItemAsync(entity.TeacherId.Value))?.Name : null;
         string target = raw ?? QuestionnaireTargetNormalizer.EmptyTarget;
         try { target = QuestionnaireTargetNormalizer.Normalize(target, student); }
-        catch (ArgumentException) { }
+        catch (AppInputException) { }
 
         return new QuestionnaireDto
         {
@@ -88,7 +89,7 @@ public class QuestionnaireService : IQuestionnaireService
                 if (found is not null)
                 {
                     if (string.IsNullOrWhiteSpace(found.SubNumber))
-                        throw new ArgumentException("Укажите подгруппу, например 1-41х, или выберите «–».");
+                        throw new AppInputException(AppErrorCode.INVALID_SUBGROUP);
                     entity.AcademicUnitId = found.Id;
                 }
                 else
@@ -129,17 +130,17 @@ public class QuestionnaireService : IQuestionnaireService
     private static void Validate(QuestionnaireDto dto)
     {
         if (dto.Role is not ("student" or "teacher"))
-            throw new ArgumentException("Выберите роль.");
+            throw new AppInputException(AppErrorCode.ROLE_REQUIRED);
         if (new[] { dto.GetReadyMinutes, dto.TravelMinutes, dto.ExtraBeforeLessonMinutes,
                 dto.HomeworkIntervalMinutes, dto.SleepMinutes }.Any(v => v is null or < 0 or > 1440))
-            throw new ArgumentException("Укажите все длительности от 0 до 1440 минут.");
+            throw new AppInputException(AppErrorCode.INVALID_PROFILE_DURATIONS);
         if (new[] { dto.WakeUpTime, dto.LeaveHomeTime, dto.ArriveUniversityTime,
                 dto.StartHomeworkTime, dto.BedTime }.Any(v => !QuestionnaireTime.IsClock(v)))
-            throw new ArgumentException("Укажите всё время в формате ЧЧ:ММ.");
+            throw new AppInputException(AppErrorCode.INVALID_PROFILE_TIMES);
         if (QuestionnaireTime.Shift(dto.WakeUpTime!.Value, dto.GetReadyMinutes!.Value) != dto.LeaveHomeTime ||
             QuestionnaireTime.Shift(dto.LeaveHomeTime!.Value, dto.TravelMinutes!.Value) != dto.ArriveUniversityTime ||
             QuestionnaireTime.Shift(dto.BedTime!.Value, dto.SleepMinutes!.Value) != dto.WakeUpTime)
-            throw new ArgumentException("Проверьте согласованность времени анкеты.");
+            throw new AppInputException(AppErrorCode.INCONSISTENT_PROFILE_TIMES);
     }
 
     private static void Apply(QuestionnaireDto dto, Questionnaire entity)

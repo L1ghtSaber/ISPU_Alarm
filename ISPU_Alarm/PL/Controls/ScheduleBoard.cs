@@ -1,7 +1,7 @@
+using ISPU_Alarm.Resources.Strings;
 using ISPU_Alarm.PL.ViewModels;
-using ISPU_Alarm.AppCore.Interfaces;
+using ISPU_Alarm.AppCore.Enums;
 using CanvasFont = Microsoft.Maui.Graphics.Font;
-using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.PL.Helpers;
 
 namespace ISPU_Alarm.PL.Controls;
@@ -19,7 +19,18 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
     private const float ActionsHeight = Target;
     private float[] _spare = [], _textHeight = [];
     private bool[] _actions = [];
-    private static readonly string[] Days = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"];
+    private readonly string[] _days =
+    [
+        Schedule.Monday, Schedule.Tuesday, Schedule.Wednesday, Schedule.Thursday,
+        Schedule.Friday, Schedule.Saturday, Schedule.Sunday
+    ];
+    private readonly string _timeHeader = Schedule.TimeHeader;
+    private readonly string _lecture = LessonTypeLocalizer.ToAbbreviation(NormLessonType.LECTURE);
+    private readonly string _seminar = LessonTypeLocalizer.ToAbbreviation(NormLessonType.SEMINAR);
+    private readonly string _lab = LessonTypeLocalizer.ToAbbreviation(NormLessonType.LAB);
+    private readonly string _credit = LessonTypeLocalizer.ToAbbreviation(NormLessonType.CREDIT);
+    private readonly string _exam = LessonTypeLocalizer.ToAbbreviation(NormLessonType.EXAM);
+    private readonly string _other = LessonTypeLocalizer.ToAbbreviation(NormLessonType.OTHER);
     private readonly ScheduleViewModel _model;
     private ScheduleLayout? _layout;
     private float _x, _y, _w = 190, _zoom = 1;
@@ -68,8 +79,18 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
 #if ANDROID
         Unloaded += (_, _) => ReleaseText();
 #endif
-        SemanticProperties.SetDescription(this, "Таблица расписания. Перетащите для прокрутки.");
+        SemanticProperties.SetDescription(this, Schedule.BoardDescription);
     }
+
+    internal string Abbreviation(NormLessonType type) => type switch
+    {
+        NormLessonType.LECTURE => _lecture,
+        NormLessonType.SEMINAR => _seminar,
+        NormLessonType.LAB => _lab,
+        NormLessonType.CREDIT => _credit,
+        NormLessonType.EXAM => _exam,
+        _ => _other
+    };
 
     public void Refresh(bool reset)
     {
@@ -217,7 +238,7 @@ internal sealed partial class ScheduleBoard : GraphicsView, IDrawable
 
             if (b.Item.Lesson is { } lesson)
             {
-                Wrap(LessonTypeLocalizer.ToAbbreviation(lesson.Type), 11);
+                Wrap(Abbreviation(lesson.Type), 11);
 
                 string note = lesson.Note.Trim();
                 if (note.Length > 0)

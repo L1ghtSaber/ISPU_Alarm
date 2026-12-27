@@ -51,10 +51,10 @@ internal sealed partial class ScheduleBoard
         {
             var date = _model.Start.AddDays(d);
             _dates[d] = new(Rail, Header,
-                new LabelLine(Days[((int)date.DayOfWeek + 6) % 7], 2, 14, true),
+                new LabelLine(_days[((int)date.DayOfWeek + 6) % 7], 2, 14, true),
                 new LabelLine(date.ToString("dd.MM"), 21, 11));
         }
-        _caption = new(Rail, Header, new LabelLine("Время", 10, 13, true));
+        _caption = new(Rail, Header, new LabelLine(_timeHeader, 10, 13, true));
 #if ANDROID
         try
         {

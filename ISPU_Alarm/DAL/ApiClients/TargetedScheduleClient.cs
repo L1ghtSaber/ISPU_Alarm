@@ -1,3 +1,4 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
 using AngleSharp.Dom;
 using System.Text.RegularExpressions;
 using AngleSharp.Html.Parser;
@@ -28,7 +29,7 @@ internal static class TargetedScheduleClient
         // выбранный ранее тип мог исчезнуть из новой формы
         onTypesRead?.Invoke(types.Select(x => x.Label).ToArray());
         var type = SingleOption(types, x => SameText(x.Label, scheduleType),
-            $"Тип расписания «{scheduleType}»", TypeField);
+            TypeField, scheduleType);
         using var changedType = await session.ChooseAsync(root, TypeField, type).ConfigureAwait(false);
         var typed = changedType ?? root;
 
@@ -37,11 +38,11 @@ internal static class TargetedScheduleClient
             ? x.Label.Contains("преподавател", StringComparison.OrdinalIgnoreCase)
             : x.Label.Contains("студент", StringComparison.OrdinalIgnoreCase)
                 || x.Label.Contains("групп", StringComparison.OrdinalIgnoreCase),
-            isTeacher ? "Режим преподавателя" : "Режим группы", RoleField);
+            RoleField, isTeacher);
         using var changedRole = await session.ChooseAsync(typed, RoleField, role).ConfigureAwait(false);
         var page = changedRole ?? typed;
         if (SelectedValue(page, TypeField) != type.Value)
-            throw new InvalidDataException("При выборе режима сайт изменил тип расписания. Требуется проверка формы.");
+            throw new SourceDataException(AppErrorCode.SCHEDULE_TYPE_CHANGED);
 
         bool allTargets = target == QuestionnaireTargetNormalizer.EmptyTarget;
         var pages = new List<ScheduleDownloadPageDto>();
@@ -54,11 +55,11 @@ internal static class TargetedScheduleClient
         progress?.Report("Поиск расписания...");
         await Visit(page, 0, selection).ConfigureAwait(false);
         if (allTargets && pages.Count == 0)
-            throw new InvalidDataException($"Для типа «{type.Label}» нет доступных расписаний выбранной роли.");
+            throw new SourceDataException(AppErrorCode.NO_ROLE_SCHEDULES, type.Label);
         if (pages.Count == 0)
-            throw new InvalidDataException($"Не найдено расписание «{type.Label}» для «{target}».");
+            throw new SourceDataException(AppErrorCode.TARGET_NOT_FOUND, type.Label, target);
         if (!allTargets && owners.Count > 1)
-            throw new InvalidDataException($"Найдено несколько совпадений для «{target}». Нужен однозначный выбор подразделения или объекта на сайте.");
+            throw new SourceDataException(AppErrorCode.AMBIGUOUS_TARGET, target);
         return new(type.Label, isTeacher, target, pages);
 
         async Task Visit(IDocument current, int level, Dictionary<string, FormOption> path)
@@ -90,7 +91,7 @@ internal static class TargetedScheduleClient
 
             var objects = Options(current, ObjectField);
             if (objects.Count == 0 && current.QuerySelector($"[name='{ScheduleSite.Prefix}{ObjectField}']") == null)
-                throw new InvalidDataException($"Не найден список групп или преподавателей в режиме {(isTeacher ? "преподавателя" : "группы")}");
+                throw new SourceDataException(AppErrorCode.OBJECT_LIST_MISSING, isTeacher);
             foreach (var option in objects)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -137,20 +138,21 @@ internal static class TargetedScheduleClient
         {
             foreach (var (field, option) in path)
                 if (SelectedValue(selected, field) != option.Value)
-                    throw new InvalidDataException($"Сайт не подтвердил выбранное значение {FieldName(field)}: {option.Label}");
+                    throw new SourceDataException(AppErrorCode.SITE_VALUE_REJECTED, SiteField(field), option.Label);
 
             var table = selected.QuerySelector("table#sheduleTable");
             List<ScheduleSlotDto>? slots = null;
-            string? warning = null;
+            AppError? warning = null;
             var period = ScheduleTableReader.ReadPeriod(selected);
             if (table == null)
-                warning = "Таблица расписания не найдена.";
+                warning = new(AppErrorCode.TABLE_MISSING);
             else
             {
                 try { slots = ScheduleTableReader.Read(table); }
-                catch (Exception ex) when (ex is InvalidDataException or FormatException or OverflowException)
+                catch (Exception ex) when (ex is SourceDataException or InvalidDataException or FormatException or OverflowException)
                 {
-                    warning = "Формат таблицы отличается от ожидаемого: " + ex.Message;
+                    System.Diagnostics.Debug.WriteLine(ex);
+                    warning = new(AppErrorCode.TABLE_FORMAT, (ex as SourceDataException)?.Error);
                 }
             }
 
@@ -169,21 +171,21 @@ internal static class TargetedScheduleClient
         }
     }
 
-    private static string FieldName(string field) => field switch
+    private static ScheduleSiteField SiteField(string field) => field switch
     {
-        TypeField => "расписания",
-        RoleField => "роли",
-        FacultyField => "подразделения",
-        CourseField => "курса",
-        ObjectField => "группы или преподавателя",
-        SubgroupField => "подгруппы",
-        _ => "поля"
+        TypeField => ScheduleSiteField.TYPE,
+        RoleField => ScheduleSiteField.ROLE,
+        FacultyField => ScheduleSiteField.FACULTY,
+        CourseField => ScheduleSiteField.COURSE,
+        ObjectField => ScheduleSiteField.OBJECT,
+        SubgroupField => ScheduleSiteField.SUBGROUP,
+        _ => ScheduleSiteField.OTHER
     };
 
     private static string ComparableGroup(string value)
     {
         try { return QuestionnaireTargetNormalizer.Normalize(value, true).ToUpperInvariant(); }
-        catch (ArgumentException) { return value.Trim().ToUpperInvariant(); }
+        catch (AppInputException) { return value.Trim().ToUpperInvariant(); }
     }
 
     private static string CourseName(string label)
@@ -210,18 +212,18 @@ internal static class TargetedScheduleClient
         => string.Equals(a.Trim().Replace('ё', 'е').Replace('Ё', 'Е'), b.Trim().Replace('ё', 'е').Replace('Ё', 'Е'), StringComparison.OrdinalIgnoreCase);
 
     private static FormOption SingleOption(List<FormOption> options, Func<FormOption, bool> match,
-        string description, string field)
+        string field, object requested)
     {
         var matches = options.Where(match).ToList();
         if (matches.Count == 1) return matches[0];
-        throw new InvalidDataException($"{description}: найдено совпадений {matches.Count}. " +
-            $"Доступные варианты {FieldName(field)}: {string.Join(", ", options.Select(x => x.Label))}");
+        throw new SourceDataException(field == TypeField ? AppErrorCode.TYPE_MATCH_COUNT : AppErrorCode.ROLE_MATCH_COUNT,
+            requested, matches.Count, options.Select(x => x.Label).ToArray());
     }
 
     private static List<FormOption> RequiredOptions(IDocument page, string field)
     {
         var options = Options(page, field);
-        if (options.Count == 0) throw new InvalidDataException($"Нет вариантов для {FieldName(field)}");
+        if (options.Count == 0) throw new SourceDataException(AppErrorCode.SITE_OPTIONS_MISSING, SiteField(field));
         return options;
     }
 
@@ -291,7 +293,7 @@ internal static class TargetedScheduleClient
             var updated = await ReadAsync(response).ConfigureAwait(false);
             if (SelectedValue(updated, field) == option.Value) return updated;
             updated.Dispose();
-            throw new InvalidDataException($"Сайт не подтвердил выбор {FieldName(field)}: {option.Label}");
+            throw new SourceDataException(AppErrorCode.SITE_CHOICE_REJECTED, SiteField(field), option.Label);
         }
 
         private static string PostBackTarget(IDocument page, string field, FormOption option)
@@ -319,7 +321,7 @@ internal static class TargetedScheduleClient
             var page = _parser.ParseDocument(html);
             if (page.QuerySelector("input[name='__VIEWSTATE']") != null) return page;
             page.Dispose();
-            throw new InvalidDataException("Сайт не вернул ожидаемую форму расписания.");
+            throw new SourceDataException(AppErrorCode.SITE_FORM_MISSING);
         }
 
         private static Dictionary<string, string> Form(IDocument page)

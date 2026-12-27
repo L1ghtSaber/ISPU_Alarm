@@ -1,3 +1,5 @@
+using ISPU_Alarm.AppCore.Interfaces.Errors;
+using ISPU_Alarm.Resources.Strings;
 using Stream = System.IO.Stream;
 #if ANDROID
 using Android.Media;
@@ -53,10 +55,10 @@ internal sealed class MelodyAudio : IDisposable
     {
         directory = Normalize(directory);
         file = Normalize(file);
-        if (file.Length == 0 && !many) throw new IOException("Укажите файл мелодии.");
+        if (file.Length == 0 && !many) throw new AppErrorException(AppErrorCode.AUDIO_FILE_REQUIRED);
         string path = Path.IsPathFullyQualified(file) ? file : Path.Combine(directory, file);
         if (!Path.IsPathFullyQualified(path))
-            throw new IOException("Укажите полный путь или выберите файл системной кнопкой.");
+            throw new AppErrorException(AppErrorCode.FULL_PATH_REQUIRED);
         path = Path.GetFullPath(path);
         var result = new AudioSelection();
         if (file.Length != 0) result.AddLocal(path);
@@ -120,7 +122,7 @@ internal sealed class MelodyAudio : IDisposable
         var result = new AudioSelection();
         var options = new PickOptions
         {
-            PickerTitle = "Выберите аудиофайлы",
+            PickerTitle = UiMessages.PickAudioFiles,
             FileTypes = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
             {
                 [DevicePlatform.Android] = ["audio/*"],
@@ -220,7 +222,7 @@ internal sealed class MelodyAudio : IDisposable
     internal static async Task<string> Import(AudioSource source, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (!AudioSelection.Allowed(source.Name)) throw new InvalidDataException("Неподдерживаемое расширение.");
+        if (!AudioSelection.Allowed(source.Name)) throw new AppErrorException(AppErrorCode.UNSUPPORTED_EXTENSION);
         string file = Guid.NewGuid().ToString("N") + Path.GetExtension(source.Name).ToLowerInvariant();
         string scratch = Directory.CreateDirectory(Path.Combine(FileSystem.CacheDirectory, "MelodyCheck")).FullName;
         string temporary = Path.Combine(scratch, file);
@@ -232,12 +234,12 @@ internal sealed class MelodyAudio : IDisposable
                 var header = new byte[16];
                 int length = await input.ReadAtLeastAsync(header.AsMemory(), header.Length, false, token);
                 if (length != header.Length || !AudioSelection.AudioHeader(header))
-                    throw new InvalidDataException("Содержимое файла не похоже на аудио.");
+                    throw new AppErrorException(AppErrorCode.INVALID_AUDIO_CONTENT);
                 await using var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true);
                 await output.WriteAsync(header.AsMemory(), token);
                 await input.CopyToAsync(output, 81920, token);
                 if (source.Length is long expected && output.Length != expected)
-                    throw new InvalidDataException("Размер файла изменился при чтении.");
+                    throw new AppErrorException(AppErrorCode.AUDIO_SIZE_CHANGED);
             }, token);
 
             token.ThrowIfCancellationRequested();
@@ -265,7 +267,7 @@ internal sealed class MelodyAudio : IDisposable
 
     private async Task Open(string path, CancellationToken token = default)
     {
-        if (!File.Exists(path)) throw new FileNotFoundException("Файл мелодии недоступен.");
+        if (!File.Exists(path)) throw new AppErrorException(AppErrorCode.AUDIO_UNAVAILABLE);
         var ready = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 #if ANDROID
         var player = new Android.Media.MediaPlayer();
@@ -316,7 +318,7 @@ internal sealed class MelodyAudio : IDisposable
         _start = () => { if (!player.Play()) throw new InvalidDataException(); };
 #endif
         if (!await ready.Task.WaitAsync(TimeSpan.FromSeconds(15), token))
-            throw new InvalidDataException("Плеер не поддерживает этот аудиофайл.");
+            throw new AppErrorException(AppErrorCode.UNSUPPORTED_AUDIO);
     }
 
     internal async Task Play(string? file)

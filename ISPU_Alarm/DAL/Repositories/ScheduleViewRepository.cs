@@ -3,6 +3,7 @@ using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Repository;
 using ISPU_Alarm.DAL.PersistenceModel;
 using Microsoft.EntityFrameworkCore;
+using ISPU_Alarm.AppCore.Enums;
 
 namespace ISPU_Alarm.DAL.Repositories;
 

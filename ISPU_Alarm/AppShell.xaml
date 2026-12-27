@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:strings="clr-namespace:ISPU_Alarm.Resources.Strings"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:helpers="clr-namespace:ISPU_Alarm.PL.Helpers"
              x:Class="ISPU_Alarm.AppShell"
@@ -26,13 +27,13 @@
                        VerticalTextAlignment="Center" MinimumHeightRequest="44" Margin="8,0" LineBreakMode="TailTruncation"
                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" />
                 <ImageButton x:Name="RotateButton" Source="action_rotate.png" HorizontalOptions="Start"
-                             SemanticProperties.Description="Повернуть экран" IsVisible="False" Clicked="OnRotate" />
+                             SemanticProperties.Description="{x:Static strings:Common.RotateScreen}" IsVisible="False" Clicked="OnRotate" />
                 <HorizontalStackLayout x:Name="WideZoom" HorizontalOptions="Center" IsVisible="False">
-                    <ImageButton Source="action_zoom_out.png" SemanticProperties.Description="Отдалить" Clicked="OnZoomOut" />
-                    <ImageButton Source="action_zoom_in.png" SemanticProperties.Description="Приблизить" Clicked="OnZoomIn" />
+                    <ImageButton Source="action_zoom_out.png" SemanticProperties.Description="{x:Static strings:Common.ZoomOut}" Clicked="OnZoomOut" />
+                    <ImageButton Source="action_zoom_in.png" SemanticProperties.Description="{x:Static strings:Common.ZoomIn}" Clicked="OnZoomIn" />
                 </HorizontalStackLayout>
                 <ImageButton x:Name="RefreshButton" Source="action_restore.png" HorizontalOptions="End"
-                             SemanticProperties.Description="Обновить расписание" IsVisible="False" Clicked="OnRefresh" />
+                             SemanticProperties.Description="{x:Static strings:Common.RefreshSchedule}" IsVisible="False" Clicked="OnRefresh" />
                 <Label x:Name="ActionTitle" Grid.Row="1" FontSize="20" HorizontalTextAlignment="Center"
                        TextColor="{DynamicResource UiForeground}" FontFamily="{DynamicResource UiFont}" IsVisible="False" />
                 <helpers:ChromeLines x:Name="HeaderLines" Grid.Row="2" HeightRequest="10"
