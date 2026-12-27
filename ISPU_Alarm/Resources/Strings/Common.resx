@@ -40,7 +40,7 @@
         <value>Выбрать время</value>
     </data>
     <data name="TimePlaceholder" xml:space="preserve">
-        <value>ЧЧ:ММ</value>
+        <value>чч:мм</value>
     </data>
     <data name="MinutesExample" xml:space="preserve">
         <value>напр., 60</value>

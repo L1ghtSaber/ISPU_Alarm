@@ -9,7 +9,6 @@ using static ISPU_Alarm.AppCore.Helpers.EditorFormats;
 using ISPU_Alarm.AppCore.Interfaces.DTO;
 using ISPU_Alarm.AppCore.Interfaces.Services;
 using ISPU_Alarm.PL.Services;
-using System.Globalization;
 using ISPU_Alarm.AppCore.Helpers;
 using ISPU_Alarm.PL.Helpers;
 using ISPU_Alarm.PL.ViewModels;
@@ -31,7 +30,6 @@ public partial class EditorPage : ContentView
     private string[] Pairs => _vm.Pairs;
     private string[] Days => _vm.Days;
     private string[] Types => _vm.Types;
-    private static readonly CultureInfo Russian = CultureInfo.GetCultureInfo("ru-RU");
     internal event Action<int>? ActionChanged;
     internal EditorRequest? Request { get; private set; }
     internal bool ListVisible => Popup.IsVisible;
@@ -772,9 +770,6 @@ public partial class EditorPage : ContentView
         });
     }
 
-    private static bool ParseDate(string value, out DateTime date) =>
-        DateTime.TryParseExact(value, "dd.MM.yyyy", Russian, DateTimeStyles.None, out date);
-
     private enum DurationFormat { HOURS_MINUTES, MINUTES_SECONDS }
 
     private View Temporal(string title, bool date, string initial = "", DurationFormat? duration = null)
@@ -788,29 +783,14 @@ public partial class EditorPage : ContentView
         _updates?.Add(() => input.Text = _vm.State.Get(key, initial));
         if (_vm.State.Entity == EditorEntity.PERSONAL && _vm.State.Single) _intervalInputs[key] = input;
         SemanticProperties.SetHint(input, hint);
-        var button = Icon(date ? "action_calendar.png" : "action_clock.png", string.Format(Common.ChooseField, EditorLabels.Field(title)), 36, 7);
-        var grid = TextFieldGrid(input, button);
-        var day = Text("", 13);
-        if (date)
+        VerticalStackLayout stack;
+        if (date) stack = DateInput(input, EditorLabels.Field(title), () => source == _active);
+        else
         {
-            var picker = new DatePicker { Opacity = 0, InputTransparent = true,
-                WidthRequest = 1, HeightRequest = 1, MinimumWidthRequest = 0, MinimumHeightRequest = 0 };
-            Add(grid, picker, 0, 2);
-            picker.DateSelected += (_, e) =>
-            {
-                if (source == _active && e.NewDate is DateTime chosen) input.Text = chosen.ToString("dd.MM.yyyy");
-            };
-            button.Clicked += (_, _) =>
-            {
-                picker.Date = ParseDate(input.Text ?? "", out var dateValue) ? dateValue : null;
-                picker.IsOpen = true;
-            };
-            void ShowDay() => day.Text = ParseDate(input.Text ?? "", out var value) ? value.ToString("dddd", Russian) :
-                input.Text?.Length == 10 ? UiMessages.CheckDate : "";
-            ShowDay();
-            input.TextChanged += (_, _) => ShowDay();
+            var button = Icon("action_clock.png", string.Format(Common.ChooseField, EditorLabels.Field(title)), 36, 7);
+            button.Clicked += async (_, _) => await ChooseTimeAsync(input, button, duration);
+            stack = new VerticalStackLayout { Children = { Field(TextFieldGrid(input, button)) } };
         }
-        else button.Clicked += async (_, _) => await ChooseTimeAsync(input, button, duration);
         input.TextChanged += (_, e) =>
         {
             if (_updatingInterval || !Edited(source)) return;
@@ -820,9 +800,6 @@ public partial class EditorPage : ContentView
             if (_groupName != null) _groupName.Text = GroupName();
             RefreshPreview();
         };
-        var stack = new VerticalStackLayout();
-        stack.Children.Add(Field(grid));
-        if (date) stack.Children.Add(day);
         return stack;
     }
 

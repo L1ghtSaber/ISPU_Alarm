@@ -21,6 +21,7 @@ public partial class AppShell : ContentPage
     private readonly SchedulePage _schedule;
     private readonly ScheduleViewModel _calendar;
     private readonly EditorPage _editor;
+    private readonly ReportsPage _reports;
     private bool _dirty = true;
     private bool _landscape = false;
     private readonly Label _placeholder;
@@ -30,7 +31,7 @@ public partial class AppShell : ContentPage
     private bool _saved;
 
     public AppShell(QuestionnaireViewModel questionnaire, IScheduleDownloadService downloads,
-        IDownloadEnvironment environment, ScheduleViewModel calendar, IEditorService editor)
+        IDownloadEnvironment environment, ScheduleViewModel calendar, IEditorService editor, IReportsService reports)
     {
         InitializeComponent();
         _questionnaire = new QuestionnairePage(questionnaire, this);
@@ -53,6 +54,8 @@ public partial class AppShell : ContentPage
             DrawableElement.Add(ActionTabs, icon, 0, i);
         }
         PageHost.Children.Add(_editor);
+        _reports = new ReportsPage(reports) { IsVisible = false };
+        PageHost.Children.Add(_reports);
         _profile = questionnaire;
         _downloadModel = new DownloadViewModel(downloads, environment,
             (title, message) => ShowDialogAsync(title, message, Common.Yes, Common.No), RefreshDownloadReferencesAsync);
@@ -122,6 +125,7 @@ public partial class AppShell : ContentPage
     private void ApplyDownloadProfile()
     {
         _calendar.Profile(!_profile.IsStudent, _profile.TargetText);
+        _reports.ApplyProfile(_profile.IsStudent, _profile.TargetText);
         _dirty = true;
         _downloadModel.ApplyProfile(!_profile.IsStudent, _profile.TargetText,
             _profile.Teachers.Select(t => t.Name ?? ""), _profile.Units.Select(u => u.Display));
@@ -234,8 +238,10 @@ public partial class AppShell : ContentPage
 
     private async Task NavigateAsync(int index)
     {
+        bool openingReports = index == 6 && _saved && !_reports.IsVisible;
         SwitchPage(index);
-        if (_schedule.IsVisible)
+        if (openingReports) await _reports.ShowAsync();
+        else if (_schedule.IsVisible)
         {
             bool reset = _dirty;
             _dirty = false;
@@ -250,6 +256,8 @@ public partial class AppShell : ContentPage
         if (_schedule.IsVisible && index != 3)
             _schedule.Leave();
         if (_editor.IsVisible && index != 4) _editor.Leave();
+        if (_reports.IsVisible && index != 6) _reports.Leave();
+        _reports.IsVisible = index == 6 && _saved;
         _editor.IsVisible = index == 4 && _saved;
         ActionBar.IsVisible = ActionTitle.IsVisible = _editor.IsVisible;
         // вертикали верхнего ряда заканчиваются на оси общей горизонтали
@@ -366,6 +374,7 @@ public partial class AppShell : ContentPage
             return true;
         }
         if (_schedule.IsVisible && _schedule.CloseChoices()) return true;
+        if (_reports.IsVisible && _reports.Cancel()) return true;
         if (_landscape) { Rotate(); return true; }
         if (_editor.IsVisible && _editor.ListVisible)
         {

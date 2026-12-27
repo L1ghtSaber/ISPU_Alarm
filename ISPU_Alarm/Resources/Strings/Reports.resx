@@ -1,0 +1,260 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="Period" xml:space="preserve">
+        <value>Период</value>
+    </data>
+    <data name="Today" xml:space="preserve">
+        <value>Сегодня</value>
+    </data>
+    <data name="Week" xml:space="preserve">
+        <value>Неделя</value>
+    </data>
+    <data name="TwoWeeks" xml:space="preserve">
+        <value>Две недели</value>
+    </data>
+    <data name="Month" xml:space="preserve">
+        <value>Месяц</value>
+    </data>
+    <data name="Semester" xml:space="preserve">
+        <value>Семестр</value>
+    </data>
+    <data name="Custom" xml:space="preserve">
+        <value>Свой период</value>
+    </data>
+    <data name="From" xml:space="preserve">
+        <value>С</value>
+    </data>
+    <data name="Through" xml:space="preserve">
+        <value>По</value>
+    </data>
+    <data name="Role" xml:space="preserve">
+        <value>Кто я:</value>
+    </data>
+    <data name="Student" xml:space="preserve">
+        <value>студент</value>
+    </data>
+    <data name="Teacher" xml:space="preserve">
+        <value>преподаватель</value>
+    </data>
+    <data name="TeacherName" xml:space="preserve">
+        <value>Меня зовут...</value>
+    </data>
+    <data name="Subgroup" xml:space="preserve">
+        <value>Я в группе...</value>
+    </data>
+    <data name="NoData" xml:space="preserve">
+        <value>нет данных</value>
+    </data>
+    <data name="CollapseAll" xml:space="preserve">
+        <value>Свернуть все</value>
+    </data>
+    <data name="Main" xml:space="preserve">
+        <value>Основное</value>
+    </data>
+    <data name="AverageFreeTime" xml:space="preserve">
+        <value>Среднее свободное время в день</value>
+    </data>
+    <data name="AverageLessonTime" xml:space="preserve">
+        <value>Среднее время занятий в день</value>
+    </data>
+    <data name="AveragePersonalTime" xml:space="preserve">
+        <value>Среднее время личных событий в день</value>
+    </data>
+    <data name="LessonAndFreeDays" xml:space="preserve">
+        <value>Дни с занятиями / дни без занятий</value>
+    </data>
+    <data name="DayCountsFormat" xml:space="preserve">
+        <value>{0} / {1}</value>
+    </data>
+    <data name="AverageSleep" xml:space="preserve">
+        <value>Средняя продолжительность сна</value>
+    </data>
+    <data name="SleepDifference" xml:space="preserve">
+        <value>Отклонение от нормы сна (%)</value>
+    </data>
+    <data name="AverageHomework" xml:space="preserve">
+        <value>Среднее время на д/з</value>
+    </data>
+    <data name="HomeworkDifference" xml:space="preserve">
+        <value>Отклонение от плана д/з</value>
+    </data>
+    <data name="HomeworkDifferencePercent" xml:space="preserve">
+        <value>Отклонение от плана д/з (%)</value>
+    </data>
+    <data name="Schedule" xml:space="preserve">
+        <value>Расписание</value>
+    </data>
+    <data name="AverageFirstLesson" xml:space="preserve">
+        <value>Среднее время начала первой пары</value>
+    </data>
+    <data name="AverageLastLessonEnd" xml:space="preserve">
+        <value>Среднее время окончания последней пары</value>
+    </data>
+    <data name="MostLessons" xml:space="preserve">
+        <value>Максимальное количество пар в день</value>
+    </data>
+    <data name="MostFrequentSubject" xml:space="preserve">
+        <value>Самый частый предмет</value>
+    </data>
+    <data name="MostFrequentTeacher" xml:space="preserve">
+        <value>Самый частый преподаватель</value>
+    </data>
+    <data name="MostFrequentGroup" xml:space="preserve">
+        <value>Самая частая группа</value>
+    </data>
+    <data name="CancelledLessons" xml:space="preserve">
+        <value>Отменено занятий</value>
+    </data>
+    <data name="ReplacedLessons" xml:space="preserve">
+        <value>Заменено занятий</value>
+    </data>
+    <data name="Personal" xml:space="preserve">
+        <value>Личные события</value>
+    </data>
+    <data name="BusiestPersonalDay" xml:space="preserve">
+        <value>Самый загруженный день по личным событиям</value>
+    </data>
+    <data name="MostFrequentEvent" xml:space="preserve">
+        <value>Самое частое событие</value>
+    </data>
+    <data name="CancelledEvents" xml:space="preserve">
+        <value>Отменено событий</value>
+    </data>
+    <data name="ReplacedEvents" xml:space="preserve">
+        <value>Заменено событий</value>
+    </data>
+    <data name="Sleep" xml:space="preserve">
+        <value>Сон</value>
+    </data>
+    <data name="LongestSleep" xml:space="preserve">
+        <value>День с самым долгим сном</value>
+    </data>
+    <data name="ShortestSleep" xml:space="preserve">
+        <value>День с самым коротким сном</value>
+    </data>
+    <data name="AverageBedtime" xml:space="preserve">
+        <value>Среднее время засыпания</value>
+    </data>
+    <data name="AverageWakeUp" xml:space="preserve">
+        <value>Среднее время пробуждения</value>
+    </data>
+    <data name="MetSleepGoal" xml:space="preserve">
+        <value>Доля дней с выполненной нормой сна (%)</value>
+    </data>
+    <data name="Homework" xml:space="preserve">
+        <value>Д/з</value>
+    </data>
+    <data name="LongestHomework" xml:space="preserve">
+        <value>День с наибольшим временем на д/з</value>
+    </data>
+    <data name="ShortestHomework" xml:space="preserve">
+        <value>День с наименьшим временем на д/з</value>
+    </data>
+    <data name="AverageHomeworkStart" xml:space="preserve">
+        <value>Среднее время начала д/з</value>
+    </data>
+    <data name="AverageHomeworkEnd" xml:space="preserve">
+        <value>Среднее время окончания д/з</value>
+    </data>
+    <data name="ExceededHomework" xml:space="preserve">
+        <value>Доля дней с превышением плана д/з (%)</value>
+    </data>
+    <data name="RecordedDays" xml:space="preserve">
+        <value>Дней с записями</value>
+    </data>
+    <data name="Alarms" xml:space="preserve">
+        <value>Будильники</value>
+    </data>
+    <data name="Fired" xml:space="preserve">
+        <value>Срабатываний</value>
+    </data>
+    <data name="Missed" xml:space="preserve">
+        <value>Пропущено будильников</value>
+    </data>
+    <data name="DismissedPercent" xml:space="preserve">
+        <value>Успешные отключения (%)</value>
+    </data>
+    <data name="AverageDismissTime" xml:space="preserve">
+        <value>Среднее время до отключения</value>
+    </data>
+    <data name="AverageSnoozes" xml:space="preserve">
+        <value>Среднее количество откладываний</value>
+    </data>
+    <data name="AverageAttempts" xml:space="preserve">
+        <value>Среднее количество попыток прохождения игры</value>
+    </data>
+    <data name="BestGame" xml:space="preserve">
+        <value>Самая эффективная игра для пробуждения</value>
+    </data>
+    <data name="Games" xml:space="preserve">
+        <value>Игры</value>
+    </data>
+    <data name="Plays" xml:space="preserve">
+        <value>Сыграно партий</value>
+    </data>
+    <data name="Wins" xml:space="preserve">
+        <value>Побед</value>
+    </data>
+    <data name="Losses" xml:space="preserve">
+        <value>Поражений</value>
+    </data>
+    <data name="WinPercent" xml:space="preserve">
+        <value>Доля побед (%)</value>
+    </data>
+    <data name="BestScore" xml:space="preserve">
+        <value>Лучший результат</value>
+    </data>
+    <data name="AverageScore" xml:space="preserve">
+        <value>Средний результат</value>
+    </data>
+    <data name="WorstScore" xml:space="preserve">
+        <value>Худший результат</value>
+    </data>
+    <data name="AlarmPlays" xml:space="preserve">
+        <value>Партий при отключении будильника</value>
+    </data>
+    <data name="FreePlays" xml:space="preserve">
+        <value>Партий в свободном режиме</value>
+    </data>
+    <data name="DayFormat" xml:space="preserve">
+        <value>{0:dd.MM.yyyy} ({0:dddd})</value>
+    </data>
+    <data name="PeriodFormat" xml:space="preserve">
+        <value>{0:dd.MM.yyyy} - {1:dd.MM.yyyy}</value>
+    </data>
+    <data name="Build" xml:space="preserve">
+        <value>Составить отчёт</value>
+    </data>
+    <data name="Building" xml:space="preserve">
+        <value>Составление отчёта...</value>
+    </data>
+    <data name="DayValueFormat" xml:space="preserve">
+        <value>{0}&#10;{1}</value>
+    </data>
+    <data name="DismissTimeFormat" xml:space="preserve">
+        <value>{0:00}:{1:00}:{2:00}</value>
+    </data>
+    <data name="AverageAlarmsPerDay" xml:space="preserve">
+        <value>Среднее число будильников в день</value>
+    </data>
+    <data name="AverageAlarmsPerWakeUp" xml:space="preserve">
+        <value>Среднее число будильников на подъём</value>
+    </data>
+</root>

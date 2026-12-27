@@ -24,7 +24,7 @@
         </value>
     </resheader>
     <data name="InvalidProfileTime" xml:space="preserve">
-        <value>Проверьте формат времени: длительности от 0 до 1440 минут, время суток ЧЧ:ММ</value>
+        <value>Проверьте формат времени: длительности от 0 до 1440 минут, время суток чч:мм</value>
     </data>
     <data name="ProfileSaved" xml:space="preserve">
         <value>Анкета успешно сохранена!</value>
@@ -147,7 +147,7 @@
     </data>
     <data name="ScheduleHttpError" xml:space="preserve">
         <value>Сайт расписания вернул ошибку HTTP 
-{0}.</value>
+{0}</value>
     </data>
     <data name="ScheduleTimeout" xml:space="preserve">
         <value>Сайт расписания не ответил вовремя</value>
@@ -373,7 +373,7 @@
         <value>Файл мелодии недоступен</value>
     </data>
     <data name="UnsupportedAudio" xml:space="preserve">
-        <value>Плеер не поддерживает этот аудиофайл.</value>
+        <value>Плеер не поддерживает этот аудиофайл</value>
     </data>
     <data name="NoLessonsToday" xml:space="preserve">
         <value>Сегодня нет занятий</value>
@@ -382,115 +382,115 @@
         <value>Нет сигнала</value>
     </data>
     <data name="StorageFailed" xml:space="preserve">
-        <value>Не удалось выполнить операцию с базой данных.</value>
+        <value>Не удалось выполнить операцию с базой данных</value>
     </data>
     <data name="AccessDenied" xml:space="preserve">
-        <value>Нет доступа к файлу или папке.</value>
+        <value>Нет доступа к файлу или папке</value>
     </data>
     <data name="OperationFailed" xml:space="preserve">
-        <value>Не удалось выполнить операцию.</value>
+        <value>Не удалось выполнить операцию</value>
     </data>
     <data name="DirectoryItem" xml:space="preserve">
         <value>{0} / {1}</value>
     </data>
     <data name="InvalidGroup" xml:space="preserve">
-        <value>Введите группу в формате, например, 2-45 или 1-ТЭ-5ЭМ(х).</value>
+        <value>Введите группу в формате, например, 2-45 или 1-ТЭ-5ЭМ(х)</value>
     </data>
     <data name="InvalidSubgroup" xml:space="preserve">
-        <value>Укажите подгруппу, например 1-41х, или выберите «–».</value>
+        <value>Укажите подгруппу, например 1-41х, или выберите «–»</value>
     </data>
     <data name="InvalidTeacher" xml:space="preserve">
-        <value>Введите фамилию и инициалы или полные имя и отчество.</value>
+        <value>Введите фамилию и инициалы или полные имя и отчество</value>
     </data>
     <data name="InvalidInitials" xml:space="preserve">
-        <value>Укажите имя и отчество или два инициала.</value>
+        <value>Укажите имя и отчество или два инициала</value>
     </data>
     <data name="InvalidDate" xml:space="preserve">
-        <value>Проверьте дату.</value>
+        <value>Проверьте дату</value>
     </data>
     <data name="InvalidTimeOrDuration" xml:space="preserve">
-        <value>Проверьте время или длительность.</value>
+        <value>Проверьте время или длительность</value>
     </data>
     <data name="RequiredField" xml:space="preserve">
-        <value>Заполните поле «{0}».</value>
+        <value>Заполните поле «{0}»</value>
     </data>
     <data name="InvalidPeriodBounds" xml:space="preserve">
-        <value>Проверьте границы периода.</value>
+        <value>Проверьте границы периода</value>
     </data>
     <data name="InvalidInterval" xml:space="preserve">
-        <value>Проверьте интервал.</value>
+        <value>Проверьте интервал</value>
     </data>
     <data name="LinkedAlarmShiftRequired" xml:space="preserve">
-        <value>Для связанных сигналов выберите сдвиг времени.</value>
+        <value>Для связанных сигналов выберите сдвиг времени</value>
     </data>
     <data name="InvalidAlarmOffset" xml:space="preserve">
-        <value>Проверьте смещение сигнала.</value>
+        <value>Проверьте смещение сигнала</value>
     </data>
     <data name="InvalidPeriod" xml:space="preserve">
-        <value>Проверьте период.</value>
+        <value>Проверьте период</value>
     </data>
     <data name="NoRecordsToSave" xml:space="preserve">
-        <value>Нет записей для сохранения.</value>
+        <value>Нет записей для сохранения</value>
     </data>
     <data name="SelectSemester" xml:space="preserve">
-        <value>Выберите семестр.</value>
+        <value>Выберите семестр</value>
     </data>
     <data name="NoCurrentSemester" xml:space="preserve">
-        <value>Нет текущего учебного семестра.</value>
+        <value>Нет текущего учебного семестра</value>
     </data>
     <data name="OwnScheduleMissing" xml:space="preserve">
-        <value>Нет своего расписания на текущий семестр.</value>
+        <value>Нет своего расписания на текущий семестр</value>
     </data>
     <data name="AlarmEventRequired" xml:space="preserve">
-        <value>Выберите событие для сигнала.</value>
+        <value>Выберите событие для сигнала</value>
     </data>
     <data name="MelodyRequired" xml:space="preserve">
-        <value>Выберите доступную мелодию.</value>
+        <value>Выберите доступную мелодию</value>
     </data>
     <data name="InconsistentTimes" xml:space="preserve">
-        <value>Согласуйте время начала, окончания и длительность.</value>
+        <value>Согласуйте время начала, окончания и длительность</value>
     </data>
     <data name="InvalidGroupName" xml:space="preserve">
-        <value>Проверьте название группы.</value>
+        <value>Проверьте название группы</value>
     </data>
     <data name="LessonOwnerRequired" xml:space="preserve">
-        <value>У занятия должен остаться владелец.</value>
+        <value>У занятия должен остаться владелец</value>
     </data>
     <data name="RoleRequired" xml:space="preserve">
-        <value>Выберите роль.</value>
+        <value>Выберите роль</value>
     </data>
     <data name="InvalidProfileDurations" xml:space="preserve">
-        <value>Укажите все длительности от 0 до 1440 минут.</value>
+        <value>Укажите все длительности от 0 до 1440 минут</value>
     </data>
     <data name="InvalidProfileTimes" xml:space="preserve">
-        <value>Укажите всё время в формате ЧЧ:ММ.</value>
+        <value>Укажите всё время в формате чч:мм</value>
     </data>
     <data name="InconsistentProfileTimes" xml:space="preserve">
-        <value>Проверьте согласованность времени анкеты.</value>
+        <value>Проверьте согласованность времени анкеты</value>
     </data>
     <data name="SemesterNotFound" xml:space="preserve">
-        <value>Семестр не найден.</value>
+        <value>Семестр не найден</value>
     </data>
     <data name="CurrentSemesterRequired" xml:space="preserve">
-        <value>Для загрузки выберите текущий семестр.</value>
+        <value>Для загрузки выберите текущий семестр</value>
     </data>
     <data name="AmbiguousScheduleHistory" xml:space="preserve">
-        <value>Найдено несколько одноимённых расписаний. Уточните подгруппу или выберите «–» для всех.</value>
+        <value>Найдено несколько одноимённых расписаний. Уточните подгруппу или выберите «–» для всех</value>
     </data>
     <data name="PartialConfirmationRequired" xml:space="preserve">
-        <value>Подтвердите сохранение неполного расписания.</value>
+        <value>Подтвердите сохранение неполного расписания</value>
     </data>
     <data name="DuplicateSchedulePosition" xml:space="preserve">
-        <value>Повтор позиции в расписании. Данные не изменены.</value>
+        <value>Повтор позиции в расписании. Данные не изменены</value>
     </data>
     <data name="InvalidSchedulePeriod" xml:space="preserve">
-        <value>Недопустимый период расписания.</value>
+        <value>Недопустимый период расписания</value>
     </data>
     <data name="InvalidLessonTimes" xml:space="preserve">
-        <value>Проверьте время учебных пар.</value>
+        <value>Проверьте время учебных пар</value>
     </data>
     <data name="SelectSubgroup" xml:space="preserve">
-        <value>Выберите подгруппу.</value>
+        <value>Выберите подгруппу</value>
     </data>
     <data name="LessonIdNotFound" xml:space="preserve">
         <value>Занятие с id={0} не найдено.</value>

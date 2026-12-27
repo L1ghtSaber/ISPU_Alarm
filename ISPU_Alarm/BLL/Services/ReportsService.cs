@@ -4,7 +4,7 @@ using ISPU_Alarm.AppCore.Interfaces.Services;
 
 namespace ISPU_Alarm.BLL.Services;
 
-public class ReportsService : IReportsService
+public partial class ReportsService : IReportsService
 {
     private readonly IDbRepositoryFactory _dbFactory;
 

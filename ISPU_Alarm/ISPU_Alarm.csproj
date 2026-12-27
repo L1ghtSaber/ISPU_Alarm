@@ -83,15 +83,7 @@
 
     <ItemGroup>
         <UiStringResource Include="Resources\Strings\Common.resx;Resources\Strings\UiMessages.resx;Resources\Strings\Profile.resx;
-                                   Resources\Strings\ScheduleDownload.resx;Resources\Strings\Schedule.resx;Resources\Strings\Editor.resx" />
-        <EmbeddedResource Update="Resources\Strings\Report.resx">
-            <Generator>MSBuild:Compile</Generator>
-            <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
-            <StronglyTypedNamespace>ISPU_Alarm.Resources.Strings</StronglyTypedNamespace>
-            <StronglyTypedClassName>%(Filename)</StronglyTypedClassName>
-            <StronglyTypedFileName>$(IntermediateOutputPath)%(Filename).g.cs</StronglyTypedFileName>
-            <PublicClass>true</PublicClass>
-        </EmbeddedResource>
+                                   Resources\Strings\ScheduleDownload.resx;Resources\Strings\Schedule.resx;Resources\Strings\Editor.resx;Resources\Strings\Reports.resx" />
     </ItemGroup>
 
     <!-- классы строк нужны уже при первом проходе компилятора WinUI -->

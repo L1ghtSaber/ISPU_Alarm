@@ -1,3 +1,4 @@
+using System.Globalization;
 using ISPU_Alarm.Resources.Strings;
 using static ISPU_Alarm.PL.Helpers.DrawableElement;
 
@@ -5,6 +6,8 @@ namespace ISPU_Alarm.PL.Controls;
 
 internal static class EditorFields
 {
+    private static readonly CultureInfo Russian = CultureInfo.GetCultureInfo("ru-RU");
+
     public static Grid Columns(params double[] weights)
     {
         var grid = new Grid();
@@ -50,6 +53,33 @@ internal static class EditorFields
         Add(grid, label, 0, 0);
         Add(grid, field, 0, 1);
         return grid;
+    }
+
+    public static bool ParseDate(string value, out DateTime date) =>
+        DateTime.TryParseExact(value, "dd.MM.yyyy", Russian, DateTimeStyles.None, out date);
+
+    public static VerticalStackLayout DateInput(Entry input, string title, Func<bool>? active = null)
+    {
+        var button = Icon("action_calendar.png", string.Format(Common.ChooseField, title), 36, 7);
+        var grid = TextFieldGrid(input, button);
+        var day = Text("", 13);
+        var picker = new DatePicker { Opacity = 0, InputTransparent = true,
+            WidthRequest = 1, HeightRequest = 1, MinimumWidthRequest = 0, MinimumHeightRequest = 0 };
+        Add(grid, picker, 0, 2);
+        picker.DateSelected += (_, e) =>
+        {
+            if ((active == null || active()) && e.NewDate is DateTime chosen) input.Text = chosen.ToString("dd.MM.yyyy", Russian);
+        };
+        button.Clicked += (_, _) =>
+        {
+            picker.Date = ParseDate(input.Text ?? "", out var dateValue) ? dateValue : null;
+            picker.IsOpen = true;
+        };
+        void ShowDay() => day.Text = ParseDate(input.Text ?? "", out var value) ? value.ToString("dddd", Russian) :
+            input.Text?.Length == 10 ? UiMessages.CheckDate : "";
+        ShowDay();
+        input.TextChanged += (_, _) => ShowDay();
+        return new VerticalStackLayout { Children = { Field(grid), day } };
     }
 
     public static Grid BoundsRow(string from, View start, string to, View end)
@@ -207,17 +237,19 @@ internal static class EditorFields
         return Field(grid);
     }
 
-    public static View Section(string title, string summary, bool open, Action toggle, bool preview = false)
-        => Section(title, summary, open, toggle, out _, preview);
+    public static View Section(string title, string? summary, bool open, Action toggle,
+        bool preview = false, double size = 16)
+        => Section(title, summary, open, toggle, out _, preview, size);
 
-    public static View Section(string title, string summary, bool open, Action toggle, out Label? info, bool preview = false)
+    public static View Section(string title, string? summary, bool open, Action toggle, out Label? info,
+        bool preview = false, double size = 16)
     {
         info = null;
-        var header = Columns(preview ? 1 : 0, preview ? 0 : 1, 0);
-        var name = Text(title, 16);
+        var header = preview || summary == null ? Columns(1, 0, 0) : Columns(0, 1, 0);
+        var name = Text(title, size);
         name.FontAttributes = FontAttributes.Bold;
         Add(header, name, 0, preview ? 1 : 0);
-        if (!preview)
+        if (!preview && summary != null)
         {
             info = Text(summary, 14);
             info.HorizontalTextAlignment = TextAlignment.End;
