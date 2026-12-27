@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="Description" xml:space="preserve">
+        <value>Приложение: "ISPU Alarm" – программа для организации личного тайм-менеджмента учащимся и преподавателям ИГЭУ</value>
+    </data>
+<!--    <data name="VersionFormat" xml:space="preserve">-->
+<!--        <value>Версия: {0}, сборка: {1}</value>-->
+<!--        <comment>{0} - версия приложения, {1} - номер сборки</comment>-->
+<!--    </data>-->
+    <data name="VersionFormat" xml:space="preserve">
+        <value>Версия: {0} ({1})</value>
+        <comment>{0} - версия приложения, {1} - платформа</comment>
+    </data>
+    <data name="PlatformWindows" xml:space="preserve">
+        <value>Desktop Windows</value>
+    </data>
+    <data name="PlatformAndroid" xml:space="preserve">
+        <value>Mobile Android</value>
+    </data>
+    <data name="PlatformIOS" xml:space="preserve">
+        <value>Mobile iOS</value>
+    </data>
+    <data name="PlatformMacOS" xml:space="preserve">
+        <value>Desktop macOS</value>
+    </data>
+    <data name="DeveloperFormat" xml:space="preserve">
+        <value>Разработчик: {0}</value>
+        <comment>{0} - имя разработчика или ссылка на профиль</comment>
+    </data>
+    <data name="Developer" xml:space="preserve">
+        <value>Шарыпов А. [GitHub @L1ghtSaber] + Иванов К. (загрузчик расписания)</value>
+    </data>
+    <data name="Guide" xml:space="preserve">
+        <value>Руководство</value>
+    </data>
+    <data name="CollapseAll" xml:space="preserve">
+        <value>Свернуть все</value>
+    </data>
+    <data name="GuideError" xml:space="preserve">
+        <value>Не удалось открыть руководство. Нажмите вкладку «О программе» ещё раз.</value>
+    </data>
+    <data name="ContactFormat" xml:space="preserve">
+        <value>По вопросам качества и с предложениями улучшений обращайтесь на: {0}</value>
+        <comment>{0} - адрес электронной почты</comment>
+    </data>
+    <data name="Email" xml:space="preserve">
+        <value>asharypovv+dev@gmail.com</value>
+    </data>
+</root>

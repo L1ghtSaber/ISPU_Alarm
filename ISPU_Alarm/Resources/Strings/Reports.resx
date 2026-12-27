@@ -69,13 +69,13 @@
         <value>Основное</value>
     </data>
     <data name="AverageFreeTime" xml:space="preserve">
-        <value>Среднее свободное время в день</value>
+        <value>Ср. свободное время в день</value>
     </data>
     <data name="AverageLessonTime" xml:space="preserve">
-        <value>Среднее время занятий в день</value>
+        <value>Ср. время занятий в день</value>
     </data>
     <data name="AveragePersonalTime" xml:space="preserve">
-        <value>Среднее время личных событий в день</value>
+        <value>Ср. время личных событий в день</value>
     </data>
     <data name="LessonAndFreeDays" xml:space="preserve">
         <value>Дни с занятиями / дни без занятий</value>
@@ -84,13 +84,13 @@
         <value>{0} / {1}</value>
     </data>
     <data name="AverageSleep" xml:space="preserve">
-        <value>Средняя продолжительность сна</value>
+        <value>Ср. продолжительность сна</value>
     </data>
     <data name="SleepDifference" xml:space="preserve">
         <value>Отклонение от нормы сна (%)</value>
     </data>
     <data name="AverageHomework" xml:space="preserve">
-        <value>Среднее время на д/з</value>
+        <value>Ср. время на д/з</value>
     </data>
     <data name="HomeworkDifference" xml:space="preserve">
         <value>Отклонение от плана д/з</value>
@@ -102,10 +102,10 @@
         <value>Расписание</value>
     </data>
     <data name="AverageFirstLesson" xml:space="preserve">
-        <value>Среднее время начала первой пары</value>
+        <value>Ср. время начала первой пары</value>
     </data>
     <data name="AverageLastLessonEnd" xml:space="preserve">
-        <value>Среднее время окончания последней пары</value>
+        <value>Ср. время окончания последней пары</value>
     </data>
     <data name="MostLessons" xml:space="preserve">
         <value>Максимальное количество пар в день</value>
@@ -150,10 +150,10 @@
         <value>День с самым коротким сном</value>
     </data>
     <data name="AverageBedtime" xml:space="preserve">
-        <value>Среднее время засыпания</value>
+        <value>Ср. время засыпания</value>
     </data>
     <data name="AverageWakeUp" xml:space="preserve">
-        <value>Среднее время пробуждения</value>
+        <value>Ср. время пробуждения</value>
     </data>
     <data name="MetSleepGoal" xml:space="preserve">
         <value>Доля дней с выполненной нормой сна (%)</value>
@@ -168,10 +168,10 @@
         <value>День с наименьшим временем на д/з</value>
     </data>
     <data name="AverageHomeworkStart" xml:space="preserve">
-        <value>Среднее время начала д/з</value>
+        <value>Ср. время начала д/з</value>
     </data>
     <data name="AverageHomeworkEnd" xml:space="preserve">
-        <value>Среднее время окончания д/з</value>
+        <value>Ср. время окончания д/з</value>
     </data>
     <data name="ExceededHomework" xml:space="preserve">
         <value>Доля дней с превышением плана д/з (%)</value>
@@ -192,13 +192,13 @@
         <value>Успешные отключения (%)</value>
     </data>
     <data name="AverageDismissTime" xml:space="preserve">
-        <value>Среднее время до отключения</value>
+        <value>Ср. время до отключения</value>
     </data>
     <data name="AverageSnoozes" xml:space="preserve">
-        <value>Среднее количество откладываний</value>
+        <value>Ср. количество откладываний</value>
     </data>
     <data name="AverageAttempts" xml:space="preserve">
-        <value>Среднее количество попыток прохождения игры</value>
+        <value>Ср. количество попыток прохождения игры</value>
     </data>
     <data name="BestGame" xml:space="preserve">
         <value>Самая эффективная игра для пробуждения</value>
@@ -222,7 +222,7 @@
         <value>Лучший результат</value>
     </data>
     <data name="AverageScore" xml:space="preserve">
-        <value>Средний результат</value>
+        <value>Ср. результат</value>
     </data>
     <data name="WorstScore" xml:space="preserve">
         <value>Худший результат</value>
@@ -252,9 +252,9 @@
         <value>{0:00}:{1:00}:{2:00}</value>
     </data>
     <data name="AverageAlarmsPerDay" xml:space="preserve">
-        <value>Среднее число будильников в день</value>
+        <value>Ср. число будильников в день</value>
     </data>
     <data name="AverageAlarmsPerWakeUp" xml:space="preserve">
-        <value>Среднее число будильников на подъём</value>
+        <value>Ср. число будильников на подъём</value>
     </data>
 </root>

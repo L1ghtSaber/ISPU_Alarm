@@ -11,9 +11,18 @@ namespace ISPU_Alarm;
 public partial class AppShell : ContentPage
 {
     private static readonly string[] Titles = [Common.AboutTitle, Common.ProfileTitle, Common.DownloadTitle, Common.ScheduleTitle,
-        Common.EditorTitle, Common.GamesTitle, Common.ReportsTitle, Common.SettingsTitle];
+        Common.EditorTitle,
+        Common.GamesTitle,
+        Common.ReportsTitle,
+        Common.SettingsTitle
+    ];
     private static readonly string[] Icons = ["nav_info.png", "nav_profile.png", "nav_download.png", "nav_schedule.png",
-        "nav_edit.png", "nav_games.png", "nav_reports.png", "nav_settings.png"];
+        "nav_edit.png",
+        "nav_games.png",
+        "nav_reports.png",
+        "nav_settings.png"
+    ];
+    private readonly AboutPage _about;
     private readonly QuestionnairePage _questionnaire;
     private readonly DownloadPage _download;
     private readonly DownloadViewModel _downloadModel;
@@ -34,6 +43,8 @@ public partial class AppShell : ContentPage
         IDownloadEnvironment environment, ScheduleViewModel calendar, IEditorService editor, IReportsService reports)
     {
         InitializeComponent();
+        _about = new AboutPage { IsVisible = false };
+        PageHost.Children.Add(_about);
         _questionnaire = new QuestionnairePage(questionnaire, this);
         _calendar = calendar;
         _schedule = new SchedulePage(calendar, OpenEditor) { IsVisible = false };
@@ -240,7 +251,8 @@ public partial class AppShell : ContentPage
     {
         bool openingReports = index == 6 && _saved && !_reports.IsVisible;
         SwitchPage(index);
-        if (openingReports) await _reports.ShowAsync();
+        if (index == 0) await _about.ShowAsync();
+        else if (openingReports) await _reports.ShowAsync();
         else if (_schedule.IsVisible)
         {
             bool reset = _dirty;
@@ -273,11 +285,16 @@ public partial class AppShell : ContentPage
         PageTitle.Text = Titles[index];
         FooterLines.SelectedIndex = index;
 
+        _about.IsVisible = index == 0;
         _questionnaire.IsVisible = index == 1;
 
-        _placeholder.Text = UiMessages.CompleteProfile;
-        _placeholder.IsVisible = index != 1 && !_saved &&
-                                 index is not (0 or 7);
+        bool comingSoon = index == 7 || (index == 5 && _saved);
+
+        _placeholder.Text = comingSoon
+            ? UiMessages.ComingSoon
+            : UiMessages.CompleteProfile;
+
+        _placeholder.IsVisible = comingSoon || (!_saved && index is not (0 or 1));
 
         UpdateScheduleVisibility();
     }

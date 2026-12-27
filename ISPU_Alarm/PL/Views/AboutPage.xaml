@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:strings="clr-namespace:ISPU_Alarm.Resources.Strings"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ISPU_Alarm.PL.Views.AboutPage"
+             BackgroundColor="{DynamicResource UiBackground}">
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <Style x:Key="AboutText" TargetType="Label">
+                <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
+                <Setter Property="TextColor" Value="{DynamicResource UiForeground}" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="LineBreakMode" Value="WordWrap" />
+            </Style>
+        </ResourceDictionary>
+    </ContentView.Resources>
+    <Grid x:Name="Body" RowDefinitions="*,Auto" RowSpacing="6" Padding="8,12,8,6"
+          MaximumWidthRequest="960" HorizontalOptions="Center">
+        <ScrollView VerticalScrollBarVisibility="Default">
+            <VerticalStackLayout Spacing="6">
+                <VerticalStackLayout.Padding>
+                    <OnPlatform x:TypeArguments="Thickness" Default="0">
+                        <On Platform="WinUI" Value="0,0,20,0" />
+                    </OnPlatform>
+                </VerticalStackLayout.Padding>
+                <Label Text="{x:Static strings:About.Description}" Style="{StaticResource AboutText}" />
+                <Label x:Name="VersionLabel" Style="{StaticResource AboutText}" />
+                <Label x:Name="DeveloperLabel" Style="{StaticResource AboutText}" />
+                <BoxView HeightRequest="4" CornerRadius="2" BackgroundColor="{DynamicResource UiForeground}" />
+                <Grid x:Name="GuideHeader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="6">
+                    <Label x:Name="GuideTitle" Text="{x:Static strings:About.Guide}"
+                           Style="{StaticResource AboutText}" FontSize="20" FontAttributes="Bold"
+                           VerticalTextAlignment="Center" />
+                    <ContentView x:Name="CollapseAction" Grid.Column="1" HorizontalOptions="End" IsVisible="False" />
+                </Grid>
+                <Label x:Name="GuideError" Text="{x:Static strings:About.GuideError}"
+                       Style="{StaticResource AboutText}" IsVisible="False" />
+                <VerticalStackLayout x:Name="Sections" Spacing="6" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <Label Grid.Row="1" x:Name="ContactLabel" Style="{StaticResource AboutText}"
+               FontAttributes="Italic" HorizontalTextAlignment="Start" />
+    </Grid>
+</ContentView>

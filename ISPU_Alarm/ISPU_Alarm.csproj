@@ -82,7 +82,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <UiStringResource Include="Resources\Strings\Common.resx;Resources\Strings\UiMessages.resx;Resources\Strings\Profile.resx;
+        <UiStringResource Include="Resources\Strings\Common.resx;Resources\Strings\UiMessages.resx;Resources\Strings\About.resx;Resources\Strings\Profile.resx;
                                    Resources\Strings\ScheduleDownload.resx;Resources\Strings\Schedule.resx;Resources\Strings\Editor.resx;Resources\Strings\Reports.resx" />
     </ItemGroup>
 

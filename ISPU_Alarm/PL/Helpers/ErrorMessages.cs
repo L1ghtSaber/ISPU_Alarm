@@ -154,6 +154,13 @@ internal static class ErrorMessages
         AppErrorCode.TABLE_FORMAT when error.Parameters is [AppError cause] =>
             string.Format(UiMessages.TableFormat, Describe(cause)),
         AppErrorCode.TABLE_FORMAT => string.Format(UiMessages.TableFormat, UiMessages.OperationFailed),
+        AppErrorCode.GUIDE_SECTION_EXPECTED when error.Parameters is [int line] =>
+            string.Format(UiMessages.GuideSectionExpected, line),
+        AppErrorCode.GUIDE_HEADING_LEVEL_SKIPPED when error.Parameters is [int line] =>
+            string.Format(UiMessages.GuideHeadingLevelSkipped, line),
+        AppErrorCode.GUIDE_HEADING_EMPTY when error.Parameters is [int line] =>
+            string.Format(UiMessages.GuideHeadingEmpty, line),
+        AppErrorCode.GUIDE_SECTIONS_MISSING => UiMessages.GuideSectionsMissing,
         _ => UiMessages.OperationFailed
     };
 

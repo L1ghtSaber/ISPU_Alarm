@@ -714,4 +714,19 @@
     <data name="GroupModeName" xml:space="preserve">
         <value>группы</value>
     </data>
+    <data name="GuideSectionExpected" xml:space="preserve">
+        <value>В строке {0} ожидался заголовок раздела руководства.</value>
+    </data>
+    <data name="GuideHeadingLevelSkipped" xml:space="preserve">
+        <value>В строке {0} пропущен уровень заголовка руководства.</value>
+    </data>
+    <data name="GuideHeadingEmpty" xml:space="preserve">
+        <value>В строке {0} руководства нет текста заголовка.</value>
+    </data>
+    <data name="GuideSectionsMissing" xml:space="preserve">
+        <value>В руководстве нет разделов.</value>
+    </data>
+    <data name="ComingSoon" xml:space="preserve">
+        <value>Эта часть скоро будет реализована</value>
+    </data>
 </root>
