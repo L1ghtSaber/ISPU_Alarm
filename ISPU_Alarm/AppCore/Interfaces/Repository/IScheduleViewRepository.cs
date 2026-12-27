@@ -10,7 +10,6 @@ public interface IScheduleViewRepository
     Task<List<EventPause>> GetAlarmPausesAsync();
     Task<ScheduleViewDto> GetAsync();
     Task SetSemesterAsync(int? id);
-    Task SetLastOwnerAsync(int? academicUnitId, int? teacherId);
     Task<List<Semester>> GetSemestersAsync();
     Task<List<ScheduleHistoryDto>> GetHistoryAsync();
 }

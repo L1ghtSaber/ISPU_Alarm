@@ -16,7 +16,11 @@ internal sealed class EditorViewModel(IEditorService service)
 
     internal int DataRevision => service.DataRevision;
     internal EditorRow Values => service.Values;
-    internal EditorRow Profile => service.Profile;
+    internal IReadOnlyList<TimeslotDto> Slots => service.Slots;
+    internal string[] Pairs => service.Pairs;
+    internal string[] Days => service.Days;
+    internal string[] Types => service.Types;
+    internal QuestionnaireDto Profile => service.Profile;
     internal bool Own => service.Own;
     internal int Advance => service.Advance;
     internal DateTime? FirstToday => service.First(DateTime.Today);

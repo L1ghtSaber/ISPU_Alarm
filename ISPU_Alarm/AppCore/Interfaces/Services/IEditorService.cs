@@ -6,9 +6,13 @@ namespace ISPU_Alarm.AppCore.Interfaces.Services;
 public interface IEditorService
 {
     IEditorState State { get; }
-    List<EditorRow> Rows(EditorEntity entity);
+    IReadOnlyList<EditorRow> Rows(EditorEntity entity);
     string[] NamesOf(EditorEntity entity);
-    EditorRow Profile { get; }
+    QuestionnaireDto Profile { get; }
+    IReadOnlyList<TimeslotDto> Slots { get; }
+    string[] Pairs { get; }
+    string[] Days { get; }
+    string[] Types { get; }
     string[] Categories { get; }
     IReadOnlyList<SemesterDto> Terms { get; }
     string[] GamesList { get; }
@@ -20,7 +24,7 @@ public interface IEditorService
     void SelectRow(EditorRow row);
     void Persist();
     string[] ReferencedMelodyPaths();
-    List<EditorRow> Plan { get; }
+    IReadOnlyList<EditorRow> Plan { get; }
     int Found { get; }
     int Skipped { get; }
     IEnumerable<EditorRow> Related(EditorEntity entity, EditorRow r);

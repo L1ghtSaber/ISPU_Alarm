@@ -54,13 +54,6 @@ internal sealed class ScheduleViewRepository(IspuAlarmContext context) : ISchedu
         return state;
     }
 
-    public async Task SetLastOwnerAsync(int? academicUnitId, int? teacherId)
-    {
-        var state = await GetOrCreateAsync();
-        if (academicUnitId.HasValue) state.LastAcademicUnitId = academicUnitId;
-        if (teacherId.HasValue) state.LastTeacherId = teacherId;
-    }
-
     public Task<List<Semester>> GetSemestersAsync()
         => context.Semesters.AsNoTracking().OrderByDescending(s => s.StartYear)
             .ThenByDescending(s => s.Term).ToListAsync();

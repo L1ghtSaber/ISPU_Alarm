@@ -7,7 +7,6 @@ public interface IDbRepository : IAsyncDisposable
     IScheduleViewRepository ScheduleView { get; }
     IStatisticsRepository Statistics { get; }
     ILessonRepository Lessons { get; }
-    IRepository<UserEvent> UserEvents { get; }
     IRepository<Subject> Subjects { get; }
     IRepository<Teacher> Teachers { get; }
     IRepository<Classroom> Classrooms { get; }

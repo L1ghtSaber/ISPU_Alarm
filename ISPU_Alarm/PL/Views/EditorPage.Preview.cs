@@ -103,7 +103,7 @@ public partial class EditorPage
         var terms = _vm.State.Entity == EditorEntity.LESSON ? TermLabels : null;
         for (int i = start; i < end; i++) PreviewPanel.Children.Add(Result(_vm.Plan[i], labels, changes, terms));
         if (end < _vm.Plan.Count)
-            PreviewPanel.Children.Add(AddButton(Common.ShowMore, () =>
+            PreviewPanel.Children.Add(ActionButton(Common.ShowMore, "action_add.png", Common.ShowMore, () =>
             {
                 PreviewPanel.Children.RemoveAt(PreviewPanel.Children.Count - 1);
                 AppendResults(end, entity);
@@ -280,9 +280,9 @@ public partial class EditorPage
             var drafts = new List<EditorRequest>();
             for (int pair = FirstPair; pair < Math.Min(Pairs.Length, FirstPair + count); pair++)
             {
-                string slot = Pairs[pair];
-                var start = date + Clock(slot.Substring(3, 5));
-                var end = date + Clock(slot.Substring(9, 5));
+                var slot = _vm.Slots[pair];
+                var start = date + slot.StartTime;
+                var end = date + slot.EndTime;
                 drafts.Add(new(mode, EventKind.LESSON, start, end, (short)(pair + 1),
                     _vm.Request?.SemesterId, _vm.Request?.Owner, _vm.State.TeacherOwner, _vm.State.Get(Key.ScheduleType), lesson,
                     Cancelled: suspended));

@@ -28,6 +28,9 @@ public partial class EditorPage : ContentView
     private VerticalStackLayout _target = null!;
     private string _prefix = "";
     private bool _initialized;
+    private string[] Pairs => _vm.Pairs;
+    private string[] Days => _vm.Days;
+    private string[] Types => _vm.Types;
     private static readonly CultureInfo Russian = CultureInfo.GetCultureInfo("ru-RU");
     internal event Action<int>? ActionChanged;
     internal EditorRequest? Request { get; private set; }

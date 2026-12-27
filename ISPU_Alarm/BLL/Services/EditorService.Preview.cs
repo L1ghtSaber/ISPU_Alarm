@@ -12,7 +12,8 @@ namespace ISPU_Alarm.BLL.Services;
 
 internal sealed partial class EditorService
 {
-    public List<EditorRow> Plan { get; private set; } = [];
+    private List<EditorRow> _plan = [];
+    public IReadOnlyList<EditorRow> Plan => _plan;
     public int Found { get; private set; }
     public int Skipped { get; private set; }
     private static string Today => DateTime.Today.ToString("dd.MM.yyyy");
@@ -35,8 +36,17 @@ internal sealed partial class EditorService
 
     public IEnumerable<EditorRow> Related(EditorEntity entity, EditorRow r)
     {
-        string field = entity switch { EditorEntity.TEACHER => Key.Teachers, EditorEntity.ROOM => Key.Rooms, EditorEntity.GROUP => Key.Groups, _ => Key.Subject };
-        return Rows(EditorEntity.LESSON).Where(l => l.List(field).Contains(r[Key.Title]));
+        return Rows(EditorEntity.LESSON).Where(row =>
+        {
+            var lesson = _lessons[row.Id];
+            return entity switch
+            {
+                EditorEntity.TEACHER => lesson.TeacherIds.Contains(r.Id),
+                EditorEntity.ROOM => lesson.ClassroomIds.Contains(r.Id),
+                EditorEntity.GROUP => lesson.AcademicUnitIds.Contains(r.Id),
+                _ => lesson.SubjectId == r.Id
+            };
+        });
     }
 
     private static readonly string[] ExactFields = [Key.Role, Key.ScheduleType, Key.Week, Key.Recognition,
@@ -92,7 +102,7 @@ internal sealed partial class EditorService
                     || !r[Key.Title].StartsWith(F(Key.Building), StringComparison.OrdinalIgnoreCase)) return false;
                 if (_state.Entity == EditorEntity.GROUP && (!Exact(Key.UnitKind) || !Exact(Key.Course) || !Has(r[Key.Group], Key.Group) || !Has(r.Get(Key.Subgroup), Key.Subgroup))) return false;
                 var related = Related(_state.Entity, r);
-                bool used = _state.Entity == EditorEntity.TUNE ? r.Number(Col.Uses) > 0 : related.Any();
+                bool used = _state.Entity == EditorEntity.TUNE ? _melodies[r.Id].Uses > 0 : related.Any();
                 if (F(Key.Usage) != "" && used != (F(Key.Usage) == Opt.Used)) return false;
                 if (_state.Entity is EditorEntity.TEACHER or EditorEntity.SUBJECT or EditorEntity.ROOM && (F(Key.Subject) + F(Key.Group) + F(Key.Teacher) + F(Key.Course) + F(Key.Type)).Length > 0)
                     return related.Any(l => Has(l[Key.Subject], Key.Subject) && Has(l[Key.Groups], Key.Group) &&
@@ -109,9 +119,10 @@ internal sealed partial class EditorService
             if (lower > upper) throw new AppErrorException(AppErrorCode.INVALID_PERIOD_BOUNDS);
             if (cancelled)
             {
-                bool paused = r.List(Key.Pauses).Any(id => Date(r[Key.Pauses + "/" + id + "/" + Key.From]) <= upper && Date(r[Key.Pauses + "/" + id + "/" + Key.Through]) >= lower);
-                bool skipped = r.List(Key.Exceptions).Any(id => r.Get(Key.Exceptions + "/" + id + "/" + Key.Action) != Opt.Replace &&
-                    Date(r[Key.Exceptions + "/" + id + "/" + Key.Occurrence]) >= lower && Date(r[Key.Exceptions + "/" + id + "/" + Key.Occurrence]) <= upper);
+                bool paused = _pauses[r.Id].Any(x => x.FromDate.ToDateTime(default) <= upper &&
+                    x.ThroughDate.ToDateTime(default) >= lower);
+                bool skipped = _exceptions[r.Id].Any(x => x.ReplacementEventId == null &&
+                    x.OriginalStart.Date >= lower && x.OriginalStart.Date <= upper);
                 if (!paused && !skipped) return false;
             }
             if (_state.Entity == EditorEntity.LESSON)
@@ -120,20 +131,20 @@ internal sealed partial class EditorService
                 foreach (var list in lists)
                     if (!list.Values.Intersect(r.List(list.Key)).Any()) return false;
                 if (days.Length > 0 && !days.Contains(r[Key.Day])) return false;
-                int pair = r.Number(Col.TimeslotId) - 1;
+                int pair = _lessons[r.Id].TimeslotId - 1;
                 if (pair < Array.IndexOf(Pairs, F(Key.FirstPair)) || F(Key.LastPair) != "" && pair > Array.IndexOf(Pairs, F(Key.LastPair))) return false;
                 if (F(Key.From) + F(Key.Through) == "") return true;
-                var term = Semester(r.Get(Key.Semester));
+                var term = _terms.FirstOrDefault(t => t.Id == _lessons[r.Id].SemesterId);
                 if (term == null) return false;
                 for (var d = term.StartsOn; d < term.EndsBefore; d = d.AddDays(1))
-                    if (d.ToDateTime(default) >= lower && d.ToDateTime(default) <= upper && Occurs(r, d.ToDateTime(default), cancelled)) return true;
+                    if (d.ToDateTime(default) >= lower && d.ToDateTime(default) <= upper && LessonOccurs(_events[r.Id], d, cancelled)) return true;
                 return false;
             }
-            if (_state.Entity == EditorEntity.ALARM && AlarmModeCodes.Parse(r.Get(Col.Mode)) is AlarmMode.EVENT or AlarmMode.FIRST_LESSON)
+            if (_state.Entity == EditorEntity.ALARM &&
+                _events[r.Id].Alarm is { Mode: AlarmMode.EVENT or AlarmMode.FIRST_LESSON } alarm)
             {
                 if (days.Length > 0 && r.Get(Key.Days) != "" && !days.Intersect(r.List(Key.Days)).Any()) return false;
-                if (r.ContainsKey(Col.FromDate) && Date(DateText(r[Col.FromDate])) > upper ||
-                    r.ContainsKey(Col.ThroughDate) && Date(DateText(r[Col.ThroughDate])) < lower) return false;
+                if (alarm.FromDate > DateOnly.FromDateTime(upper) || alarm.ThroughDate < DateOnly.FromDateTime(lower)) return false;
             }
             else if (r.Get(Key.Date) != "")
             {
@@ -153,93 +164,99 @@ internal sealed partial class EditorService
         }
     }
 
-    private bool Occurs(EditorRow r, DateTime day, bool includeCancelled = false)
+    private static bool Occurs(EventTimingDto timing, DateOnly day)
     {
-        if (r.Get(Col.Enabled) == "0" || r.Get(Col.Continuation) == "1") return false;
-        if (!includeCancelled)
-        {
-            foreach (var id in r.List(Key.Pauses))
-                if (Date(r.Get(Key.Pauses + "/" + id + "/" + Key.From, Today)) <= day &&
-                    Date(r.Get(Key.Pauses + "/" + id + "/" + Key.Through, DateTime.Today.AddDays(6).ToString("dd.MM.yyyy"))) >= day) return false;
-            if (r.List(Key.Exceptions).Any(id => Date(r.Get(Key.Exceptions + "/" + id + "/" + Key.Occurrence, Today)) == day)) return false;
-        }
-        if (r.Get(Col.Kind) == "lesson")
-        {
-            var term = Semester(r.Get(Key.Semester));
-            if (term == null) return false;
-            DateOnly? Read(string k) => r.ContainsKey(k) ? DateOnly.Parse(r[k], CultureInfo.InvariantCulture) : null;
-            return AcademicCalendar.Includes(term, new("", Read(Col.StartDate), Read(Col.EndDate),
-                r.ContainsKey(Col.FirstAcademicWeek) ? r.Number(Col.FirstAcademicWeek) : null),
-                new(r.Number(Col.WeekNumber), r.Number(Col.WeekDayId), r.Number(Col.TimeslotId), "", "") { Date = Read(Col.OccurrenceDate) },
-                DateOnly.FromDateTime(day));
-        }
-        if (r.Get(Key.Date) == "") return false;
-        var first = Date(r[Key.Date]);
-        if (day < first || r.ContainsKey(Key.LastDate) && day > Date(r[Key.LastDate])) return false;
-        int step = Math.Max(1, r.Number(Key.Interval)), delta = (day - first).Days;
-        return r.Get(Col.RecFrequency) switch
+        if (timing.OneTimeStart is DateTime once) return DateOnly.FromDateTime(once) == day;
+        if (timing.StartDate is not DateOnly first || day < first || day > timing.UntilDate) return false;
+        int step = Math.Max(1, timing.Interval ?? 1);
+        int delta = day.DayNumber - first.DayNumber;
+        return timing.Frequency switch
         {
             "daily" => delta % step == 0,
-            "weekly" => (delta + ((int)first.DayOfWeek + 6) % 7) / 7 % step == 0 && r.List(Key.Days).Contains(Days[((int)day.DayOfWeek + 6) % 7]),
+            "weekly" => (day.DayNumber - AcademicCalendar.Monday(first).DayNumber) / 7 % step == 0 &&
+                ((timing.DaysOfWeek ?? 0) & DayBit(day)) != 0,
             "monthly" => day.Day == first.Day && ((day.Year - first.Year) * 12 + day.Month - first.Month) % step == 0,
             "yearly" => day.Day == first.Day && day.Month == first.Month && (day.Year - first.Year) % step == 0,
             _ => first == day
         };
     }
 
-    private IEnumerable<EditorRow> Mine()
+    private static int DayBit(DateOnly day) => 1 << (((int)day.DayOfWeek + 6) % 7);
+
+    private bool Cancelled(int id, DateOnly day) =>
+        _pauses[id].Any(x => x.FromDate <= day && day <= x.ThroughDate) ||
+        _exceptions[id].Any(x => DateOnly.FromDateTime(x.OriginalStart) == day);
+
+    private bool AnchorOccurs(EditorEventDto item, DateOnly day)
+        => item.Lesson != null ? LessonOccurs(item, day)
+            : item.Event.Enabled && item.Timing != null && Occurs(item.Timing, day) && !Cancelled(item.Event.Id, day);
+
+    private IEnumerable<EditorEventDto> Mine()
     {
         int? term = Semester("")?.Id;
-        var lessons = Rows(EditorEntity.LESSON).Where(r => r.Number(Col.Term) == term);
-        if (Profile.ContainsKey(Col.TeacherId))
-        {
-            int id = Profile.Number(Col.TeacherId);
-            var teacher = Rows(EditorEntity.TEACHER).FirstOrDefault(t => t.Id == id);
-            if (teacher == null) return [];
-            return lessons.Where(r => r.List(Key.Teachers).Contains(teacher[Col.Name]));
-        }
-        int unit = Profile.Number(Col.AcademicUnitId);
-        var group = Rows(EditorEntity.GROUP).FirstOrDefault(g => g.Id == unit);
-        if (group == null) return [];
-        string name = group[Col.StudyYear] + "-" + group[Col.Name];
-        return lessons.Where(r => r.List(Key.Groups).Any(n => n == group[Col.FullName] || n == name));
+        if (!term.HasValue) return [];
+        var lessons = _events.Values.Where(x => x.Lesson?.SemesterId == term);
+        if (Profile.TeacherId is int teacher)
+            return lessons.Where(x => x.Lesson!.TeacherIds.Contains(teacher));
+        var unit = _units.FirstOrDefault(x => x.Id == Profile.AcademicUnitId);
+        if (unit == null) return [];
+        var parent = _units.FirstOrDefault(x => x.StudyYear == unit.StudyYear && x.Name == unit.Name && x.SubNumber == null);
+        return lessons.Where(x => x.Lesson!.AcademicUnitIds.Any(id => id == unit.Id || id == parent?.Id));
     }
 
-    private EditorRow[] _mine = [];
+    private EditorEventDto[] _mine = [];
     private readonly Dictionary<DateTime, DateTime?> _first = [];
     public bool Own => _mine.Length > 0;
-    private static int Start(EditorRow r) => r.ContainsKey(Col.StartsAt) ? r.Number(Col.StartsAt) :
-        Minutes(r.Get(Col.Kind) == "lesson" ? r[Key.Pair].Substring(3, 5) : r[Key.Start]);
+
+    private int Start(EditorEventDto item)
+    {
+        if (item.Lesson != null) return LessonStart(item);
+        if (item.Timing?.OneTimeStart is DateTime once) return once.Hour * 60 + once.Minute;
+        return item.Timing?.StartMinutes ?? throw new AppErrorException(AppErrorCode.INVALID_TIME_OR_DURATION);
+    }
+
+    private int LessonStart(EditorEventDto item) => item.StartsAt ?? (int)Slots[item.Lesson!.TimeslotId - 1].StartTime.TotalMinutes;
+
+    private bool LessonOccurs(EditorEventDto item, DateOnly day, bool includeCancelled = false)
+    {
+        if (!item.Event.Enabled || item.Continuation || item.Lesson is not { } lesson) return false;
+        if (!includeCancelled && Cancelled(item.Event.Id, day)) return false;
+        var semester = _terms.FirstOrDefault(x => x.Id == lesson.SemesterId);
+        return semester != null && AcademicCalendar.Includes(semester,
+            new("", item.StartDate, item.EndDate, item.FirstAcademicWeek),
+            new(lesson.WeekNumber, lesson.WeekDayId, lesson.TimeslotId, "", "") { Date = lesson.OccurrenceDate }, day);
+    }
+
     public DateTime? First(DateTime day)
     {
         if (_first.TryGetValue(day, out var cached)) return cached;
-        int? time = _mine.Where(r => Occurs(r, day)).Select(r => (int?)Start(r)).Min();
+        var date = DateOnly.FromDateTime(day);
+        int? time = _mine.Where(x => LessonOccurs(x, date)).Select(x => (int?)LessonStart(x)).Min();
         return _first[day] = time.HasValue ? day.AddMinutes(time.Value) : null;
     }
 
     public DateTime? FirstPersonalDate()
     {
-        var first = DateOnly.FromDateTime(Date(_state.Get(Key.Date, Today)));
-        var last = _state.Get(Key.EndRule) == Opt.Until
-            ? DateOnly.FromDateTime(Date(_state.Get(Key.LastDate, DateTime.Today.AddDays(6).ToString("dd.MM.yyyy"))))
-            : DateOnly.MaxValue;
-        int step = int.Parse(_state.Get(Key.Interval, "1"));
-        if (step < 1) throw new AppErrorException(AppErrorCode.INVALID_INTERVAL);
-        string frequency = _state.Get(Key.Frequency, Opt.Weekly);
-        int mask = frequency == Opt.Weekly ? Mask(Values) : 0;
-        if (frequency == Opt.Weekly && mask == 0) return null;
+        var row = Values;
+        var timing = ToRecurrence(row, FormDate(row.Get(Key.Date, Today)));
+        var (pauses, exceptions) = DraftPeriods(row);
+        return FirstPersonalDate(timing, pauses, exceptions);
+    }
 
-        int Day(string key, string fallback) => DateOnly.FromDateTime(Date(_state.Get(key, fallback))).DayNumber;
-        var pauses = _state.Items(Key.Pauses).Select(id => (
-            From: Day(Key.Pauses + "/" + id + "/" + Key.From, Today),
-            To: Day(Key.Pauses + "/" + id + "/" + Key.Through, DateTime.Today.AddDays(6).ToString("dd.MM.yyyy")))).ToArray();
-        var exceptions = _state.Items(Key.Exceptions).Select(id => Day(Key.Exceptions + "/" + id + "/" + Key.Occurrence, Today)).ToHashSet();
+    private static DateTime? FirstPersonalDate(EventTimingDto timing, EventPauseDto[] pauses, HashSet<DateOnly> exceptions)
+    {
+        var first = timing.StartDate!.Value;
+        var last = timing.UntilDate ?? DateOnly.MaxValue;
+        int step = timing.Interval ?? 1;
+        string? frequency = timing.Frequency;
+        int mask = timing.DaysOfWeek ?? 0;
+        if (frequency == "weekly" && mask == 0) return null;
 
         // границы недель и шаг отсчитываются от исходной даты, в том числе после паузы
         long monday = AcademicCalendar.Monday(first).DayNumber;
         for (long n = first.DayNumber; n <= last.DayNumber; n++)
         {
-            if (frequency == Opt.Weekly)
+            if (frequency == "weekly")
             {
                 long week = (n - monday) / 7;
                 long skip = week % step;
@@ -250,7 +267,7 @@ internal sealed partial class EditorService
                 }
                 if ((mask & (1 << (int)((n - monday) % 7))) == 0) continue;
             }
-            else if (frequency == Opt.Daily)
+            else if (frequency == "daily")
             {
                 long delta = n - first.DayNumber;
                 n += (step - delta % step) % step;
@@ -260,7 +277,7 @@ internal sealed partial class EditorService
             {
                 var day = DateOnly.FromDayNumber((int)n);
                 int months = (day.Year - first.Year) * 12 + day.Month - first.Month;
-                long interval = frequency == Opt.Monthly ? step : 12L * step;
+                long interval = frequency == "monthly" ? step : 12L * step;
                 if (months % interval != 0 || day.Day > first.Day ||
                     first.Day > DateTime.DaysInMonth(day.Year, day.Month))
                 {
@@ -272,69 +289,101 @@ internal sealed partial class EditorService
                 n += first.Day - day.Day;
                 if (n > last.DayNumber) break;
             }
-            if (exceptions.Contains((int)n)) continue;
+            if (exceptions.Contains(DateOnly.FromDayNumber((int)n))) continue;
             int through = -1;
             foreach (var pause in pauses)
-                if (pause.From <= n && n <= pause.To) through = Math.Max(through, pause.To);
+                if (pause.FromDate.DayNumber <= n && n <= pause.ThroughDate.DayNumber)
+                    through = Math.Max(through, pause.ThroughDate.DayNumber);
             if (through < 0) return DateOnly.FromDayNumber((int)n).ToDateTime(TimeOnly.MinValue);
             n = through;
         }
         return null;
     }
 
+    private Func<DateOnly, bool> DraftSchedule(EditorRow row, DateOnly first)
+    {
+        if (row.Get(Col.Enabled) == "0") return _ => false;
+        var timing = ToRecurrence(row, first);
+        var (pauses, exceptions) = DraftPeriods(row);
+        return day => Occurs(timing, day) && !exceptions.Contains(day) &&
+            !pauses.Any(x => x.FromDate <= day && day <= x.ThroughDate);
+    }
+
     public DateTime? Next(EditorRow r)
     {
-        var kind = AlarmModeCodes.FromDraft(r.Get(Key.Type, Opt.Standalone));
-        var anchor = kind == AlarmMode.EVENT
-            ? Rows(EditorState.AnchorEntity(r)).FirstOrDefault(x => x[Col.Label] == r.Get(Key.Anchor))
-            : null;
-        int shift = kind == AlarmMode.FIRST_LESSON ? r.Get(Key.Calculation) == Opt.Manual ? -Minutes(r.Get(Key.Offset, "01:40")) : -Advance :
-            kind == AlarmMode.EVENT && r.Get(Key.Moment) != Opt.At ? Minutes(r.Get(Key.Offset, "00:15")) * (r.Get(Key.Moment) == Opt.After ? 1 : -1) : 0;
-        if (kind is AlarmMode.WAKE_UP or AlarmMode.HOMEWORK) shift = r.Number(Col.OffsetMinutes);
-        if (kind == AlarmMode.EVENT && anchor == null || kind == AlarmMode.FIRST_LESSON && !Own) return null;
-        if (kind == AlarmMode.STANDALONE)
-        {
-            var date = Date(r.Get(Key.Date, Today));
-            if (r.Get(Key.Event) != Opt.Recurring) return date.AddMinutes(Minutes(r.Get(Key.Time, "07:00")));
-            r[Key.Date] = date.ToString("dd.MM.yyyy");
-            r[Col.RecFrequency] = Codes[Array.IndexOf(Frequency, r.Get(Key.Frequency, Opt.Weekly))];
-        }
+        var alarm = ToSignal(r);
+        if (alarm.Mode != AlarmMode.STANDALONE) return NextLinked(alarm);
+        var date = Date(r.Get(Key.Date, Today));
+        int minutes = Minutes(r.Get(Key.Time, "07:00"));
+        if (r.Get(Key.Event) != Opt.Recurring) return date.AddMinutes(minutes);
+        var occurs = DraftSchedule(r, DateOnly.FromDateTime(date));
+        var now = DateTime.Now;
         for (int i = -1; i < 370; i++)
         {
-            var day = DateTime.Today.AddDays(i);
-            if (kind != AlarmMode.STANDALONE && (r.ContainsKey(Col.FromDate) && day < Date(DateText(r[Col.FromDate])) ||
-                r.ContainsKey(Col.ThroughDate) && day > Date(DateText(r[Col.ThroughDate])) ||
-                r.Number(Col.DaysOfWeek) != 0 && (r.Number(Col.DaysOfWeek) & 1 << (((int)day.DayOfWeek + 6) % 7)) == 0)) continue;
-            DateTime? basis = kind switch
-            {
-                AlarmMode.STANDALONE => Occurs(r, day) ? day.AddMinutes(Minutes(r.Get(Key.Time, "07:00"))) : null,
-                AlarmMode.FIRST_LESSON => First(day),
-                AlarmMode.EVENT => anchor != null && Occurs(anchor, day) ? day.AddMinutes(Start(anchor)) : null,
-                _ => day.AddMinutes(Profile.Number(kind == AlarmMode.WAKE_UP ? Col.WakeUpTime : Col.StartHomeworkTime))
-            };
-            if (basis?.AddMinutes(shift) >= DateTime.Now) return basis.Value.AddMinutes(shift);
+            var day = DateOnly.FromDateTime(now.Date.AddDays(i));
+            if (!occurs(day)) continue;
+            var signal = day.ToDateTime(default).AddMinutes(minutes);
+            if (signal >= now) return signal;
         }
         return null;
     }
 
+    private DateTime? NextLinked(AlarmDto alarm)
+    {
+        var anchor = alarm.AnchorEventId is int id ? _events.GetValueOrDefault(id) : null;
+        if (alarm.Mode == AlarmMode.EVENT && anchor == null || alarm.Mode == AlarmMode.FIRST_LESSON && !Own) return null;
+        int shift = alarm.Mode == AlarmMode.FIRST_LESSON && alarm.UseQuestionnaire ? -Advance : alarm.OffsetMinutes;
+        var now = DateTime.Now;
+        for (int i = -1; i < 370; i++)
+        {
+            var day = now.Date.AddDays(i);
+            var date = DateOnly.FromDateTime(day);
+            if (date < alarm.FromDate || date > alarm.ThroughDate ||
+                alarm.DaysOfWeek is int mask && mask != 0 && (mask & DayBit(date)) == 0) continue;
+            DateTime? basis = alarm.Mode switch
+            {
+                AlarmMode.FIRST_LESSON => First(day),
+                AlarmMode.EVENT => anchor != null && AnchorOccurs(anchor, date) ? day.AddMinutes(Start(anchor)) : null,
+                AlarmMode.WAKE_UP => day.AddMinutes(WakeMinutes),
+                AlarmMode.HOMEWORK => day.AddMinutes(HomeworkMinutes),
+                _ => null
+            };
+            if (basis?.AddMinutes(shift) >= now) return basis.Value.AddMinutes(shift);
+        }
+        return null;
+    }
+
+    private (int Tab, EditorEntity Entity, EditorScope Mode, int Revision,
+        EditorRow Values, EditorRow[] Rows)? _built;
+
     public void Build(string[] fields)
     {
-        Plan = [];
+        _built = null;
+        BuildPreview(fields);
+        // у PL остаются изменяемые строки предпросмотра. Сохранение использует свой снимок.
+        if (!_state.Reading)
+            _built = (_state.Tab, _state.Entity, _state.Mode, DataRevision, Values,
+                _plan.Select(row => new EditorRow(row)).ToArray());
+    }
+
+    private void BuildPreview(string[] fields)
+    {
+        _plan = [];
         Found = Skipped = 0;
         if (_state.Adding)
         {
             if (_state.Entity == EditorEntity.TUNE)
             {
                 foreach (var id in _state.Items(Key.Files))
-                    Plan.Add(new() { [Key.Title] = Required(_state.Single ? _state.Get(Key.Title) : _state.Get(Key.FileTitle + id), Key.Title), [Col.FileName] = _state.Get(Key.FilePath + id), [Col.Path] = id });
+                    _plan.Add(new() { [Key.Title] = Required(_state.Single ? _state.Get(Key.Title) : _state.Get(Key.FileTitle + id), Key.Title), [Col.FileName] = _state.Get(Key.FilePath + id), [Col.Path] = id });
             }
             else if (_state.Mode == EditorScope.GENERATE) GenerateRows();
             else if (_state.Entity == EditorEntity.LESSON && _state.Get(Key.Pairs) == Opt.Multiple)
             {
                 for (int i = Math.Max(0, Array.IndexOf(Pairs, _state.Get(Key.FirstPair))); i <= Array.IndexOf(Pairs, _state.Get(Key.LastPair)); i++)
-                    Plan.Add(new(_state.Current.Values) { [Key.Pair] = Pairs[i] });
+                    _plan.Add(new(_state.Current.Values) { [Key.Pair] = Pairs[i] });
             }
-            else Plan.Add(Values);
+            else _plan.Add(Values);
             Found = Plan.Count;
             return;
         }
@@ -354,7 +403,7 @@ internal sealed partial class EditorService
         foreach (var old in selected)
         {
             Found++;
-            if (!_state.Changing) { Plan.Add(old); continue; }
+            if (!_state.Changing) { _plan.Add(old); continue; }
             var row = new EditorRow(old);
             if (_state.Single)
             {
@@ -381,7 +430,7 @@ internal sealed partial class EditorService
                 row[Key.Title] = Required(row.Get(Key.Title), Key.Title);
                 if (row[Key.Title] == old[Key.Title] && row[Col.Path] == old[Col.Path]) continue;
             }
-            Plan.Add(row);
+            _plan.Add(row);
         }
     }
 
@@ -391,12 +440,13 @@ internal sealed partial class EditorService
         if (action == EditorOption.KEEP) return;
         string value = _state.Get(field, field switch { Key.Pair => Pairs[0], Key.Week => Opt.FirstWeek, Key.Type => Types[0],
             Key.Activity or Key.Sound or Key.Vibration or Key.RepeatSignal or Key.MiniGame => Opt.Off, _ => "" });
-        if (_state.Entity == EditorEntity.ALARM && field == Key.Time && AlarmModeCodes.Parse(row.Get(Col.Mode)) is AlarmMode.EVENT or AlarmMode.FIRST_LESSON)
+        if (_state.Entity == EditorEntity.ALARM && field == Key.Time &&
+            _events[row.Id].Alarm is { Mode: AlarmMode.EVENT or AlarmMode.FIRST_LESSON } alarm)
         {
             if (action == EditorOption.SET) throw new AppErrorException(AppErrorCode.LINKED_ALARM_SHIFT_REQUIRED);
-            int offset = row.Get(Key.Calculation) == Opt.ProfileOffset ? -Advance : row.Number(Col.OffsetMinutes);
+            int offset = alarm.UseQuestionnaire ? -Advance : alarm.OffsetMinutes;
             offset += (action == EditorOption.EARLIER ? -1 : 1) * Minutes(_state.Get(Key.Shift));
-            if (Math.Abs(offset) >= 1440 || AlarmModeCodes.Parse(row.Get(Col.Mode)) == AlarmMode.FIRST_LESSON && offset > 0)
+            if (Math.Abs(offset) >= 1440 || alarm.Mode == AlarmMode.FIRST_LESSON && offset > 0)
                 throw new AppErrorException(AppErrorCode.INVALID_ALARM_OFFSET);
             row[Key.Calculation] = Opt.Manual;
             row[Key.Moment] = offset < 0 ? Opt.Before : offset > 0 ? Opt.After : Opt.At;
@@ -452,44 +502,49 @@ internal sealed partial class EditorService
         var days = _state.Items(Key.Days);
         if (days.Length == 0) throw new AppErrorException(AppErrorCode.CHOOSE_WEEKDAYS);
         var source = Opt.Parse(_state.Get(Key.Source, Own ? Opt.Schedule : Opt.Profile));
-        var diary = Rows(_state.Entity).ToLookup(r => r.Get(Key.Date));
-        var rule = Values;
-        rule[Key.Date] = from.ToString("dd.MM.yyyy");
-        rule[Col.RecFrequency] = Codes[Array.IndexOf(Frequency, _state.Get(Key.Frequency, Opt.Weekly))];
+        var diary = _state.Entity switch
+        {
+            EditorEntity.SLEEP => _sleep.ToLookup(x => x.Day, x => x.Id),
+            EditorEntity.HOMEWORK => _homework.ToLookup(x => x.Day, x => x.Id),
+            _ => null
+        };
+        var manual = _state.Entity == EditorEntity.ALARM && source == EditorOption.MANUAL
+            ? DraftSchedule(Values, DateOnly.FromDateTime(from)) : null;
+        int manualTime = manual != null ? Minutes(_state.Get(Key.Time, "07:00")) : 0;
         for (var date = from; date <= to; date = date.AddDays(1))
         {
             if (!days.Contains(Days[((int)date.DayOfWeek + 6) % 7])) continue;
             string day = date.ToString("dd.MM.yyyy");
-            if (_state.Entity != EditorEntity.ALARM)
+            if (diary != null)
             {
-                var existing = diary[day].ToArray();
+                var existing = diary[DateOnly.FromDateTime(date)].ToArray();
                 if (existing.Length > 0 && _state.Get(Key.Duplicates, Opt.Skip) == Opt.Skip) { Skipped++; continue; }
                 var row = Values;
                 row[Key.Date] = day;
                 if (_state.Get(Key.FromProfile) == Opt.On)
                 {
                     row[Key.Method] = Opt.Duration;
-                    row[Key.Duration] = TimeText(Profile.Number(_state.Entity == EditorEntity.SLEEP ? Col.SleepMinutes : Col.HomeworkIntervalMinutes));
+                    row[Key.Duration] = TimeText((_state.Entity == EditorEntity.SLEEP ? Profile.SleepMinutes : Profile.HomeworkIntervalMinutes) ?? 0);
                 }
-                if (_state.Get(Key.Duplicates) == Opt.Replace) row[Col.Replace] = string.Join("|", existing.Select(x => x[Col.Id]));
-                Plan.Add(row);
+                if (_state.Get(Key.Duplicates) == Opt.Replace) row[Col.Replace] = string.Join("|", existing);
+                _plan.Add(row);
                 continue;
             }
             void AddAlarm(DateTime start, string kind)
             {
                 bool linked = source != EditorOption.MANUAL && _state.Get(Key.Alarms) != Opt.Independent;
-                Plan.Add(new(_state.Current.Values) { [Key.Date] = start.ToString("dd.MM.yyyy"), [Key.Time] = start.ToString("HH:mm"),
+                _plan.Add(new(_state.Current.Values) { [Key.Date] = start.ToString("dd.MM.yyyy"), [Key.Time] = start.ToString("HH:mm"),
                     [Key.Title] = source == EditorOption.MANUAL ? _state.Get(Key.Title, DefaultAlarmTitle) : kind == Opt.FirstLesson ? Opt.WakeUp : kind,
                     [Key.Type] = linked ? kind : Opt.Standalone, [Col.Basis] = Iso(date), [Key.Event] = Opt.Once });
             }
             if (source == EditorOption.PROFILE)
             {
-                if (_state.Get(Key.Wake, Opt.On) == Opt.On) AddAlarm(date.AddMinutes(Profile.Number(Col.WakeUpTime)), Opt.WakeUp);
-                if (_state.Get(Key.Homework) == Opt.On) AddAlarm(date.AddMinutes(Profile.Number(Col.StartHomeworkTime)), Opt.Homework);
+                if (_state.Get(Key.Wake, Opt.On) == Opt.On) AddAlarm(date.AddMinutes(WakeMinutes), Opt.WakeUp);
+                if (_state.Get(Key.Homework) == Opt.On) AddAlarm(date.AddMinutes(HomeworkMinutes), Opt.Homework);
             }
-            else if (source == EditorOption.MANUAL)
+            else if (manual != null)
             {
-                if (Occurs(rule, date)) AddAlarm(date.AddMinutes(Minutes(_state.Get(Key.Time, "07:00"))), Opt.Standalone);
+                if (manual(DateOnly.FromDateTime(date))) AddAlarm(date.AddMinutes(manualTime), Opt.Standalone);
             }
             else if (First(date) is DateTime first) AddAlarm(first.AddMinutes(-Advance), Opt.FirstLesson);
             else Skipped++;

@@ -371,9 +371,9 @@ public partial class EditorPage
         var first = _vm.FirstToday;
         Fold(Key.ProfileCalculation, first == null ? Ui.NoLessonsSummary : string.Format(Ui.CalculationSummary, first, first.Value.AddMinutes(-_vm.Advance)), () =>
         {
-            Put(Row(Ui.Preparation, Text(TimeText(q.Number(Col.GetReadyMinutes)), 16)));
-            Put(Row(Ui.Travel, Text(TimeText(q.Number(Col.TravelMinutes)), 16)));
-            Put(Row(Ui.Extra, Text(TimeText(q.Number(Col.ExtraBeforeLessonMinutes)), 16)));
+            Put(Row(Ui.Preparation, Text(TimeText((q.GetReadyMinutes ?? 0)), 16)));
+            Put(Row(Ui.Travel, Text(TimeText((q.TravelMinutes ?? 0)), 16)));
+            Put(Row(Ui.Extra, Text(TimeText((q.ExtraBeforeLessonMinutes ?? 0)), 16)));
             Put(Row(Ui.Total, Text(TimeText(_vm.Advance), 16)));
         });
     }

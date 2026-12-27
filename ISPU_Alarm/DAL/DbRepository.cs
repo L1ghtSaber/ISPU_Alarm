@@ -14,7 +14,6 @@ public class DbRepository : IDbRepository
     public IStatisticsRepository Statistics => _statistics ??= new StatisticsRepository(_context);
 
     private ILessonRepository? _lessons;
-    private IRepository<UserEvent>? _userEvents;
     private IRepository<Subject>? _subjects;
     private IRepository<Teacher>? _teachers;
     private IRepository<Classroom>? _classrooms;
@@ -35,7 +34,6 @@ public class DbRepository : IDbRepository
     // }
 
     public ILessonRepository Lessons => _lessons ??= new LessonRepository(_context);
-    public IRepository<UserEvent> UserEvents => _userEvents ??= new UserEventRepository(_context);
     public IRepository<Subject> Subjects => _subjects ??= new SubjectRepository(_context);
     public IRepository<Teacher> Teachers => _teachers ??= new TeacherRepository(_context);
     public IRepository<Classroom> Classrooms => _classrooms ??= new ClassroomRepository(_context);

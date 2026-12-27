@@ -29,17 +29,17 @@ internal sealed partial class EditorService : IEditorService
     private const string StandardTune = "Станд.", RemovedTune = "Мелодия удалена", DefaultAlarmTitle = "будильник";
     private static readonly string[] Codes = ["daily", "weekly", "monthly", "yearly"];
     private readonly Dictionary<EditorEntity, List<EditorRow>> _rows = [];
-    public List<EditorRow> Rows(EditorEntity entity) => _rows[entity];
+    public IReadOnlyList<EditorRow> Rows(EditorEntity entity) => _rows[entity];
     public string[] NamesOf(EditorEntity entity) => Rows(entity).Select(r => r[Col.Label]).ToArray();
-    public EditorRow Profile { get; private set; } = new();
+    public QuestionnaireDto Profile { get; private set; } = new();
     private List<SemesterDto> _terms = [];
-    private List<EditorRow> _categories = [];
-    public string[] Categories => _categories.Select(r => r[Col.SourceLabel]).ToArray();
+    private List<EditorScheduleTypeDto> _categories = [];
+    public string[] Categories => _categories.Select(r => r.SourceLabel).ToArray();
     public IReadOnlyList<SemesterDto> Terms => _terms;
     public string[] GamesList { get; private set; } = [];
     public EditorRow Values => new(_state.Current.Values);
     public string? SelectedTune => Rows(EditorEntity.TUNE).FirstOrDefault(r => r[Col.Id] == _state.Get(Col.MelodyId))?.Get(Col.Label);
-    public int Advance => Profile.Number(Col.TravelMinutes) + Profile.Number(Col.GetReadyMinutes) + Profile.Number(Col.ExtraBeforeLessonMinutes);
+    public int Advance => (Profile.TravelMinutes ?? 0) + (Profile.GetReadyMinutes ?? 0) + (Profile.ExtraBeforeLessonMinutes ?? 0);
     private SemesterDto? Semester(string name) => name is "" or Opt.Current
         ? _terms.FirstOrDefault(t => t.CanDownload) : _termsByCode.GetValueOrDefault(name);
     private readonly Dictionary<string, SemesterDto> _termsByCode = [];
@@ -47,16 +47,12 @@ internal sealed partial class EditorService : IEditorService
     private static string Switch(bool on) => on ? Opt.On : Opt.Off;
     private static string DateText(string value) => DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
         ? d.ToString("dd.MM.yyyy") : "";
-    private static string DayText(int mask) => string.Join("|", Days.Where((_, i) => (mask & 1 << i) != 0));
-    private static int Mask(EditorRow row)
-    {
-        var days = row.List(Key.Days);
-        int mask = 0;
-        for (int i = 0; i < Days.Length; i++)
-            if (days.Contains(Days[i])) mask |= 1 << i;
-        return mask;
-    }
+    private string DayText(int mask) => string.Join("|", Days.Where((_, i) => (mask & 1 << i) != 0));
 
+    private Dictionary<int, MelodyDto> _melodies = [];
+    private List<SleepRecordDto> _sleep = [];
+    private List<HomeworkRecordDto> _homework = [];
+    private readonly Dictionary<(EditorEntity, string), int> _anchorIds = [];
     private bool _restored;
     private DateTime _loadedDate;
     private DateTimeOffset _alarmsFrom;
@@ -75,57 +71,75 @@ internal sealed partial class EditorService : IEditorService
         }
         db.Transaction(() =>
         {
-            Profile = db.Profile().FirstOrDefault() ?? new();
-            _terms = db.Semesters().Select(r =>
-                SemesterCalendar.Describe(new() { Id = r.Id, StartYear = r.Number(Col.StartYear), Term = r.Number(Col.Term) },
-                    DateOnly.FromDateTime(today))).ToList();
+            Profile = db.Profile() ?? new();
+            ReadChoices();
+            _terms = db.Semesters().Select(s => SemesterCalendar.Describe(s, DateOnly.FromDateTime(today))).ToList();
             _termsByCode.Clear();
             foreach (var term in _terms) _termsByCode.TryAdd(TermCode(term), term);
             _categories = db.Categories();
-            GamesList = db.Games().Select(r => r[Col.Name]).ToArray();
-            _rows[EditorEntity.TUNE] = db.Melodies();
-            _rows[EditorEntity.GROUP] = db.Units();
-            _rows[EditorEntity.TEACHER] = db.Teachers();
-            _rows[EditorEntity.ROOM] = db.Rooms();
-            _rows[EditorEntity.SUBJECT] = db.Subjects();
-            _rows[EditorEntity.SLEEP] = db.SleepRecords();
-            _rows[EditorEntity.HOMEWORK] = db.HomeworkRecords();
-            _rows[EditorEntity.GAME] = db.GameRecords();
-            _rows[EditorEntity.DOWNLOAD] = db.Downloads();
-            var events = db.Events();
-            _rows[EditorEntity.LESSON] = events.Where(r => r[Col.Kind] == "lesson").ToList();
-            _rows[EditorEntity.PERSONAL] = events.Where(r => r[Col.Kind] == "personal").ToList();
-            _rows[EditorEntity.ALARM] = events.Where(r => r[Col.Kind] == "alarm").ToList();
+            GamesList = db.Games().ToArray();
+            ReadDirectories();
+            var melodies = db.Melodies();
+            _melodies = melodies.ToDictionary(m => m.Id);
+            _rows[EditorEntity.TUNE] = melodies.Select(ToRow).ToList();
+            _sleep = db.SleepRecords();
+            _homework = db.HomeworkRecords();
+            _rows[EditorEntity.SLEEP] = _sleep.Select(x => DiaryRow(x.Id, x.Day, x.StartedAt,
+                x.FinishedAt, x.DurationMinutes, x.SessionId)).ToList();
+            _rows[EditorEntity.HOMEWORK] = _homework.Select(x => DiaryRow(x.Id, x.Day, x.StartedAt,
+                x.FinishedAt, x.DurationMinutes, x.SessionId)).ToList();
+            _rows[EditorEntity.GAME] = db.GameRecords().Select(GameForm).ToList();
+            _rows[EditorEntity.DOWNLOAD] = db.Downloads().Select(HistoryForm).ToList();
+            var records = db.Events();
+            _events = records.ToDictionary(x => x.Event.Id);
+            var pauses = db.Pauses();
+            var exceptions = db.Exceptions();
+            _pauses = pauses.ToLookup(x => x.EventId ?? 0);
+            _exceptions = exceptions.ToLookup(x => x.EventId);
+            _lessons = records.Where(x => x.Lesson != null).ToDictionary(x => x.Event.Id, x => x.Lesson!);
+            _zones = records.Where(x => x.Timing != null).ToDictionary(x => x.Event.Id, x => x.Timing!.TimeZone);
+            _rows[EditorEntity.LESSON] = records.Where(x => x.Event.Kind == EventKind.LESSON).Select(EventForm).ToList();
+            _rows[EditorEntity.PERSONAL] = records.Where(x => x.Event.Kind == EventKind.PERSONAL).Select(EventForm).ToList();
+            _rows[EditorEntity.ALARM] = records.Where(x => x.Event.Kind == EventKind.ALARM).Select(EventForm).ToList();
             foreach (var entity in new[] { EditorEntity.TUNE, EditorEntity.GROUP, EditorEntity.TEACHER,
                 EditorEntity.ROOM, EditorEntity.SUBJECT, EditorEntity.SLEEP, EditorEntity.HOMEWORK,
                 EditorEntity.GAME, EditorEntity.DOWNLOAD, EditorEntity.LESSON, EditorEntity.PERSONAL, EditorEntity.ALARM })
             {
                 foreach (var row in Rows(entity)) Prepare(entity, row);
+                if (_labels.ContainsKey(entity))
+                {
+                    foreach (var row in Rows(entity)) row[Col.Label] = _labels[entity][row.Id];
+                    continue;
+                }
                 foreach (var group in Rows(entity).GroupBy(r => r[Col.Label], StringComparer.OrdinalIgnoreCase))
                     if (group.Count() > 1 || group.Key == StandardTune || entity is EditorEntity.LESSON or EditorEntity.PERSONAL or EditorEntity.ALARM or EditorEntity.DOWNLOAD or EditorEntity.SLEEP or EditorEntity.HOMEWORK)
                         foreach (var row in group) row[Col.Label] += $" / #{row.Id}";
             }
-            var byId = events.ToDictionary(r => r.Id);
+            _anchorIds.Clear();
+            foreach (var entity in new[] { EditorEntity.LESSON, EditorEntity.PERSONAL })
+                foreach (var row in Rows(entity)) _anchorIds.Add((entity, row[Col.Label]), row.Id);
+            var byId = Rows(EditorEntity.LESSON).Concat(Rows(EditorEntity.PERSONAL))
+                .Concat(Rows(EditorEntity.ALARM)).ToDictionary(r => r.Id);
             foreach (var r in Rows(EditorEntity.ALARM).Where(r => r.ContainsKey(Col.AnchorEventId)))
             {
                 if (!byId.TryGetValue(r.Number(Col.AnchorEventId), out var anchor)) continue;
                 r[Key.AnchorKind] = anchor[Col.Kind] == "lesson" ? Opt.Lesson : Opt.Personal;
                 r[Key.Anchor] = anchor[Col.Label];
             }
-            foreach (var p in db.Pauses())
-                if (byId.TryGetValue(p.Number(Col.EventId), out var r))
+            foreach (var p in pauses)
+                if (byId.TryGetValue(p.EventId ?? 0, out var r))
                 {
                     var key = AddPeriod(r, Key.Pauses);
-                    r[key + Key.From] = DateText(p[Col.FromDate]);
-                    r[key + Key.Through] = DateText(p[Col.ThroughDate]);
+                    r[key + Key.From] = p.FromDate.ToString("dd.MM.yyyy");
+                    r[key + Key.Through] = p.ThroughDate.ToString("dd.MM.yyyy");
                 }
-            foreach (var p in db.Exceptions())
-                if (byId.TryGetValue(p.Number(Col.EventId), out var r))
+            foreach (var p in exceptions)
+                if (byId.TryGetValue(p.EventId, out var r))
                 {
                     var key = AddPeriod(r, Key.Exceptions);
-                    r[key + Key.Occurrence] = DateText(p[Col.OriginalStart]);
-                    r[key + Col.Original] = p[Col.OriginalStart];
-                    if (!byId.TryGetValue(p.Number(Col.ReplacementEventId), out var child)) continue;
+                    r[key + Key.Occurrence] = DateText(Stamp(p.OriginalStart));
+                    r[key + Col.Original] = Stamp(p.OriginalStart);
+                    if (!byId.TryGetValue(p.ReplacementEventId ?? 0, out var child)) continue;
                     r[key + Key.Action] = Opt.Replace;
                     r[key + Col.Replacement] = child[Col.Id];
                     foreach (string field in new[] { Key.Title, Key.Time, Key.Start, Key.End, Key.Pair, Key.Subject, Key.Type, Key.Rooms, Key.Description, Key.Note })
@@ -146,9 +160,10 @@ internal sealed partial class EditorService : IEditorService
     {
         _alarmsUntil = DateTime.MinValue;
         var until = DateTime.MaxValue;
-        foreach (var alarm in Rows(EditorEntity.ALARM).Where(r => AlarmModeCodes.Parse(r.Get(Col.Mode)) is AlarmMode.FIRST_LESSON or AlarmMode.EVENT))
+        foreach (var alarm in Rows(EditorEntity.ALARM))
         {
-            var next = Next(new EditorRow(alarm));
+            if (_events[alarm.Id].Alarm is not { Mode: AlarmMode.FIRST_LESSON or AlarmMode.EVENT } settings) continue;
+            var next = NextLinked(settings);
             if (next is DateTime signal && signal < until) until = signal;
             alarm[Key.Time] = next?.ToString("HH:mm") ?? "";
             alarm[Key.Date] = next?.ToString("dd.MM.yyyy") ?? RecordDate(alarm, RecordStart(alarm));
@@ -206,20 +221,11 @@ internal sealed partial class EditorService : IEditorService
             r[Key.Tune] = Rows(EditorEntity.TUNE).FirstOrDefault(m => m.Id == r.Number(Col.MelodyId))?.Get(Col.Label) ?? StandardTune;
             var mode = AlarmModeCodes.Parse(r[Col.Mode]) ?? throw new IndexOutOfRangeException();
             r[Key.Type] = AlarmModeCodes.Draft(mode);
-            r[Key.Time] = r.Get(Key.Start, TimeText(Profile.Number(mode == AlarmMode.HOMEWORK ? Col.StartHomeworkTime : Col.WakeUpTime)));
+            r[Key.Time] = r.Get(Key.Start, TimeText(mode == AlarmMode.HOMEWORK ? HomeworkMinutes : WakeMinutes));
             int offset = r.Number(Col.OffsetMinutes);
             if (mode is AlarmMode.WAKE_UP or AlarmMode.HOMEWORK) r[Key.Time] = TimeText((Minutes(r[Key.Time]) + offset + 1440) % 1440);
             r[Key.Moment] = offset < 0 ? Opt.Before : offset > 0 ? Opt.After : Opt.At;
             r[Key.Offset] = TimeText(Math.Abs(offset));
-            r[Key.Calculation] = r[Col.UseQuestionnaire] == "1" ? Opt.ProfileOffset : Opt.Manual;
-            r[Key.Sound] = Switch(r[Col.SoundEnabled] == "1");
-            r[Key.Vibration] = Switch(r[Col.VibrationEnabled] == "1");
-            r[Key.Flash] = Switch(r[Col.FlashlightBlink] == "1");
-            r[Key.MiniGame] = Switch(r[Col.GameEnabled] == "1");
-            r[Key.Repeat] = r[Key.RepeatSignal] = Switch(r[Col.RepeatEnabled] == "1");
-            r[Key.RepeatAfter] = TimeText(r.ContainsKey(Col.RepeatIntervalSeconds) ? r.Number(Col.RepeatIntervalSeconds) : 300);
-            r[Key.Count] = r.Get(Col.RepeatMaxCount, "3");
-            r[Key.Snooze] = TimeText(r.ContainsKey(Col.SnoozeSeconds) ? r.Number(Col.SnoozeSeconds) : 300);
         }
         if (entity is EditorEntity.DOWNLOAD or EditorEntity.LESSON)
         {
@@ -228,17 +234,7 @@ internal sealed partial class EditorService : IEditorService
         }
         if (entity == EditorEntity.LESSON)
         {
-            r[Key.ScheduleType] = _categories.FirstOrDefault(t => t.Id == r.Number(Col.Category))?.Get(Col.SourceLabel) ?? Categories[0];
-            r[Key.Title] = r[Key.Subject] = r.Get(Col.Subject, r[Col.Title]);
-            r[Key.Type] = r.Get(Col.Type);
-            r[Key.Pair] = Pairs[r.Number(Col.TimeslotId) - 1];
-            r[Key.Day] = Days[r.Number(Col.WeekDayId) - 1];
-            r[Key.Week] = r[Col.WeekNumber] == "1" ? Opt.FirstWeek : Opt.SecondWeek;
-            r[Key.Groups] = r.Get(Col.GroupsList);
-            r[Key.Teachers] = r.Get(Col.Teachers);
-            r[Key.Rooms] = r.Get(Col.Rooms);
-            r[Key.Note] = r.Get(Col.Note);
-            r[Key.Recognition] = r[Col.IsPartial] == "1" ? Opt.Partial : Opt.Full;
+            r[Key.Title] = r[Key.Subject];
             r[Key.Role] = r[Key.Groups] == "" ? Opt.Teacher : Opt.Group;
             r[Key.OwnerPrefix + r[Key.Role]] = r.List(r[Key.Role] == Opt.Teacher ? Key.Teachers : Key.Groups).FirstOrDefault() ?? "";
         }
@@ -271,15 +267,15 @@ internal sealed partial class EditorService : IEditorService
 
     public string[] ReferencedMelodyPaths()
     {
-        var paths = db.Melodies().Select(r => r[Col.Path]).ToList();
+        var paths = db.Melodies().Select(r => r.Path).ToList();
         void Include(Dictionary<string, string> draft)
         {
             paths.AddRange(draft.GetValueOrDefault(Key.Files, "").Split('|', StringSplitOptions.RemoveEmptyEntries));
             if (draft.TryGetValue(Col.Path, out var path)) paths.Add(path);
         }
         foreach (var pair in _state.Drafts.Where(x => x.Key.Item2 == EditorEntity.TUNE)) Include(pair.Value.Values);
-        foreach (var r in db.Drafts().Where(d => d[Col.Entity] == EditorEntity.TUNE.Code()))
-            Include(JsonSerializer.Deserialize(r[Col.StateJson], EditorJson.Default.Draft) ?? throw new InvalidDataException());
+        foreach (var r in db.Drafts().Where(d => d.Entity == EditorEntity.TUNE.Code()))
+            Include(JsonSerializer.Deserialize(r.Json, EditorJson.Default.Draft) ?? throw new InvalidDataException());
         return paths.ToArray();
     }
 
@@ -298,19 +294,19 @@ internal sealed partial class EditorService : IEditorService
     {
         foreach (var r in db.Drafts())
         {
-            if (r.Number(Col.Action) is < 0 or > 3 || EditorEntityCodes.Parse(r[Col.Entity]) is not { } entity) continue;
-            _state.Select(r.Number(Col.Action), entity);
-            if (_state.Entity != entity || EditorScopeCodes.Parse(r[Col.Mode]) is not { } mode || !_state.Modes.Contains(mode)) continue;
+            if (r.Action is < 0 or > 3 || EditorEntityCodes.Parse(r.Entity) is not { } entity) continue;
+            _state.Select(r.Action, entity);
+            if (_state.Entity != entity || EditorScopeCodes.Parse(r.Mode) is not { } mode || !_state.Modes.Contains(mode)) continue;
             _state.Mode = mode;
             try
             {
-                foreach (var pair in JsonSerializer.Deserialize(r[Col.StateJson], EditorJson.Default.Draft) ?? [])
+                foreach (var pair in JsonSerializer.Deserialize(r.Json, EditorJson.Default.Draft) ?? [])
                     _state.Set(pair.Key, pair.Value);
             }
             catch (JsonException) { _state.Reset(); }
         }
-        var state = db.State().FirstOrDefault();
-        if (state != null && state.Number(Col.Action) is >= 0 and < 4) _state.Select(state.Number(Col.Action), EditorEntityCodes.Parse(state[Col.Entity]));
+        var state = db.State();
+        if (state != null && state.Action is >= 0 and < 4) _state.Select(state.Action, EditorEntityCodes.Parse(state.Entity));
         _restored = true;
     }
 }

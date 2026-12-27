@@ -2,6 +2,7 @@ using Col = ISPU_Alarm.AppCore.Interfaces.DTO.EditorRowKeys;
 
 namespace ISPU_Alarm.AppCore.Interfaces.DTO;
 
+// Поля формы, фильтры, предпросмотр и совместимые с прежними версиями черновики.
 public sealed class EditorRow : Dictionary<string, string>
 {
     public EditorRow() { }
