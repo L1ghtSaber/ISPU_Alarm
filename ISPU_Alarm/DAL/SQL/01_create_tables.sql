@@ -68,7 +68,6 @@ create table Game
 create table Questionnaire
 (
     id                          integer primary key check (id = 1),
-    gender                      text check (gender in ('male', 'female')),
     role                        text    not null check (role in ('student', 'teacher')),
     academic_unit_id            integer references AcademicUnit (id) on delete restrict,
     teacher_id                  integer references Teacher (id) on delete restrict,
