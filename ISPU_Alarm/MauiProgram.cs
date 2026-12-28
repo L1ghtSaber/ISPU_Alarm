@@ -41,6 +41,7 @@ public static class MauiProgram
         builder.Services.AddTransient<IScheduleReferenceService, ScheduleReferenceService>();
         builder.Services.AddTransient<PL.Interfaces.IDownloadEnvironment, PL.Services.DownloadEnvironment>();
         builder.Services.AddTransient<IQuestionnaireService, QuestionnaireService>();
+        builder.Services.AddTransient<IEditorService, EditorService>();
         builder.Services.AddTransient<IReportsService, ReportsService>();
         
         builder.Services.AddSqliteDb(conn);

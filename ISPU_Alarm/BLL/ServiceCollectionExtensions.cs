@@ -22,7 +22,6 @@ public static class ServiceCollectionExtensions
             opt => opt.UseSqlite(connectionString));
 
         services.AddTransient<IEditorRepository>(_ => new EditorRepository(connectionString));
-        services.AddTransient<IEditorService, Services.EditorService>();
         services.AddSingleton<IDbRepositoryFactory, DbRepositoryFactory>();
         services.AddSingleton<IScheduleImporter, ScheduleImporter>();
         services.AddSingleton<IScheduleImportRepository>(_ => new ScheduleImportRepository(connectionString));
